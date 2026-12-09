@@ -16,7 +16,7 @@ export function isPackageManager(value: string): value is PackageManager {
  * sets (`pnpm create`, `npm create`, `yarn create`, `bun create`).
  */
 export function detectPackageManager(
-  userAgent = process.env.npm_config_user_agent,
+  userAgent: string | undefined,
 ): PackageManager {
   const name = userAgent?.split("/")[0];
   return name && isPackageManager(name) ? name : "npm";

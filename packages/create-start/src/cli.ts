@@ -72,7 +72,8 @@ async function main(context: CliContext): Promise<void> {
       `Unknown package manager "${pmOption}"; use one of ${packageManagers.join(", ")}.`,
     );
   }
-  const packageManager = pmOption ?? detectPackageManager();
+  const packageManager =
+    pmOption ?? detectPackageManager(process.env.npm_config_user_agent);
   const ask = context.interactive && !values.yes;
 
   const directory =
