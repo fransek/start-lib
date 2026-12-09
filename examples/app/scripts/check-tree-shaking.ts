@@ -5,6 +5,9 @@
 //
 // 1. Builds one import at a time, as a consumer's Vite build would, and checks
 //    what that import alone reaches.
+//    An area that imports `@tanstack/react-start/server` (auth, request) only
+//    resolves under TanStack Start's plugin, so its barrel is covered by part
+//    2, through the example app's own imports.
 // 2. Checks the example app's own client build, from its source maps, for any
 //    server-only package. Run it after `vite build`.
 import { start } from "@fransek/start/vite/plugin";
@@ -75,6 +78,29 @@ const cases: Case[] = [
       "@base-ui",
       "start/dist/auth/",
     ]),
+  },
+  // The same imports through the area barrels, which must shake as well.
+  {
+    import: `import { AppError } from "@fransek/start/error"; console.log(AppError);`,
+    forbidden: withoutServerBranches([
+      ...SERVER_ONLY,
+      "posthog-js",
+      "@base-ui",
+      "start/dist/auth/",
+    ]),
+  },
+  {
+    import: `import { useData } from "@fransek/start/api"; console.log(useData);`,
+    forbidden: withoutServerBranches([
+      ...SERVER_ONLY,
+      "posthog-js",
+      "@base-ui",
+      "start/dist/auth/",
+    ]),
+  },
+  {
+    import: `import { getDistinctId } from "@fransek/start/analytics"; console.log(getDistinctId);`,
+    forbidden: [...SERVER_ONLY, "posthog-js", "zod", "start/dist/error/"],
   },
   {
     import: `import { seo } from "@fransek/start/seo/seo"; console.log(seo);`,

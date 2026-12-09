@@ -7,7 +7,8 @@
     "build": "DATABASE_URL=${DATABASE_URL:-postgres://example:example@localhost:5432/example} vite build",
     "preview": "DATABASE_URL=${DATABASE_URL:-postgres://example:example@localhost:5432/example} BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:-example-only-secret-not-for-production} vite preview",
     "typecheck": "tsc --noEmit",
-    "check:tree-shaking": "node --experimental-strip-types scripts/check-tree-shaking.ts"
+    "check:tree-shaking": "node --experimental-strip-types scripts/check-tree-shaking.ts",
+    "check:barrels": "node --experimental-strip-types scripts/check-barrels.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -39,6 +40,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "playwright": "^1.65.2",
     "vite": "^8.4.2"
   }
 }
