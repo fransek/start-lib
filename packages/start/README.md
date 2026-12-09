@@ -4,8 +4,6 @@ The shared foundations of the [fransek/start](https://github.com/fransek/start)
 template, as a package: errors and results, i18n, auth, the API seam, analytics
 and the rest of the template's `src/lib`, for TanStack Start apps.
 
-> Work in progress: nothing is published yet.
-
 ## Usage
 
 Every source file is its own entry point. Import from the file that declares

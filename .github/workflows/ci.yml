@@ -83,3 +83,6 @@ jobs:
 
       - name: Build
         run: pnpm example:build
+
+      - name: Check tree-shaking
+        run: pnpm --filter example-app check:tree-shaking

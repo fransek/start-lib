@@ -6,7 +6,8 @@
     "dev": "DATABASE_URL=${DATABASE_URL:-postgres://example:example@localhost:5432/example} vite dev --port 3000",
     "build": "DATABASE_URL=${DATABASE_URL:-postgres://example:example@localhost:5432/example} vite build",
     "preview": "DATABASE_URL=${DATABASE_URL:-postgres://example:example@localhost:5432/example} BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:-example-only-secret-not-for-production} vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:tree-shaking": "node --experimental-strip-types scripts/check-tree-shaking.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

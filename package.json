@@ -20,8 +20,8 @@
     "test:ui": "vitest --ui --coverage",
     "test:coverage": "vitest --run --coverage --passWithNoTests",
     "lint": "eslint",
-    "format": "prettier --write packages/*/src examples/*/src",
-    "check": "prettier --check packages/*/src examples/*/src",
+    "format": "prettier --write packages/*/src examples/*/src examples/*/scripts",
+    "check": "prettier --check packages/*/src examples/*/src examples/*/scripts",
     "prepare": "husky"
   },
   "devDependencies": {

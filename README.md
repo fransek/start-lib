@@ -50,6 +50,21 @@ Releases are automated by the [release workflow](.github/workflows/release.yml):
 2. When that pull request lands on `main`, the workflow opens or updates a **Version Packages** pull request.
 3. Merging the **Version Packages** pull request bumps versions, updates the changelogs, builds the packages and publishes them to npm, along with the git tags and GitHub releases.
 
+### First release
+
+Trusted publishing can only be configured for a package that already exists on
+npm, so the first version is published by hand. Once the **Version Packages**
+pull request for it has merged (the release job will fail to publish, which is
+expected this once), from an up-to-date `main`:
+
+```bash
+pnpm install && pnpm build
+cd packages/start && npm publish --access public --provenance=false
+```
+
+Provenance needs CI, hence `--provenance=false` this once. Then configure the
+trusted publisher below; every later release goes through the workflow.
+
 ### Trusted publishing
 
 The workflow authenticates with npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers): GitHub Actions mints a short-lived OIDC token that is exchanged for a publish credential, so there is no `NPM_TOKEN` secret to store or rotate, and provenance is attached automatically.
