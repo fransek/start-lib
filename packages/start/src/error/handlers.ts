@@ -1,11 +1,11 @@
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { HTTPResponseError } from "hono/types";
-import { ERROR_ID_HEADER } from "../analytics/middleware";
 import {
   mapErrorTypeToStatus,
   mapStatusToErrorType,
 } from "../api/communication";
+import { ERROR_ID_HEADER } from "../api/headers";
 import { AppError } from "./error";
 
 export const errorHandler = (err: Error | HTTPResponseError, c: Context) => {

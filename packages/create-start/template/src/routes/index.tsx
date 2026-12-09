@@ -11,7 +11,7 @@ async function loadGreeting(name: string) {
   );
 }
 
-export const Route = createFileRoute("/$locale/")({
+export const Route = createFileRoute("/")({
   validateSearch: z.object({ name: z.string().optional() }),
   loaderDeps: ({ search }) => ({ name: search.name ?? "world" }),
   loader: ({ deps }) => loadGreeting(deps.name),
@@ -39,7 +39,7 @@ function Home() {
       <p>
         Try <a href="?name=Ada">?name=Ada</a> or{" "}
         <a href="?name=error">?name=error</a>, then edit{" "}
-        <code>src/routes/$locale/index.tsx</code> and{" "}
+        <code>src/routes/index.tsx</code> and{" "}
         <code>src/server/greeting.ts</code>.
       </p>
     </>

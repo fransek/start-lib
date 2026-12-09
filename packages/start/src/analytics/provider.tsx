@@ -1,7 +1,7 @@
 import { PostHogProvider as BasePostHogProvider } from "@posthog/react";
 import posthog from "posthog-js";
 import type { ReactNode } from "react";
-import { authClient } from "../auth/client";
+import { getClientUser } from "../app/features";
 import { clientEnv } from "../env/client";
 
 if (typeof window !== "undefined" && clientEnv.VITE_POSTHOG_KEY) {
@@ -16,12 +16,10 @@ if (typeof window !== "undefined" && clientEnv.VITE_POSTHOG_KEY) {
     mask_personal_data_properties: true,
     custom_personal_data_properties: ["token"],
     loaded: async (client) => {
-      const { data } = await authClient.getSession();
-      if (data?.user.id) {
-        client.identify(data.user.id, {
-          email: data.user.email,
-          name: data.user.name,
-        });
+      // Without auth there is nobody to identify, and this resolves `null`.
+      const user = await getClientUser();
+      if (user) {
+        client.identify(user.id, { email: user.email, name: user.name });
       }
     },
   });

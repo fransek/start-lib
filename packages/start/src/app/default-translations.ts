@@ -1,13 +1,13 @@
-import type { Translations } from "@fransek/start/app";
-import type { ErrorTypeDisplayMessageMap } from "@fransek/start/error";
+import type { ErrorTypeDisplayMessageMap } from "../error/types";
+import { LOCALES } from "../i18n/config";
+import type { LibTranslations, Translations } from "./translations";
 
-const en = {
-  /**
-   * The module shell's own copy: the error fallback, the router's error
-   * component, the default pending state and `toast.error`. Kept apart from a
-   * feature's translations because the shell is what renders when a feature
-   * cannot, so its copy belongs to the shell and not to whatever failed.
-   */
+/**
+ * The package's own strings in English. An application without an
+ * `app.translations.ts` gets these for every locale; one with it can spread
+ * them and override what it wants to word differently.
+ */
+export const englishTranslations: LibTranslations = {
   shell: {
     loading: ["Loading...", "Still loading..."],
     errorTitle: "Something went wrong",
@@ -15,12 +15,6 @@ const en = {
     errorId: (id: string) => `ID: ${id}`,
     requestId: (id: string) => `Request ID: ${id}`,
   },
-  /**
-   * What `AppError` shows when given no `displayMessage`. Generic by design:
-   * they are reachable from anywhere and must not leak internals. A type has
-   * its own message only if that tells the user what to do next; the rest share
-   * `default` on purpose.
-   */
   errors: {
     default: "An unexpected error occurred",
     AUTH: "Please sign in and try again",
@@ -32,12 +26,10 @@ const en = {
     PAYLOAD_TOO_LARGE: "The request is too large",
     RATE_LIMITED: "Too many requests. Please wait a moment and try again.",
   } satisfies ErrorTypeDisplayMessageMap,
-  /** The emails Better Auth sends, rendered by `#/lib/auth/emails`. */
   emails: {
     verifySubject: "Verify your email address",
     // No greeting by name: the account is unverified, so its name is whatever
-    // whoever filled in the sign-up form chose, and this email is sent from the
-    // app's own verified domain to an address they do not control.
+    // whoever filled in the sign-up form chose.
     verifyIntro:
       "Confirm that this is your email address to finish setting up your account.",
     verifyAction: "Verify email",
@@ -53,4 +45,10 @@ const en = {
   },
 };
 
-export const translations = { en } satisfies Translations;
+/**
+ * What the Vite plugin serves as the application's translations when it has
+ * no `app.translations.ts`: English, whatever the locale.
+ */
+export const defaultTranslations = Object.fromEntries(
+  LOCALES.map((locale) => [locale, englishTranslations]),
+) as Translations;

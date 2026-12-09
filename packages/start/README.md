@@ -23,9 +23,10 @@ whole. The package is ESM only, and needs Vite.
 
 ## Setup
 
-The package reads three of the application's own files: its config, the
-strings the package shows a user, and its Drizzle schema. A Vite plugin
-connects them, and a `Register` interface types them.
+The package reads up to three of the application's own files: its config,
+the strings the package shows a user, and its Drizzle schema. A Vite plugin
+connects them, and turns on the optional features; a `Register` interface
+types them.
 
 1. Add the plugin before `tanstackStart()`:
 
@@ -38,22 +39,22 @@ connects them, and a `Register` interface types them.
    });
    ```
 
-   The defaults are `app.config.ts`, `app.translations.ts` and
+   The files default to `app.config.ts`, `app.translations.ts` and
    `src/db/schema.ts`, relative to the Vite root; pass `config`,
-   `translations` or `dbSchema` to point elsewhere.
+   `translations` or `dbSchema` to point elsewhere. Only the config is
+   required.
 
-2. Write the config, and register its type along with the API's and the
-   schema's:
+2. Write the config, and register its type along with the API's:
 
    ```ts
    // app.config.ts
    import { defineConfig } from "@fransek/start/config/config";
 
    const config = defineConfig({
-     name: { en: "My app" },
-     locales: { en: { label: "English", ogLocale: "en_US" } },
-     defaultLocale: "en",
-     // ...
+     name: "My app",
+     shortName: "My app",
+     theme: { ... },
+     manifest: { ... },
    });
 
    export default config;
@@ -62,24 +63,56 @@ connects them, and a `Register` interface types them.
      interface Register {
        config: typeof config;
        appType: import("./src/server/app").AppType;
-       dbSchema: typeof import("./src/db/schema");
      }
    }
    ```
 
-3. Export the package's strings per locale:
+## Optional features
 
-   ```ts
-   // app.translations.ts
-   import type { Translations } from "@fransek/start/app/translations";
+An application only needs what it uses. Each feature below is left out until
+it is added, and its dependencies (the optional peer dependencies) need not be
+installed until then.
 
-   export const translations = { en: { shell: { ... }, errors: { ... }, emails: { ... } } } satisfies Translations;
-   ```
+| Feature   | Turned on by                     | Needs installed                                 | Environment                                |
+| --------- | -------------------------------- | ----------------------------------------------- | ------------------------------------------ |
+| Database  | importing `@fransek/start/db`    | `drizzle-orm`, `pg`, `@vercel/functions`        | `DATABASE_URL`                             |
+| Auth      | `start({ auth: true })`          | the database's, and `better-auth`               | `BETTER_AUTH_SECRET` in production         |
+| Analytics | `start({ analytics: true })`     | `posthog-js`, `posthog-node`, `@posthog/react`  | `POSTHOG_KEY`, `VITE_POSTHOG_KEY`          |
+| Email     | importing `@fransek/start/email` | `resend`, `react-email`, `@react-email/render`  | `RESEND_API_KEY`, `EMAIL_FROM`             |
+| Redis     | importing `@fransek/start/redis` | `@upstash/redis`                                | `UPSTASH_REDIS_REST_URL` and `_TOKEN`      |
+| i18n      | more than one locale             |                                                 |                                            |
 
-4. Include the Better Auth tables in the schema; see
-   [`examples/app/src/db/schema.ts`](../../examples/app/src/db/schema.ts).
+- **Database.** Write the schema in `src/db/schema.ts` and register it as
+  `dbSchema: typeof import("./src/db/schema")`. `DATABASE_URL` is checked when
+  `db` is first imported, or at boot with auth on.
+- **Auth.** With it off, every request is a signed-out visitor's: `getUser`
+  answers `null`. With it on, the schema must hold the Better Auth tables
+  (see [`examples/app/src/db/schema.ts`](../../examples/app/src/db/schema.ts)),
+  and the application mounts `auth.handler` from `@fransek/start/auth/auth`
+  under `/api/auth/*`. Auth sends email through `email`, and keeps its
+  rate limits in Redis when it is configured.
+- **Analytics.** With it off, `AppError` reports to the console alone, and the
+  content security policy leaves PostHog out. With it on, add
+  `analyticsMiddleware` to the API and `PostHogProvider` around the document;
+  nothing is sent until a key is set.
+- **i18n.** Without `locales` the application has one locale, `en`, and needs
+  no `app.translations.ts`: the package's own strings default to English
+  (`englishTranslations` in `@fransek/start/app`). To serve more than one,
+  list them in `locales` (with `defaultLocale`, and `name` per locale if it
+  differs), put the pages under `src/routes/$locale/`, add `localeMiddleware`
+  to `src/start.ts` and `localeRewrite` to the router, and translate the
+  package's strings per locale:
 
-The server environment is validated on first import: `DATABASE_URL` is always
-required, and `BETTER_AUTH_SECRET` in production.
+  ```ts
+  // app.translations.ts
+  import { englishTranslations, type Translations } from "@fransek/start/app";
 
-[`examples/app`](../../examples/app) is a complete, minimal application.
+  export const translations = {
+    en: englishTranslations,
+    sv: { shell: { ... }, errors: { ... }, emails: { ... } },
+  } satisfies Translations;
+  ```
+
+[`examples/app`](../../examples/app) is a minimal application with every
+feature turned on, and the app `@fransek/create-start` scaffolds is one with
+none.

@@ -1,6 +1,5 @@
-import { distinctIdFromRequest } from "../analytics/cookie";
 import type { ApiFetch } from "../api/in-process";
-import { userFromRequest } from "../auth/session";
+import { distinctIdFromRequest, userFromRequest } from "../app/server-features";
 import { localeFromRequest } from "../i18n/resolve";
 import { createNonce } from "../security/nonce";
 import { originFromRequest } from "../seo/origin";

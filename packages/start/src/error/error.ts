@@ -1,5 +1,5 @@
-import { captureAppError } from "../analytics/utils";
 import { getRequestId } from "../api/utils";
+import { captureAppError } from "../app/features";
 import { translations } from "../app/translations";
 import { getTranslation } from "../i18n/translation";
 import { log } from "../log/log";

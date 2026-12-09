@@ -5,14 +5,15 @@ import { defineConfig, loadEnv } from "vite";
 
 export default defineConfig(({ mode }) => {
   // Vite exposes only `VITE_` variables, and only to client code. The server
-  // reads `DATABASE_URL` and the rest from `process.env`, so `.env` files are
-  // loaded into it here; variables already set in the shell win.
+  // reads the rest from `process.env`, so `.env` files are loaded into it
+  // here; variables already set in the shell win.
   const env = loadEnv(mode, process.cwd(), "");
   for (const [key, value] of Object.entries(env)) {
     process.env[key] ??= value;
   }
 
   return {
+    // Auth and analytics are off until turned on here; see the README.
     plugins: [start(), tanstackStart(), viteReact()],
   };
 });

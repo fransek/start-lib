@@ -16,9 +16,10 @@ its dependencies with the package manager you ran it with, and makes an
 initial git commit. Leave out the directory to be asked for one.
 
 The app has the package wired up (the Vite plugin, `app.config.ts` with its
-`Register`, `app.translations.ts`, the server entry), a Hono API under `/api`
-with one typed endpoint, a page that calls it, and the Drizzle schema with the
-Better Auth tables.
+`Register`, the server entry), a Hono API under `/api` with one typed
+endpoint, and a page that calls it. It needs no database or environment
+variables to run: auth, the database, analytics and i18n are all left out,
+and its README says how to add each one.
 
 ## Options
 

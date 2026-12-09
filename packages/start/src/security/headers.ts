@@ -1,3 +1,4 @@
+import { enabledFeatures } from "../app/enabled-features";
 import { serverEnv } from "../env/server";
 
 /** Sent with every response, pages and API alike. */
@@ -35,7 +36,10 @@ export function contentSecurityPolicy(
   nonce: string,
   preview = serverEnv.VERCEL_ENV === "preview",
 ) {
-  const posthog = ["https://*.posthog.com", posthogOrigin];
+  // Only an application that sends analytics needs to reach PostHog.
+  const posthog = enabledFeatures.analytics
+    ? ["https://*.posthog.com", posthogOrigin]
+    : [];
   const toolbar = preview ? [VERCEL_LIVE] : [];
 
   const directives = {

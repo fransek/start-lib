@@ -1,14 +1,14 @@
 import { waitUntil } from "@vercel/functions";
 import type { Context, Next } from "hono";
 import { routePath } from "hono/route";
+import { ERROR_ID_HEADER, REQUEST_ID_HEADER } from "../api/headers";
 import { isInProcessRequest } from "../api/in-process";
 import { getRequestId } from "../api/utils";
 import { phServerClient } from "./client";
 import { getDistinctId } from "./distinct-id";
 import { maskUrl } from "./url";
 
-export const REQUEST_ID_HEADER = "x-request-id";
-export const ERROR_ID_HEADER = "x-error-id";
+export { ERROR_ID_HEADER, REQUEST_ID_HEADER };
 const AUTH_PATH = "/api/auth/";
 
 export async function analyticsMiddleware(c: Context, next: Next) {

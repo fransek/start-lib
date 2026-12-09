@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { enabledFeatures } from "../app/enabled-features";
 import { contentSecurityPolicy, withSecurityHeaders } from "./headers";
 
 const html = () =>
@@ -18,6 +19,17 @@ describe("contentSecurityPolicy", () => {
     expect(policy).toContain("object-src 'none'");
     expect(policy).toContain("frame-ancestors 'none'");
     expect(policy).not.toContain("vercel.live");
+  });
+
+  it("lets the page reach PostHog only with analytics on", () => {
+    expect(contentSecurityPolicy("n")).toContain("https://*.posthog.com");
+
+    enabledFeatures.analytics = false;
+    try {
+      expect(contentSecurityPolicy("n")).not.toContain("posthog");
+    } finally {
+      enabledFeatures.analytics = true;
+    }
   });
 
   it("lets the Vercel toolbar load on a preview", () => {

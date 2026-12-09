@@ -12,3 +12,19 @@ declare module "virtual:@fransek/start/db-schema" {
   const schema: Record<string, unknown>;
   export = schema;
 }
+
+// The optional features, typed by their wrappers: `app/features.ts`,
+// `app/server-features.ts` and `app/enabled-features.ts`.
+declare module "virtual:@fransek/start/features" {
+  export const captureAppError: (...args: never[]) => unknown;
+  export const resetIdentity: () => void;
+  export const getClientUser: (...args: never[]) => unknown;
+}
+declare module "virtual:@fransek/start/server-features" {
+  export const distinctIdFromRequest: (...args: never[]) => unknown;
+  export const userFromRequest: (...args: never[]) => unknown;
+}
+declare module "virtual:@fransek/start/enabled-features" {
+  export const auth: boolean;
+  export const analytics: boolean;
+}

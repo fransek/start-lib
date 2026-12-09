@@ -1,16 +1,24 @@
 import z from "zod";
+import { enabledFeatures } from "../app/enabled-features";
 import { optional, parseEnv } from "./parse";
 
-function serverEnvSchema(production: boolean) {
+/** The features that change which variables are required. */
+export type EnvFeatures = { auth: boolean };
+
+function serverEnvSchema(production: boolean, features: EnvFeatures) {
   const authSecret = z.string().min(32);
   return z
     .object({
       NODE_ENV: optional(z.enum(["development", "production", "test"])),
-      DATABASE_URL: z.url(),
+      // Auth stores its users there, so with it on this is checked at boot.
+      // Without it an application may have no database at all, and `db/db`
+      // checks for it when first imported instead.
+      DATABASE_URL: features.auth ? z.url() : optional(z.url()),
       // Better Auth falls back to a built-in secret outside production, which is
       // what lets `pnpm dev` run with an empty `.env.local`. In production it
       // refuses that secret, but only on the first request; this says so at boot.
-      BETTER_AUTH_SECRET: production ? authSecret : optional(authSecret),
+      BETTER_AUTH_SECRET:
+        production && features.auth ? authSecret : optional(authSecret),
       BETTER_AUTH_URL: optional(z.url()),
       VERCEL_ENV: optional(z.enum(["production", "preview", "development"])),
       // Hostnames without a scheme, as Vercel sets them.
@@ -64,9 +72,18 @@ function requirePair(a: string, b: string) {
 
 export type ServerEnv = z.infer<ReturnType<typeof serverEnvSchema>>;
 
-/** Parses a server environment; exported for tests, which pass their own. */
-export function parseServerEnv(source: Record<string, unknown>): ServerEnv {
-  return parseEnv(serverEnvSchema(source.NODE_ENV === "production"), source);
+/**
+ * Parses a server environment, against the features the application turned
+ * on unless told otherwise; exported for tests, which pass their own.
+ */
+export function parseServerEnv(
+  source: Record<string, unknown>,
+  features: EnvFeatures = enabledFeatures,
+): ServerEnv {
+  return parseEnv(
+    serverEnvSchema(source.NODE_ENV === "production", features),
+    source,
+  );
 }
 
 /**

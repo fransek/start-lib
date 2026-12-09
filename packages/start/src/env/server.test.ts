@@ -22,6 +22,20 @@ describe("parseServerEnv", () => {
     expect(env.POSTHOG_HOST).toBeUndefined();
   });
 
+  it("needs nothing without auth, in production too", () => {
+    const features = { auth: false };
+    expect(parseServerEnv({}, features)).toEqual({});
+    expect(parseServerEnv({ NODE_ENV: "production" }, features)).toEqual({
+      NODE_ENV: "production",
+    });
+  });
+
+  it("still checks DATABASE_URL without auth when it is set", () => {
+    expect(() =>
+      parseServerEnv({ DATABASE_URL: "not a url" }, { auth: false }),
+    ).toThrow(/DATABASE_URL/);
+  });
+
   it("requires BETTER_AUTH_SECRET in production", () => {
     expect(() =>
       parseServerEnv({ NODE_ENV: "production", DATABASE_URL }),

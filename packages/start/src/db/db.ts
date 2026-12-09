@@ -16,9 +16,20 @@ import type { DbSchema } from "../app/register";
  * Queries belong in a module's repository layer.
  */
 export const db: NodePgDatabase<DbSchema> & { $client: Pool } = drizzle(
-  serverEnv.DATABASE_URL,
+  requireDatabaseUrl(),
   { schema },
 );
+
+// Checked here rather than with the rest of the environment, because an
+// application need not have a database at all; one that imports this does.
+function requireDatabaseUrl() {
+  if (!serverEnv.DATABASE_URL) {
+    throw new Error(
+      "DATABASE_URL is not set, and the database client needs it. See .env.example.",
+    );
+  }
+  return serverEnv.DATABASE_URL;
+}
 
 // Fluid compute suspends an idle instance with its pool's connections still
 // open, and they stay open on the database until it times them out. This keeps

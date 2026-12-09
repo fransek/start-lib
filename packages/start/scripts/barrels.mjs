@@ -19,7 +19,12 @@ const check = process.argv.includes("--check");
 
 // Not part of the public surface: the virtual-module wrappers are read by the
 // package itself, and test helpers are imported by path.
-const SKIP = new Set(["app/config.ts", "app/db-schema.ts"]);
+const SKIP = new Set([
+  "app/config.ts",
+  "app/db-schema.ts",
+  "app/features.ts",
+  "app/server-features.ts",
+]);
 const isModule = (file) =>
   /\.tsx?$/.test(file) &&
   !/\.(test|spec)\.tsx?$|\.d\.ts$/.test(file) &&
