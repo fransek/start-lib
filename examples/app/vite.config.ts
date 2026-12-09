@@ -5,4 +5,6 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [start(), tanstackStart(), viteReact()],
+  // Read by `pnpm check:tree-shaking`, and not served.
+  build: { sourcemap: "hidden" },
 });
