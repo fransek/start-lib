@@ -1,9 +1,20 @@
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { waitUntil } from "@vercel/functions";
-import posthog from "posthog-js";
+import type { PostHog } from "posthog-js";
+import { clientEnv } from "../env/client";
 import type { AppError } from "../error/error";
 import { phServerClient } from "./client";
 import { getDistinctId } from "./distinct-id";
+
+/**
+ * The browser SDK, loaded only where PostHog is configured: it is the largest
+ * thing the package would otherwise put in every page's bundle, and without a
+ * key `PostHogProvider` never initializes it, so every call would be a no-op.
+ */
+function withPostHog(fn: (posthog: PostHog) => void) {
+  if (!clientEnv.VITE_POSTHOG_KEY) return;
+  void import("posthog-js").then(({ default: posthog }) => fn(posthog));
+}
 
 /**
  * Reports an `AppError` to PostHog, flattening its metadata into properties so
@@ -30,15 +41,17 @@ export const captureAppError = createIsomorphicFn()
     );
   })
   .client((error: AppError, _?: boolean) => {
-    posthog.captureException(error, {
-      type: error.type,
-      severity: error.severity,
-      description: error.description,
-      validationErrors: error.validationErrors,
-      context: error.context,
-      id: error.id,
-      requestId: error.requestId,
-    });
+    withPostHog((posthog) =>
+      posthog.captureException(error, {
+        type: error.type,
+        severity: error.severity,
+        description: error.description,
+        validationErrors: error.validationErrors,
+        context: error.context,
+        id: error.id,
+        requestId: error.requestId,
+      }),
+    );
   });
 
 /**
@@ -47,7 +60,7 @@ export const captureAppError = createIsomorphicFn()
  */
 export const identifyUser = createIsomorphicFn()
   .client((id: string, properties?: Record<string, unknown>) => {
-    posthog.identify(id, properties);
+    withPostHog((posthog) => posthog.identify(id, properties));
   })
   .server(() => {});
 
@@ -58,6 +71,6 @@ export const identifyUser = createIsomorphicFn()
  */
 export const resetIdentity = createIsomorphicFn()
   .client(() => {
-    posthog.reset();
+    withPostHog((posthog) => posthog.reset());
   })
   .server(() => {});
