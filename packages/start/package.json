@@ -1,0 +1,46 @@
+{
+  "name": "@fransek/start",
+  "version": "0.0.0",
+  "type": "module",
+  "author": "Frans Ekman <fransedvinekman@gmail.com>",
+  "license": "MIT",
+  "description": "The shared foundations of the fransek/start template: errors, i18n, auth, API, analytics and more for TanStack Start apps.",
+  "keywords": [
+    "tanstack-start",
+    "react",
+    "hono",
+    "better-auth"
+  ],
+  "homepage": "https://github.com/fransek/start-lib/tree/main/packages/start#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fransek/start-lib.git",
+    "directory": "packages/start"
+  },
+  "bugs": {
+    "url": "https://github.com/fransek/start-lib/issues"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "rollup -c",
+    "dev": "rollup -c -w",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest --run",
+    "test:watch": "vitest",
+    "coverage": "vitest --run --coverage --passWithNoTests",
+    "lint": "eslint"
+  },
+  "publishConfig": {
+    "provenance": true
+  }
+}

@@ -16,6 +16,12 @@ jobs:
         with:
           version: 12
 
+      - name: Setup node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+
       - name: Install dependencies
         run: pnpm install
 
@@ -34,6 +40,12 @@ jobs:
         with:
           version: 12
 
+      - name: Setup node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+
       - name: Install dependencies
         run: pnpm install
 
@@ -42,8 +54,32 @@ jobs:
 
       - name: Typescript
         if: always()
-        run: pnpm tsc --noEmit -p tsconfig.json
+        run: pnpm typecheck
 
       - name: Prettier
         if: always()
-        run: pnpm prettier --check packages/*/src
+        run: pnpm check
+
+  build:
+    name: Build package and example app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build
+        run: pnpm example:build

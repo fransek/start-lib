@@ -1,20 +1,27 @@
 {
-  "homepage": "https://github.com/fransek/package-monorepo-template#readme",
+  "name": "start-lib",
+  "private": true,
+  "homepage": "https://github.com/fransek/start-lib#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/fransek/package-monorepo-template"
+    "url": "git+https://github.com/fransek/start-lib.git"
   },
   "bugs": {
-    "url": "https://github.com/fransek/package-monorepo-template/issues"
+    "url": "https://github.com/fransek/start-lib/issues"
   },
   "scripts": {
-    "build": "pnpm -r build",
+    "build": "pnpm --filter @fransek/start build",
+    "dev": "pnpm build && pnpm -r --parallel dev",
+    "example:build": "pnpm build && pnpm --filter example-app build",
     "ci:publish": "pnpm build && changeset publish",
+    "typecheck": "pnpm build && pnpm -r typecheck",
     "test": "vitest --run",
     "test:watch": "vitest",
     "test:ui": "vitest --ui --coverage",
     "test:coverage": "vitest --run --coverage --passWithNoTests",
     "lint": "eslint",
+    "format": "prettier --write packages/*/src examples/*/src",
+    "check": "prettier --check packages/*/src examples/*/src",
     "prepare": "husky"
   },
   "devDependencies": {
@@ -37,6 +44,7 @@
     "prettier": "^3.6.2",
     "prettier-plugin-organize-imports": "^4.2.0",
     "rollup": "^4.46.2",
+    "tslib": "^2.9.1",
     "typescript": "^5.9.2",
     "vitest": "^3.2.4"
   },
@@ -44,7 +52,7 @@
     "*.{ts,tsx}": [
       "prettier --write",
       "eslint --fix",
-      "bash -c tsc --noEmit"
+      "bash -c 'pnpm --filter @fransek/start typecheck'"
     ]
   }
 }
