@@ -1,4 +1,4 @@
-import { start } from "@fransek/start/vite/plugin";
+import { start } from "@fransek/start/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";

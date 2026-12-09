@@ -60,6 +60,10 @@ jobs:
         if: always()
         run: pnpm check
 
+      - name: Barrels up to date
+        if: always()
+        run: pnpm --filter @fransek/start barrels:check
+
   build:
     name: Build package and example app
     runs-on: ubuntu-latest
@@ -86,6 +90,12 @@ jobs:
 
       - name: Check tree-shaking
         run: pnpm --filter example-app check:tree-shaking
+
+      - name: Install Chromium
+        run: pnpm --filter example-app exec playwright install --with-deps chromium
+
+      - name: Check barrels load in the browser
+        run: pnpm --filter example-app check:barrels
 
       - name: Build the create-start template
         run: pnpm --filter start-app-template build

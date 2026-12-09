@@ -8,107 +8,107 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as LocaleIndexRouteImport } from "./routes/$locale/index";
-import { Route as LocaleRouteRouteImport } from "./routes/$locale/route";
-import { Route as rootRouteImport } from "./routes/__root";
-import { Route as ApiSplatRouteImport } from "./routes/api/$";
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as LocaleRouteRouteImport } from './routes/$locale/route'
+import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
+import { Route as ApiSplatRouteImport } from './routes/api/$'
 
 const LocaleRouteRoute = LocaleRouteRouteImport.update({
-  id: "/$locale",
-  path: "/$locale",
+  id: '/$locale',
+  path: '/$locale',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const LocaleIndexRoute = LocaleIndexRouteImport.update({
-  id: "/",
-  path: "/",
+  id: '/',
+  path: '/',
   getParentRoute: () => LocaleRouteRoute,
-} as any);
+} as any)
 const ApiSplatRoute = ApiSplatRouteImport.update({
-  id: "/api/$",
-  path: "/api/$",
+  id: '/api/$',
+  path: '/api/$',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 
 export interface FileRoutesByFullPath {
-  "/$locale": typeof LocaleRouteRouteWithChildren;
-  "/api/$": typeof ApiSplatRoute;
-  "/$locale/": typeof LocaleIndexRoute;
+  '/$locale': typeof LocaleRouteRouteWithChildren
+  '/api/$': typeof ApiSplatRoute
+  '/$locale/': typeof LocaleIndexRoute
 }
 export interface FileRoutesByTo {
-  "/api/$": typeof ApiSplatRoute;
-  "/$locale": typeof LocaleIndexRoute;
+  '/api/$': typeof ApiSplatRoute
+  '/$locale': typeof LocaleIndexRoute
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport;
-  "/$locale": typeof LocaleRouteRouteWithChildren;
-  "/api/$": typeof ApiSplatRoute;
-  "/$locale/": typeof LocaleIndexRoute;
+  __root__: typeof rootRouteImport
+  '/$locale': typeof LocaleRouteRouteWithChildren
+  '/api/$': typeof ApiSplatRoute
+  '/$locale/': typeof LocaleIndexRoute
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: "/$locale" | "/api/$" | "/$locale/";
-  fileRoutesByTo: FileRoutesByTo;
-  to: "/api/$" | "/$locale";
-  id: "__root__" | "/$locale" | "/api/$" | "/$locale/";
-  fileRoutesById: FileRoutesById;
+  fileRoutesByFullPath: FileRoutesByFullPath
+  fullPaths: '/$locale' | '/api/$' | '/$locale/'
+  fileRoutesByTo: FileRoutesByTo
+  to: '/api/$' | '/$locale'
+  id: '__root__' | '/$locale' | '/api/$' | '/$locale/'
+  fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  LocaleRouteRoute: typeof LocaleRouteRouteWithChildren;
-  ApiSplatRoute: typeof ApiSplatRoute;
+  LocaleRouteRoute: typeof LocaleRouteRouteWithChildren
+  ApiSplatRoute: typeof ApiSplatRoute
 }
 
-declare module "@tanstack/react-router" {
+declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    "/$locale": {
-      id: "/$locale";
-      path: "/$locale";
-      fullPath: "/$locale";
-      preLoaderRoute: typeof LocaleRouteRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/$locale/": {
-      id: "/$locale/";
-      path: "/";
-      fullPath: "/$locale/";
-      preLoaderRoute: typeof LocaleIndexRouteImport;
-      parentRoute: typeof LocaleRouteRoute;
-    };
-    "/api/$": {
-      id: "/api/$";
-      path: "/api/$";
-      fullPath: "/api/$";
-      preLoaderRoute: typeof ApiSplatRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+    '/$locale': {
+      id: '/$locale'
+      path: '/$locale'
+      fullPath: '/$locale'
+      preLoaderRoute: typeof LocaleRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale/': {
+      id: '/$locale/'
+      path: '/'
+      fullPath: '/$locale/'
+      preLoaderRoute: typeof LocaleIndexRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
+    '/api/$': {
+      id: '/api/$'
+      path: '/api/$'
+      fullPath: '/api/$'
+      preLoaderRoute: typeof ApiSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface LocaleRouteRouteChildren {
-  LocaleIndexRoute: typeof LocaleIndexRoute;
+  LocaleIndexRoute: typeof LocaleIndexRoute
 }
 
 const LocaleRouteRouteChildren: LocaleRouteRouteChildren = {
   LocaleIndexRoute: LocaleIndexRoute,
-};
+}
 
 const LocaleRouteRouteWithChildren = LocaleRouteRoute._addFileChildren(
   LocaleRouteRouteChildren,
-);
+)
 
 const rootRouteChildren: RootRouteChildren = {
   LocaleRouteRoute: LocaleRouteRouteWithChildren,
   ApiSplatRoute: ApiSplatRoute,
-};
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>();
+  ._addFileTypes<FileRouteTypes>()
 
-import type { getRouter } from "./router.tsx";
-import type { startInstance } from "./start.ts";
-declare module "@tanstack/react-start" {
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
   interface Register {
-    ssr: true;
-    router: Awaited<ReturnType<typeof getRouter>>;
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>;
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

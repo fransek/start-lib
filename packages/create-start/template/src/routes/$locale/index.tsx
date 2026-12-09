@@ -1,7 +1,5 @@
-import { invokeRPC } from "@fransek/start/api/communication";
-import { toLoaderResult, useData } from "@fransek/start/api/loader-data";
-import { client } from "@fransek/start/api/rpc";
-import { seo } from "@fransek/start/seo/seo";
+import { client, invokeRPC, toLoaderResult, useData } from "@fransek/start/api";
+import { seo } from "@fransek/start/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import z from "zod";
 

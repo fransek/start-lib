@@ -1,9 +1,8 @@
-import { useLocale } from "@fransek/start/i18n/hooks";
-import { ErrorBoundary } from "@fransek/start/module/error-boundary";
-import { Suspense } from "@fransek/start/module/suspense";
-import { getOrigin } from "@fransek/start/seo/origin";
-import { ThemeHead } from "@fransek/start/theme/theme-head";
-import { ToastProvider } from "@fransek/start/toast/toast";
+import { useLocale } from "@fransek/start/i18n";
+import { ErrorBoundary, Suspense } from "@fransek/start/module";
+import { getOrigin } from "@fransek/start/seo";
+import { ThemeHead } from "@fransek/start/theme";
+import { ToastProvider } from "@fransek/start/toast";
 import {
   HeadContent,
   Scripts,

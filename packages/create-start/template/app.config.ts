@@ -1,4 +1,4 @@
-import { defineConfig } from "@fransek/start/config/config";
+import { defineConfig } from "@fransek/start/config";
 
 const config = defineConfig({
   name: { en: "Start app" },

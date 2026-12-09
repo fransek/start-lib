@@ -6,16 +6,20 @@ and the rest of the template's `src/lib`, for TanStack Start apps.
 
 ## Usage
 
-Every source file is its own entry point. Import from the file that declares
-the thing, as the template imports `#/lib/...`:
+Import from an area's barrel, or from the file that declares the thing:
 
 ```ts
-import { AppError } from "@fransek/start/error/error";
+import { AppError } from "@fransek/start/error";
+import { ErrorBoundary, Suspense } from "@fransek/start/module";
 import { jsonResponse } from "@fransek/start/api/response";
 ```
 
-There are no barrel files, so a bundler only pulls in what you import. The
-package is ESM only, and needs Vite.
+Both tree-shake the same in a production build. A barrel leaves out the
+area's server-only files, though, because the dev server does not tree-shake:
+a browser importing a barrel would load them, and they fail there on import.
+Import those by path, as `api/response` above; each barrel names the ones it
+leaves out. `db` and `redis` are server-only throughout, so their barrels are
+whole. The package is ESM only, and needs Vite.
 
 ## Setup
 

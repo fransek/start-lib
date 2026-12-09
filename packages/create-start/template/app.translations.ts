@@ -1,5 +1,5 @@
-import type { Translations } from "@fransek/start/app/translations";
-import type { ErrorTypeDisplayMessageMap } from "@fransek/start/error/types";
+import type { Translations } from "@fransek/start/app";
+import type { ErrorTypeDisplayMessageMap } from "@fransek/start/error";
 
 const en = {
   /**

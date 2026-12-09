@@ -1,4 +1,4 @@
-import { createInProcessFetch } from "@fransek/start/api/in-process";
+import { createInProcessFetch } from "@fransek/start/api";
 import { createRequestContext } from "@fransek/start/request/create";
 import { withSecurityHeaders } from "@fransek/start/security/headers";
 import { getRequest } from "@tanstack/react-start/server";
