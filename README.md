@@ -11,7 +11,9 @@ tree-shakable npm package, and an [example app](examples/app) that consumes it.
   (`@fransek/start/utils/promises`), the same way the template imports
   `#/lib/utils/promises`. ESM only.
 - `examples/app` — a minimal TanStack Start app that depends on the package
-  through the workspace, for trying changes in a real app.
+  through the workspace, for trying changes in a real app. It is also the
+  reference for wiring an application up: the Vite plugin, `app.config.ts`
+  with its `Register`, `app.translations.ts` and the server entry.
 
 ## Development
 

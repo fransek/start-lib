@@ -42,5 +42,88 @@
   },
   "publishConfig": {
     "provenance": true
+  },
+  "peerDependencies": {
+    "@base-ui/react": "^1.9.0",
+    "@fransek/ui": "^0.24.0",
+    "@hono/zod-validator": "^0.9.1",
+    "@posthog/react": "^1.11.3",
+    "@react-email/render": "^2.2.0",
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-start": "^1.169.4",
+    "@upstash/redis": "^1.41.0",
+    "@vercel/functions": "^3.10.6",
+    "better-auth": "^1.7.15",
+    "drizzle-orm": "^0.45.4",
+    "evercatch": "^0.14.1",
+    "hono": "^4.13.16",
+    "pg": "^8.23.1",
+    "posthog-js": "^1.444.4",
+    "posthog-node": "^5.61.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-email": "^6.11.6",
+    "resend": "^6.37.0",
+    "vite": "^8.3.5",
+    "zod": "^4.6.7"
+  },
+  "peerDependenciesMeta": {
+    "@posthog/react": {
+      "optional": true
+    },
+    "@react-email/render": {
+      "optional": true
+    },
+    "@upstash/redis": {
+      "optional": true
+    },
+    "pg": {
+      "optional": true
+    },
+    "posthog-js": {
+      "optional": true
+    },
+    "posthog-node": {
+      "optional": true
+    },
+    "react-email": {
+      "optional": true
+    },
+    "resend": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@base-ui/react": "^1.9.0",
+    "@fransek/ui": "^0.24.0",
+    "@hono/zod-validator": "^0.9.1",
+    "@posthog/react": "^1.11.3",
+    "@react-email/render": "^2.2.0",
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-start": "^1.169.4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@upstash/redis": "^1.41.0",
+    "@vercel/functions": "^3.10.6",
+    "better-auth": "^1.7.15",
+    "drizzle-orm": "^0.45.4",
+    "evercatch": "^0.14.1",
+    "happy-dom": "^21.0.4",
+    "hono": "^4.13.16",
+    "pg": "^8.23.1",
+    "posthog-js": "^1.444.4",
+    "posthog-node": "^5.61.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-email": "^6.11.6",
+    "resend": "^6.37.0",
+    "vite": "^8.3.5",
+    "zod": "^4.6.7"
   }
 }

@@ -8,11 +8,9 @@ import path from "node:path";
 // consumer's bundler seeing through re-exports and `sideEffects`.
 const input = Object.fromEntries(
   globSync("src/**/*.{ts,tsx}", {
-    exclude: (file) => /\.(test|spec)\.tsx?$|(^|\/)testing\.tsx?$/.test(file),
-  }).map((file) => [
-    file.slice("src/".length).replace(/\.tsx?$/, ""),
-    file,
-  ]),
+    exclude: (file) =>
+      /\.(test|spec)\.tsx?$|\.d\.ts$/.test(file),
+  }).map((file) => [file.slice("src/".length).replace(/\.tsx?$/, ""), file]),
 );
 
 // Source imports are extensionless (`../error/error`), and TypeScript copies
@@ -36,7 +34,8 @@ const addDeclarationExtensions = () => ({
     for (const fileName of declarations) {
       const file = bundle[fileName];
       file.source = file.source.replace(
-        /((?:from|import)\s*\(?\s*)"(\.[^"]*)"/g,
+        // Not in comments, whose examples name the application's own files.
+        /(?<!^\s*\*.*)((?:from|import)\s*\(?\s*)"(\.[^"]*)"/gm,
         (match, prefix, spec) => {
           if (/\.(js|css|json)$/.test(spec)) return match;
           const rewritten = resolve(fileName, spec);
@@ -50,6 +49,30 @@ const addDeclarationExtensions = () => ({
     }
   },
 });
+
+// Rollup drops module-level directives, warning that they would break a
+// bundle. With one output file per source file they are still accurate, so
+// they are put back.
+/** @returns {import('rollup').Plugin} */
+const preserveDirectives = () => {
+  const withDirective = new Set();
+  return {
+    name: "preserve-directives",
+    transform(code, id) {
+      if (/^\s*["']use client["']/.test(code)) withDirective.add(id);
+      return null;
+    },
+    onLog(level, log) {
+      if (log.code === "MODULE_LEVEL_DIRECTIVE") return false;
+    },
+    renderChunk(code, chunk) {
+      if (!chunk.facadeModuleId || !withDirective.has(chunk.facadeModuleId)) {
+        return null;
+      }
+      return { code: `"use client";\n${code}`, map: null };
+    },
+  };
+};
 
 /** @type {import('rollup').RollupOptions} */
 export default {
@@ -66,14 +89,16 @@ export default {
   },
   plugins: [
     typescript({
+      tsconfig: "tsconfig.build.json",
       compilerOptions: {
         declarationDir: "dist",
         rootDir: "src",
         emitDeclarationOnly: true,
         noEmit: false,
       },
-      exclude: ["**/*.test.ts", "**/*.test.tsx", "**/testing.ts"],
+      exclude: ["**/*.test.ts", "**/*.test.tsx"],
     }),
+    preserveDirectives(),
     // Must come after the typescript plugin, which emits the declarations.
     addDeclarationExtensions(),
   ],
