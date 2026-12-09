@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  // Without the test fixtures' `Register`, so the declarations are typed for
+  // an unregistered application and pick up the consumer's registration.
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
+}

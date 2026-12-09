@@ -1,33 +1,29 @@
-import { FlatCompat } from "@eslint/eslintrc";
-import js from "@eslint/js";
-import tsParser from "@typescript-eslint/parser";
-import { Linter } from "eslint";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { tanstackConfig } from "@tanstack/eslint-config";
+import type { Linter } from "eslint";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-  recommendedConfig: js.configs.recommended,
-  allConfig: js.configs.all,
-});
-
+// The template's own configuration, which the ported code is written against.
 export default [
-  ...compat.extends("prettier", "plugin:@typescript-eslint/recommended"),
+  ...tanstackConfig,
   {
-    languageOptions: {
-      parser: tsParser,
+    rules: {
+      "import/no-cycle": "off",
+      "import/order": "off",
+      "sort-imports": "off",
+      "@typescript-eslint/array-type": "off",
+      "@typescript-eslint/require-await": "off",
+      "pnpm/json-enforce-catalog": "off",
     },
   },
   {
     ignores: [
-      "packages/*/dist/",
-      "examples/*/dist/",
+      "**/dist/",
       "examples/*/.output/",
       "examples/*/.tanstack/",
       "examples/*/src/routeTree.gen.ts",
       "coverage/",
+      "*.config.*",
+      "packages/*/*.config.*",
+      "examples/*/*.config.*",
     ],
   },
 ] satisfies Linter.Config[];

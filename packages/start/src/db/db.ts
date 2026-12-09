@@ -1,0 +1,53 @@
+import { attachDatabasePool } from "@vercel/functions";
+import { DrizzleQueryError } from "drizzle-orm/errors";
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { ResultAsync } from "evercatch";
+import type { Pool } from "pg";
+import { serverEnv } from "../env/server";
+import { AppError } from "../error/error";
+
+import { schema } from "../app/db-schema";
+import type { DbSchema } from "../app/register";
+
+/**
+ * The Drizzle client, bound to the schema. Server-only: it reads `DATABASE_URL`
+ * and opens a connection, so importing it from client code fails the build.
+ * Queries belong in a module's repository layer.
+ */
+export const db: NodePgDatabase<DbSchema> & { $client: Pool } = drizzle(
+  serverEnv.DATABASE_URL,
+  { schema },
+);
+
+// Fluid compute suspends an idle instance with its pool's connections still
+// open, and they stay open on the database until it times them out. This keeps
+// the instance alive until the pool has closed them. Off Vercel it does nothing.
+attachDatabasePool(db.$client);
+
+/**
+ * Runs a query and turns a driver failure into a `DATABASE` error. Every
+ * repository needs this; one that forgets it lets a driver exception escape as
+ * an unhandled rejection.
+ *
+ * @example
+ * return await runQuery("Getting todos", db.query.todos.findMany());
+ */
+export async function runQuery<TResult>(
+  description: string,
+  query: Promise<TResult>,
+  context?: object,
+) {
+  return await ResultAsync.from(query, (e) => {
+    // Drizzle's message ends with the bound parameters, which are user content
+    // (a post's text, an email address) and would go to the logs and PostHog.
+    // The driver's own error says what went wrong; the SQL says where.
+    if (e instanceof DrizzleQueryError) {
+      return AppError.from(e.cause, AppError.Type.DATABASE, {
+        description,
+        context: { ...context, query: e.query },
+      });
+    }
+    return AppError.from(e, AppError.Type.DATABASE, { description, context });
+  });
+}
