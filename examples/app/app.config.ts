@@ -12,6 +12,9 @@ const config = defineConfig({
   defaultLocale: "en",
   nonLocalizedPrefixes: ["/api"],
   sitemapPaths: ["/"],
+  errorTypes: {
+    PAYMENT_REQUIRED: { status: 402 },
+  },
 });
 
 export default config;

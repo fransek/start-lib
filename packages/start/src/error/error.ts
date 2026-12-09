@@ -16,6 +16,7 @@ import type {
   ErrorSeverity,
   ErrorType,
   ErrorTypeDisplayMessageMap,
+  ErrorTypeMap,
   ValidationError,
 } from "./types";
 
@@ -47,7 +48,9 @@ export class AppError<T extends ErrorType = ErrorType> extends Error {
   public readonly displayMessage: string;
 
   public static readonly Severity = ERROR_SEVERITY;
-  public static readonly Type = ERROR_TYPE;
+  // Annotated so the declaration keeps naming `ErrorType`, which takes in the
+  // application's own types, instead of the built-in ones it had at build.
+  public static readonly Type: ErrorTypeMap = ERROR_TYPE;
 
   /** @param message - Internal message, for logs. Not shown to users. */
   constructor(message: string, type: T, options: AppErrorOptions = {}) {

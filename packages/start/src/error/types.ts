@@ -1,9 +1,14 @@
 import type { ClientResponse } from "hono/client";
-import type { SuccessStatusCode } from "hono/utils/http-status";
 import type {
+  ClientErrorStatusCode,
+  ServerErrorStatusCode,
+  SuccessStatusCode,
+} from "hono/utils/http-status";
+import type { RegisteredConfig } from "../app/register";
+import type {
+  BUILT_IN_ERROR_TYPE,
+  BUILT_IN_ERROR_TYPE_STATUS_CODE_MAP,
   ERROR_SEVERITY,
-  ERROR_TYPE,
-  ERROR_TYPE_STATUS_CODE_MAP,
 } from "./constants";
 
 /** Everything an `AppError` accepts beyond its message and type. */
@@ -32,8 +37,31 @@ export type AppErrorOptions = ErrorOptions & {
 
 export type ErrorSeverity =
   (typeof ERROR_SEVERITY)[keyof typeof ERROR_SEVERITY];
-export type ErrorType = (typeof ERROR_TYPE)[keyof typeof ERROR_TYPE];
-export type ErrorStatusCode = (typeof ERROR_TYPE_STATUS_CODE_MAP)[ErrorType];
+export type BuiltInErrorType =
+  (typeof BUILT_IN_ERROR_TYPE)[keyof typeof BUILT_IN_ERROR_TYPE];
+
+/** The application's own types: the keys of `errorTypes` in its config. */
+export type CustomErrorType = Exclude<
+  keyof NonNullable<RegisteredConfig["errorTypes"]> & string,
+  BuiltInErrorType
+>;
+
+export type ErrorType = BuiltInErrorType | CustomErrorType;
+
+/** `AppError.Type`: each type keyed by itself. */
+export type ErrorTypeMap = { readonly [K in ErrorType]: K };
+
+/** The status a custom type may have: any client or server error. */
+export type CustomErrorStatusCode =
+  | ClientErrorStatusCode
+  | ServerErrorStatusCode;
+
+/** The status an error of type `T` is served with. */
+export type ErrorStatusCodeOf<T extends ErrorType> = T extends BuiltInErrorType
+  ? (typeof BUILT_IN_ERROR_TYPE_STATUS_CODE_MAP)[T]
+  : CustomErrorStatusCode;
+
+export type ErrorStatusCode = ErrorStatusCodeOf<ErrorType>;
 
 export type ErrorTypeDisplayMessageMap = {
   default: string;

@@ -9,6 +9,7 @@ export const validationErrorSchema = z.object({
 
 export const errorResponseSchema = z.object({
   message: z.string(),
+  // Built from the merged table, so an application's own types parse too.
   type: z.enum(ERROR_TYPE),
   validationErrors: z.array(validationErrorSchema).optional(),
   requestId: z.string().optional(),

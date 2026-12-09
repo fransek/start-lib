@@ -26,4 +26,8 @@ export default defineConfig({
   // The Hono app, including Better Auth, is mounted here.
   nonLocalizedPrefixes: ["/api"],
   sitemapPaths: ["/"],
+  errorTypes: {
+    PAYMENT_REQUIRED: { status: 402 },
+    UPSTREAM_DOWN: { status: 503, severity: "CRITICAL", capture: false },
+  },
 });

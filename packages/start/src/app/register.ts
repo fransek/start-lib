@@ -19,10 +19,11 @@ import type { AppConfig } from "../config/config";
  */
 export interface Register {}
 
-type Registered<TKey extends string, TFallback> = Register extends {
-  [K in TKey]: infer T;
-}
-  ? T
+// Indexed by key rather than matched as a whole: matching `Register` against
+// `{ config: infer T }` resolves every member, and `appType`, whose routes are
+// typed by `ErrorType`, which reads `config`, then refers to itself.
+type Registered<TKey extends string, TFallback> = TKey extends keyof Register
+  ? Register[TKey]
   : TFallback;
 
 export type RegisteredConfig = Registered<"config", AppConfig<string>>;

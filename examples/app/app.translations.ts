@@ -31,6 +31,7 @@ const en = {
     TIMEOUT: "That took too long. Please try again.",
     PAYLOAD_TOO_LARGE: "The request is too large",
     RATE_LIMITED: "Too many requests. Please wait a moment and try again.",
+    PAYMENT_REQUIRED: "Upgrade your plan to continue.",
   } satisfies ErrorTypeDisplayMessageMap,
   /** The emails Better Auth sends, rendered by `#/lib/auth/emails`. */
   emails: {

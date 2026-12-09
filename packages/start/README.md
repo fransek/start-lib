@@ -79,6 +79,26 @@ connects them, and a `Register` interface types them.
 4. Include the Better Auth tables in the schema; see
    [`examples/app/src/db/schema.ts`](../../examples/app/src/db/schema.ts).
 
+### Error types of your own
+
+`AppError` has built-in types (`NOT_FOUND`, `VALIDATION`, …). Add your own
+under `errorTypes` in `app.config.ts`, each with the status it is served with:
+
+```ts
+errorTypes: {
+  PAYMENT_REQUIRED: { status: 402 },
+  UPSTREAM_DOWN: { status: 503, severity: "CRITICAL", capture: false },
+},
+```
+
+They join `AppError.Type` and `ErrorType`, and travel through the API and back
+like the built-in ones. Severity defaults to `WARNING` below 500 and `ERROR`
+from 500 up, and only types from 500 up are sent to analytics unless `capture`
+says otherwise. A message for one goes under `errors` in
+`app.translations.ts`; without it, the type shows `errors.default`. Where a
+custom type shares a status with a built-in one, a response with that status
+and an unreadable body is read as the built-in type.
+
 The server environment is validated on first import: `DATABASE_URL` is always
 required, and `BETTER_AUTH_SECRET` in production.
 

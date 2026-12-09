@@ -1,3 +1,19 @@
+import type {
+  BuiltInErrorType,
+  CustomErrorStatusCode,
+  ErrorSeverity,
+} from "../error/types";
+
+/** One of the application's own `AppError` types. */
+export interface ErrorTypeConfig {
+  /** The HTTP status it is served with. */
+  status: CustomErrorStatusCode;
+  /** Default: `WARNING` below 500, `ERROR` from 500 up. */
+  severity?: ErrorSeverity;
+  /** Whether it is sent to analytics by default. Default: from 500 up. */
+  capture?: boolean;
+}
+
 export interface LocaleConfig {
   /** The locale's name in its own language, which is how a switcher lists it. */
   label: string;
@@ -8,7 +24,10 @@ export interface LocaleConfig {
 /** `auto` follows the visitor's system setting. */
 export type ThemeMode = "light" | "dark" | "auto";
 
-export interface AppConfig<TLocale extends string> {
+export interface AppConfig<
+  TLocale extends string,
+  TErrorType extends string = never,
+> {
   /** The site's name per locale: the fallback page title and title suffix. */
   name: Record<NoInfer<TLocale>, string>;
   /** The short form the header shows as its wordmark. */
@@ -65,6 +84,17 @@ export interface AppConfig<TLocale extends string> {
    * which requests every page the sitemap lists.
    */
   sitemapPaths: readonly `/${string}`[];
+  /**
+   * `AppError` types of the application's own, beside the built-in ones, as
+   * `SCREAMING_SNAKE_CASE` keys. Each is on `AppError.Type`, and its message
+   * comes from `errors` in the translations, falling back to `default`. A key
+   * that is already a built-in type is a type error.
+   *
+   * @example
+   * errorTypes: { PAYMENT_REQUIRED: { status: 402 } }
+   */
+  errorTypes?: Record<TErrorType, ErrorTypeConfig> &
+    Partial<Record<BuiltInErrorType, never>>;
 }
 
 /**
@@ -72,8 +102,9 @@ export interface AppConfig<TLocale extends string> {
  * keys of `locales` alone, so every other per-locale value has to cover
  * exactly those.
  */
-export function defineConfig<const TLocale extends string>(
-  config: AppConfig<TLocale>,
-) {
+export function defineConfig<
+  const TLocale extends string,
+  const TErrorType extends string = never,
+>(config: AppConfig<TLocale, TErrorType>) {
   return config;
 }

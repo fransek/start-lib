@@ -5,6 +5,7 @@ import { errorResponseSchema } from "../error/schemas";
 import type {
   ApiResponse,
   AppErrorOptions,
+  ErrorStatusCodeOf,
   ErrorType,
   SuccessData,
 } from "../error/types";
@@ -20,9 +21,11 @@ export const mapStatusToErrorType = (status: number): ErrorType =>
   )?.[0] as ErrorType) || AppError.Type.UNKNOWN;
 
 /** The status an error type is served with. Unmapped types get a 500. */
-export const mapErrorTypeToStatus = <T extends ErrorType>(type: T) =>
+export const mapErrorTypeToStatus = <T extends ErrorType>(
+  type: T,
+): ErrorStatusCodeOf<T> =>
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-  ERROR_TYPE_STATUS_CODE_MAP[type] || 500;
+  (ERROR_TYPE_STATUS_CODE_MAP[type] || 500) as ErrorStatusCodeOf<T>;
 
 /**
  * Awaits the RPC request itself, turning a connection that never completed into

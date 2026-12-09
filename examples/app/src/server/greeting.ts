@@ -7,8 +7,16 @@ import z from "zod";
 
 const querySchema = z.object({ name: z.string().min(1).max(40) });
 
-/** Greets `name`, or fails for the name "error", to show the failure path. */
+/**
+ * Greets `name`, or fails for "error" and "pay", to show the failure path with
+ * a built-in error type and with one of the app's own.
+ */
 function greet(name: string): Result<{ greeting: string }, AppError> {
+  if (name.toLowerCase() === "pay") {
+    return Result.err(
+      new AppError("Asked to pay", AppError.Type.PAYMENT_REQUIRED),
+    );
+  }
   if (name.toLowerCase() === "error") {
     return Result.err(
       new AppError("Asked for an error", AppError.Type.FORBIDDEN, {

@@ -40,7 +40,8 @@ function Home() {
       )}
       <p>
         Try <a href="?name=Ada">?name=Ada</a> or{" "}
-        <a href="?name=error">?name=error</a>.
+        <a href="?name=error">?name=error</a> or{" "}
+        <a href="?name=pay">?name=pay</a>.
       </p>
     </>
   );
