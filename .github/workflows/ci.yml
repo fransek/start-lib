@@ -96,3 +96,9 @@ jobs:
 
       - name: Check barrels load in the browser
         run: pnpm --filter example-app check:barrels
+
+      - name: Build the create-start template
+        run: pnpm --filter start-app-template build
+
+      - name: Scaffold an app with create-start
+        run: node packages/create-start/dist/index.js "$RUNNER_TEMP/scaffolded" --yes --no-install --no-git

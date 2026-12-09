@@ -24,6 +24,10 @@ export default [
       "*.config.*",
       "packages/*/*.config.*",
       "examples/*/*.config.*",
+      "packages/*/template/*.config.*",
+      "packages/*/template/.output/",
+      "packages/*/template/.tanstack/",
+      "packages/*/template/src/routeTree.gen.ts",
     ],
   },
 ] satisfies Linter.Config[];
