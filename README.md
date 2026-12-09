@@ -1,6 +1,33 @@
-# Package Monorepo Template
+# start-lib
 
-Opinionated starter for publishing multiple TypeScript packages from a single repository using pnpm workspaces, Rollup builds, Vitest, and automated semantic versioning via Changesets.
+Home of [`@fransek/start`](packages/start), the shared foundations of the
+[fransek/start](https://github.com/fransek/start) template published as one
+tree-shakable npm package, and an [example app](examples/app) that consumes it.
+
+## Layout
+
+- `packages/start` — the `@fransek/start` package. Every source file is its own
+  entry point, so imports name the file that declares the thing
+  (`@fransek/start/utils/promises`), the same way the template imports
+  `#/lib/utils/promises`. ESM only.
+- `examples/app` — a minimal TanStack Start app that depends on the package
+  through the workspace, for trying changes in a real app.
+
+## Development
+
+```bash
+pnpm install
+pnpm dev            # build the package, then watch it and run the example app on :3000
+pnpm build          # build the package
+pnpm example:build  # build the package and the example app
+pnpm test           # vitest
+pnpm typecheck      # build, then typecheck the package and the example app
+pnpm lint
+pnpm check          # prettier --check
+```
+
+The example app resolves the package's built `dist`, exactly as a consumer
+would, so it needs a build first; `pnpm dev` does that for you.
 
 ## Tooling
 
@@ -12,7 +39,6 @@ Opinionated starter for publishing multiple TypeScript packages from a single re
 - [Prettier](https://prettier.io/)
 - [Husky](https://typicode.github.io/husky/#/) + [lint-staged](https://github.com/okonet/lint-staged)
 - [Changesets](https://github.com/changesets/changesets)
-- [CI/CD Pipelines](https://docs.github.com/en/actions)
 
 ## Releasing
 

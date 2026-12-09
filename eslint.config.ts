@@ -21,6 +21,13 @@ export default [
     },
   },
   {
-    ignores: ["packages/*/dist/", "coverage/"],
+    ignores: [
+      "packages/*/dist/",
+      "examples/*/dist/",
+      "examples/*/.output/",
+      "examples/*/.tanstack/",
+      "examples/*/src/routeTree.gen.ts",
+      "coverage/",
+    ],
   },
 ] satisfies Linter.Config[];
