@@ -2,7 +2,9 @@
 
 Home of [`@fransek/start`](packages/start), the shared foundations of the
 [fransek/start](https://github.com/fransek/start) template published as one
-tree-shakable npm package, and an [example app](examples/app) that consumes it.
+tree-shakable npm package; [`@fransek/create-start`](packages/create-start),
+which scaffolds an app on it (`pnpm create @fransek/start`); and an
+[example app](examples/app) that consumes it.
 
 ## Layout
 
@@ -10,6 +12,11 @@ tree-shakable npm package, and an [example app](examples/app) that consumes it.
   entry point, so imports name the file that declares the thing
   (`@fransek/start/utils/promises`), the same way the template imports
   `#/lib/utils/promises`. ESM only.
+- `packages/create-start` — the `@fransek/create-start` CLI. Its `template/`
+  is the app it scaffolds, and a workspace member in its own right
+  (`start-app-template`), so it is built and type-checked against the
+  package like the example app. The CLI replaces its `workspace:*`
+  dependency with the released version.
 - `examples/app` — a minimal TanStack Start app that depends on the package
   through the workspace, for trying changes in a real app. It is also the
   reference for wiring an application up: the Vite plugin, `app.config.ts`
@@ -20,8 +27,9 @@ tree-shakable npm package, and an [example app](examples/app) that consumes it.
 ```bash
 pnpm install
 pnpm dev            # build the package, then watch it and run the example app on :3000
-pnpm build          # build the package
-pnpm example:build  # build the package and the example app
+pnpm build          # build the packages
+pnpm example:build  # build the packages and the example app
+pnpm template:build # build the packages and the create-start template
 pnpm test           # vitest
 pnpm typecheck      # build, then typecheck the package and the example app
 pnpm lint
@@ -59,7 +67,8 @@ expected this once), from an up-to-date `main`:
 
 ```bash
 pnpm install && pnpm build
-cd packages/start && npm publish --access public --provenance=false
+(cd packages/start && npm publish --access public --provenance=false)
+(cd packages/create-start && npm publish --access public --provenance=false)
 ```
 
 Provenance needs CI, hence `--provenance=false` this once. Then configure the

@@ -1,0 +1,40 @@
+# @fransek/create-start
+
+Scaffolds a [TanStack Start](https://tanstack.com/start) app on
+[`@fransek/start`](https://github.com/fransek/start-lib/tree/main/packages/start).
+
+```bash
+pnpm create @fransek/start my-app
+# or
+npm create @fransek/start@latest my-app
+yarn create @fransek/start my-app
+bun create @fransek/start my-app
+```
+
+It copies a minimal app into `my-app`, names it after the directory, installs
+its dependencies with the package manager you ran it with, and makes an
+initial git commit. Leave out the directory to be asked for one.
+
+The app has the package wired up (the Vite plugin, `app.config.ts` with its
+`Register`, `app.translations.ts`, the server entry), a Hono API under `/api`
+with one typed endpoint, a page that calls it, and the Drizzle schema with the
+Better Auth tables.
+
+## Options
+
+| Option                   | Default                  |                                         |
+| ------------------------ | ------------------------ | --------------------------------------- |
+| `--package-manager <pm>` | the one that ran the CLI | `pnpm`, `npm`, `yarn` or `bun`          |
+| `--no-install`           |                          | Skip installing dependencies            |
+| `--no-git`               |                          | Skip the git repository                 |
+| `-f`, `--force`          |                          | Write into a directory that isn't empty |
+| `-y`, `--yes`            |                          | Use `my-start-app` instead of asking    |
+
+With npm, put options after `--`: `npm create @fransek/start@latest my-app -- --no-git`.
+
+No git repository is made inside an existing one, such as a monorepo.
+
+## Versions
+
+The CLI is released together with `@fransek/start` and at the same version;
+the app it creates depends on `^` that version.

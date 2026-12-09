@@ -1,0 +1,49 @@
+{
+  "name": "@fransek/create-start",
+  "version": "0.0.0",
+  "type": "module",
+  "author": "Frans Ekman <fransedvinekman@gmail.com>",
+  "license": "MIT",
+  "description": "Scaffold a TanStack Start app on @fransek/start: pnpm create @fransek/start",
+  "keywords": [
+    "tanstack-start",
+    "create",
+    "scaffold",
+    "template"
+  ],
+  "homepage": "https://github.com/fransek/start-lib/tree/main/packages/create-start#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fransek/start-lib.git",
+    "directory": "packages/create-start"
+  },
+  "bugs": {
+    "url": "https://github.com/fransek/start-lib/issues"
+  },
+  "bin": {
+    "create-start": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "template",
+    "!template/node_modules",
+    "!template/dist",
+    "!template/.output",
+    "!template/.tanstack",
+    "!template/.nitro",
+    "!template/.env.local"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "rollup -c",
+    "dev": "rollup -c -w",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest --run",
+    "lint": "eslint"
+  },
+  "publishConfig": {
+    "provenance": true
+  }
+}

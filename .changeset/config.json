@@ -2,12 +2,23 @@
   "$schema": "https://unpkg.com/@changesets/config@3.1.1/schema.json",
   "changelog": [
     "@changesets/changelog-github",
-    { "repo": "fransek/start-lib" }
+    {
+      "repo": "fransek/start-lib"
+    }
   ],
   "commit": false,
   "linked": [],
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": []
+  "ignore": [
+    "start-app-template",
+    "example-app"
+  ],
+  "fixed": [
+    [
+      "@fransek/start",
+      "@fransek/create-start"
+    ]
+  ]
 }
