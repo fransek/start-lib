@@ -36,7 +36,7 @@ function Home() {
       {error ? (
         <p role="alert">{error.displayMessage}</p>
       ) : (
-        <p>{data?.greeting}</p>
+        <p>{data.greeting}</p>
       )}
       <p>
         Try <a href="?name=Ada">?name=Ada</a> or{" "}

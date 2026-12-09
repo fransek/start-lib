@@ -6,7 +6,7 @@ import { analyticsMiddleware } from "./middleware";
 vi.mock("./client", () => ({
   phServerClient: { captureImmediate: vi.fn(() => Promise.resolve()) },
 }));
-vi.mock("./cookie", () => ({ getDistinctId: vi.fn(() => "visitor") }));
+vi.mock("./distinct-id", () => ({ getDistinctId: vi.fn(() => "visitor") }));
 vi.mock("../api/utils", () => ({ getRequestId: vi.fn(() => "request") }));
 vi.mock("@vercel/functions", () => ({ waitUntil: vi.fn() }));
 

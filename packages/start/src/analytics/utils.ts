@@ -3,7 +3,7 @@ import { waitUntil } from "@vercel/functions";
 import posthog from "posthog-js";
 import type { AppError } from "../error/error";
 import { phServerClient } from "./client";
-import { getDistinctId } from "./cookie";
+import { getDistinctId } from "./distinct-id";
 
 /**
  * Reports an `AppError` to PostHog, flattening its metadata into properties so

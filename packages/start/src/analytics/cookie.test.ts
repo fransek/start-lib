@@ -25,8 +25,9 @@ vi.mock("./utils", async (importOriginal) => ({
   ...(await importOriginal<typeof utilsModule>()),
 }));
 
-const { getDistinctId, distinctIdFromRequest } =
+const { distinctIdFromRequest } =
   await vi.importActual<typeof cookieModule>("./cookie");
+const { getDistinctId } = await import("./distinct-id");
 
 function requestWithCookie(value?: string) {
   const name = `ph_${POSTHOG_KEY}_posthog`;

@@ -1,7 +1,6 @@
 import { Result } from "evercatch";
 import { parse } from "hono/utils/cookie";
 import { AppError } from "../error/error";
-import { getRequestContext } from "../request/context";
 import { POSTHOG_KEY } from "./config";
 
 // Every failure here is created with `disableDistinctId`, because looking the
@@ -44,12 +43,4 @@ export function distinctIdFromRequest(request: Request) {
         disableDistinctId: true,
       }),
   );
-}
-
-/**
- * The current request's PostHog distinct id, or `undefined` for an anonymous
- * visitor, an unreadable cookie or no request at all.
- */
-export function getDistinctId() {
-  return getRequestContext()?.distinctId();
 }

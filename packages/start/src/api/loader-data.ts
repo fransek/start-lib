@@ -5,6 +5,13 @@ import { use, useMemo } from "react";
 import { AppError } from "../error/error";
 import type { ErrorResponse, ErrorType } from "../error/types";
 import { fulfilled, mapTracked, track } from "../utils/promises";
+import type {
+  AnyAppResult,
+  AnyLoaderResult,
+  AppErrorTypeOf,
+  OkOf,
+  ResponseErrorTypeOf,
+} from "./result-types";
 
 /** A value that may already be resolved, or still be a promise for it. */
 export type Awaitable<T> = T | Promise<T>;
@@ -46,16 +53,23 @@ function parseLoaderResult<TData, TError extends ErrorType>(
  *   return <Empty message={error.displayMessage} />
  * }
  */
-export function useData<TData, TError extends ErrorType>(
-  dataSource: Awaitable<Result<TData, ErrorResponse<TError>>>,
-): Result<TData, AppError<TError>> {
+export function useData<TSource extends AnyLoaderResult>(
+  dataSource: Awaitable<TSource>,
+): Result<OkOf<TSource>, AppError<ResponseErrorTypeOf<TSource>>> {
   // `use` is the one hook that may be called conditionally.
   const result = isThenable(dataSource) ? use(dataSource) : dataSource;
 
   // Memoized so the same failure is the same `AppError` across renders: a
   // module that handles it rather than throwing keeps rendering, and a new
   // object each time would be a new dependency for everything downstream.
-  return useMemo(() => parseLoaderResult(result), [result]);
+  return useMemo(
+    () =>
+      parseLoaderResult(result) as Result<
+        OkOf<TSource>,
+        AppError<ResponseErrorTypeOf<TSource>>
+      >,
+    [result],
+  );
 }
 
 /**
@@ -64,9 +78,9 @@ export function useData<TData, TError extends ErrorType>(
  * of the loader data, so recovering means re-running the loader, which is what
  * the shell's retry does.
  */
-export function useDataOrThrow<TData, TError extends ErrorType>(
-  dataSource: Awaitable<Result<TData, ErrorResponse<TError>>>,
-): TData {
+export function useDataOrThrow<TSource extends AnyLoaderResult>(
+  dataSource: Awaitable<TSource>,
+): OkOf<TSource> {
   const [error, data] = useData(dataSource);
 
   if (error) {
@@ -88,12 +102,16 @@ export type LoaderResult<TData, TError extends ErrorType = ErrorType> = Result<
 >;
 
 /** A loader's `Result` with its failure made safe for the router to hold. */
-export function toLoaderResult<TData, TError extends ErrorType>(
-  result: Result<TData, AppError<TError>>,
-): LoaderResult<TData, TError> {
+export function toLoaderResult<TResult extends AnyAppResult>(
+  result: TResult,
+): LoaderResult<OkOf<TResult>, AppErrorTypeOf<TResult>> {
   const [error, data] = result;
-  if (error) return Result.err(error.response());
-  return Result.ok(data);
+  if (error) {
+    return Result.err(
+      error.response() as ErrorResponse<AppErrorTypeOf<TResult>>,
+    );
+  }
+  return Result.ok(data as OkOf<TResult>);
 }
 
 /**
@@ -120,9 +138,13 @@ type Writable<T> = { -readonly [K in keyof T]: T[K] };
  *
  * A throw from `fn` rejects the promise, which `use` hands to the boundary.
  */
-export function mapLoaderData<TData, TError extends ErrorType, TReturn>(
-  source: Awaitable<Result<TData, ErrorResponse<TError>>>,
-  fn: (...result: Writable<Result<TData, AppError<TError>>>) => TReturn,
+export function mapLoaderData<TSource extends AnyLoaderResult, TReturn>(
+  source: Awaitable<TSource>,
+  fn: (
+    ...result: Writable<
+      Result<OkOf<TSource>, AppError<ResponseErrorTypeOf<TSource>>>
+    >
+  ) => TReturn,
 ): ReactPromise<TReturn> {
   const tracked = isThenable(source) ? track(source) : fulfilled(source);
   // `Tracked` keeps its fields optional so `track` can fill them in place;
@@ -131,7 +153,7 @@ export function mapLoaderData<TData, TError extends ErrorType, TReturn>(
   return mapTracked(tracked, (result) =>
     fn(
       ...(parseLoaderResult(result) as Writable<
-        Result<TData, AppError<TError>>
+        Result<OkOf<TSource>, AppError<ResponseErrorTypeOf<TSource>>>
       >),
     ),
   ) as ReactPromise<TReturn>;

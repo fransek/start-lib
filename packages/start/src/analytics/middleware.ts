@@ -4,7 +4,7 @@ import { routePath } from "hono/route";
 import { isInProcessRequest } from "../api/in-process";
 import { getRequestId } from "../api/utils";
 import { phServerClient } from "./client";
-import { getDistinctId } from "./cookie";
+import { getDistinctId } from "./distinct-id";
 import { maskUrl } from "./url";
 
 export const REQUEST_ID_HEADER = "x-request-id";

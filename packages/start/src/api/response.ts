@@ -1,4 +1,3 @@
-import type { Result } from "evercatch";
 import type { Context } from "hono";
 import type { TypedResponse } from "hono/types";
 import type {
@@ -10,6 +9,7 @@ import { ERROR_ID_HEADER } from "../analytics/middleware";
 import type { AppError } from "../error/error";
 import type { ErrorResponse, ErrorType } from "../error/types";
 import { mapErrorTypeToStatus } from "./communication";
+import type { AnyAppResult, AppErrorTypeOf, OkOf } from "./result-types";
 
 // What `c.json` returns; Hono declares it without exporting it.
 type JSONRespondReturn<T, TStatus extends ContentfulStatusCode> = Response &
@@ -21,6 +21,27 @@ type ErrorJson<TErrorType extends ErrorType> = JSONRespondReturn<
   ErrorResponse<TErrorType>,
   ReturnType<typeof mapErrorTypeToStatus<TErrorType>>
 >;
+
+// A `Result.ok(...)` or `Result.err(...)` passed straight in has only one
+// branch. The other would be a response typed with `never`, and a status of
+// `never` counts as a success to the client.
+type WithSuccess<TResult, TSuccess> = [OkOf<TResult>] extends [never]
+  ? never
+  : TSuccess;
+type WithError<TResult> = [AppErrorTypeOf<TResult>] extends [never]
+  ? never
+  : ErrorJson<AppErrorTypeOf<TResult>>;
+
+function errorJson<TResult extends AnyAppResult>(
+  c: Context,
+  error: AppError,
+): WithError<TResult> {
+  c.res.headers.set(ERROR_ID_HEADER, error.id);
+  return c.json(
+    error.response(),
+    mapErrorTypeToStatus(error.type),
+  ) as unknown as WithError<TResult>;
+}
 
 /**
  * Serializes a service `Result` into a JSON response: a failure becomes the
@@ -35,20 +56,21 @@ type ErrorJson<TErrorType extends ErrorType> = JSONRespondReturn<
  * });
  */
 export function jsonResponse<
-  TData,
-  TErrorType extends ErrorType,
+  TResult extends AnyAppResult,
   TSuccessStatusCode extends ContentfulStatusCode = 200,
 >(
   c: Context,
-  result: Result<TData, AppError<TErrorType>>,
+  result: TResult,
   successStatusCode?: TSuccessStatusCode,
-): ErrorJson<TErrorType> | JSONRespondReturn<TData, TSuccessStatusCode> {
+):
+  | WithError<TResult>
+  | WithSuccess<TResult, JSONRespondReturn<OkOf<TResult>, TSuccessStatusCode>> {
   const [error, data] = result;
-  if (error) {
-    c.res.headers.set(ERROR_ID_HEADER, error.id);
-    return c.json(error.response(), mapErrorTypeToStatus(error.type));
-  }
-  return c.json(data, successStatusCode);
+  if (error) return errorJson<TResult>(c, error);
+  return c.json(data, successStatusCode) as WithSuccess<
+    TResult,
+    JSONRespondReturn<OkOf<TResult>, TSuccessStatusCode>
+  >;
 }
 
 /**
@@ -57,22 +79,26 @@ export function jsonResponse<
  * way — but a success becomes a `text/plain` body.
  */
 export function textResponse<
-  TData extends string,
-  TErrorType extends ErrorType,
+  TResult extends
+    | readonly [null, string]
+    | readonly [AppError<ErrorType>, null],
   TSuccessStatusCode extends ContentfulStatusCode = 200,
 >(
   c: Context,
-  result: Result<TData, AppError<TErrorType>>,
+  result: TResult,
   successStatusCode?: TSuccessStatusCode,
 ):
-  | ErrorJson<TErrorType>
-  | (Response & TypedResponse<TData, TSuccessStatusCode, "text">) {
+  | WithError<TResult>
+  | WithSuccess<
+      TResult,
+      Response & TypedResponse<OkOf<TResult>, TSuccessStatusCode, "text">
+    > {
   const [error, data] = result;
-  if (error) {
-    c.res.headers.set(ERROR_ID_HEADER, error.id);
-    return c.json(error.response(), mapErrorTypeToStatus(error.type));
-  }
-  return c.text(data, successStatusCode);
+  if (error) return errorJson<TResult>(c, error);
+  return c.text(data, successStatusCode) as WithSuccess<
+    TResult,
+    Response & TypedResponse<OkOf<TResult>, TSuccessStatusCode, "text">
+  >;
 }
 
 /**
@@ -85,19 +111,24 @@ export function textResponse<
  * silence.
  */
 export function emptyResponse<
-  TErrorType extends ErrorType,
+  TResult extends
+    | readonly [null, void | null]
+    | readonly [AppError<ErrorType>, null],
   TSuccessStatusCode extends ContentlessStatusCode = 204,
 >(
   c: Context,
-  result: Result<void | null, AppError<TErrorType>>,
+  result: TResult,
   successStatusCode: TSuccessStatusCode = 204 as TSuccessStatusCode,
 ):
-  | ErrorJson<TErrorType>
-  | (Response & TypedResponse<null, TSuccessStatusCode, "body">) {
+  | WithError<TResult>
+  | WithSuccess<
+      TResult,
+      Response & TypedResponse<null, TSuccessStatusCode, "body">
+    > {
   const [error] = result;
-  if (error) {
-    c.res.headers.set(ERROR_ID_HEADER, error.id);
-    return c.json(error.response(), mapErrorTypeToStatus(error.type));
-  }
-  return c.body(null, successStatusCode);
+  if (error) return errorJson<TResult>(c, error);
+  return c.body(null, successStatusCode) as WithSuccess<
+    TResult,
+    Response & TypedResponse<null, TSuccessStatusCode, "body">
+  >;
 }
