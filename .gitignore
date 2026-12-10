@@ -10,6 +10,7 @@ logs
 
 # Environment
 *.env*
+!packages/create-start/template/.env.example
 
 # Misc
 coverage

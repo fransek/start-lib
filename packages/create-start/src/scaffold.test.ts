@@ -52,6 +52,11 @@ describe("scaffold", () => {
     await expect(read("_gitignore")).rejects.toThrow();
   });
 
+  it("includes .env.example, which the next steps tell users to copy", async () => {
+    const { read } = await scaffoldApp();
+    await expect(read(".env.example")).resolves.toContain("DATABASE_URL=");
+  });
+
   it("approves dependency builds for pnpm", async () => {
     const { read } = await scaffoldApp("pnpm");
     await expect(read("pnpm-workspace.yaml")).resolves.toContain(
