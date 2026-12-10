@@ -4,6 +4,7 @@ import {
   readdir,
   readFile,
   rename,
+  rm,
   stat,
   writeFile,
 } from "node:fs/promises";
@@ -41,6 +42,11 @@ const SKIPPED = new Set([
 // under another name.
 const RENAMED: Record<string, string> = { _gitignore: ".gitignore" };
 
+// pnpm's build approvals. Under its real name it would make the template its
+// own workspace root inside this repo, so it is renamed only in a pnpm app and
+// left out of the others.
+const PNPM_WORKSPACE = "_pnpm-workspace.yaml";
+
 const TEXT_FILE = /\.(?:ts|tsx|json|md|example)$/;
 
 /** Whether `dir` is missing or empty, apart from a `.git` directory. */
@@ -66,6 +72,15 @@ export async function scaffold(options: ScaffoldOptions): Promise<void> {
   for (const [from, to] of Object.entries(RENAMED)) {
     const source = path.join(targetDir, from);
     if (await exists(source)) await rename(source, path.join(targetDir, to));
+  }
+
+  const pnpmWorkspace = path.join(targetDir, PNPM_WORKSPACE);
+  if (await exists(pnpmWorkspace)) {
+    if (options.packageManager === "pnpm") {
+      await rename(pnpmWorkspace, path.join(targetDir, "pnpm-workspace.yaml"));
+    } else {
+      await rm(pnpmWorkspace);
+    }
   }
 
   for (const file of await listFiles(targetDir)) {
