@@ -1,6 +1,6 @@
 import { createAuthClient } from "better-auth/react";
 import { Result } from "evercatch";
-import { resetIdentity } from "../analytics/utils";
+import { resetIdentity } from "../app/features";
 import { processAuthRequest } from "./request";
 
 /**
@@ -23,4 +23,14 @@ export async function signOut() {
 
   resetIdentity();
   return result;
+}
+
+/**
+ * The signed-in user as the browser's auth client sees them, or `null`. For
+ * code that runs outside the router, such as analytics identifying a returning
+ * visitor; inside it, use `useSession`.
+ */
+export async function getClientUser() {
+  const { data } = await authClient.getSession();
+  return data?.user ?? null;
 }

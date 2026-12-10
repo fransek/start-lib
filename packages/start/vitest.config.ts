@@ -11,6 +11,9 @@ export default defineConfig({
       "virtual:@fransek/start/config": fixture("app.config.ts"),
       "virtual:@fransek/start/translations": fixture("app.translations.ts"),
       "virtual:@fransek/start/db-schema": fixture("db-schema.ts"),
+      "virtual:@fransek/start/features": fixture("features.ts"),
+      "virtual:@fransek/start/server-features": fixture("server-features.ts"),
+      "virtual:@fransek/start/enabled-features": fixture("enabled-features.ts"),
     },
   },
   test: {

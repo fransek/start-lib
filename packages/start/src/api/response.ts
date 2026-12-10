@@ -5,10 +5,10 @@ import type {
   ContentlessStatusCode,
 } from "hono/utils/http-status";
 import type { JSONParsed } from "hono/utils/types";
-import { ERROR_ID_HEADER } from "../analytics/middleware";
 import type { AppError } from "../error/error";
 import type { ErrorResponse, ErrorType } from "../error/types";
 import { mapErrorTypeToStatus } from "./communication";
+import { ERROR_ID_HEADER } from "./headers";
 import type { AnyAppResult, AppErrorTypeOf, OkOf } from "./result-types";
 
 // What `c.json` returns; Hono declares it without exporting it.

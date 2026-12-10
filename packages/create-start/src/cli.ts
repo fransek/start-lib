@@ -140,9 +140,6 @@ async function main(context: CliContext): Promise<void> {
       ? [`cd ${relative.includes(" ") ? `"${relative}"` : relative}`]
       : []),
     ...(installed ? [] : [`${packageManager} install`]),
-    "cp .env.example .env.local   # then set DATABASE_URL",
-    runScript(packageManager, "db:generate"),
-    runScript(packageManager, "db:migrate"),
     runScript(packageManager, "dev"),
   ];
   console.log(

@@ -4,7 +4,12 @@ import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [start(), tanstackStart(), viteReact()],
+  // Every optional feature on, so the example exercises all of the package.
+  plugins: [
+    start({ auth: true, analytics: true }),
+    tanstackStart(),
+    viteReact(),
+  ],
   // Read by `pnpm check:tree-shaking`, and not served.
   build: { sourcemap: "hidden" },
 });

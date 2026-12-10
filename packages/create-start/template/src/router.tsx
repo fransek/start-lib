@@ -1,4 +1,3 @@
-import { localeRewrite } from "@fransek/start/i18n";
 import { ErrorComponent, Loading } from "@fransek/start/module";
 import { getNonce } from "@fransek/start/security";
 import { createRouter } from "@tanstack/react-router";
@@ -11,7 +10,6 @@ export function getRouter() {
     defaultErrorComponent: ErrorComponent,
     defaultPendingComponent: Loading,
     ssr: { nonce: getNonce() },
-    rewrite: localeRewrite,
   });
 }
 

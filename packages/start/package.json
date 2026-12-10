@@ -167,6 +167,15 @@
     "@upstash/redis": {
       "optional": true
     },
+    "@vercel/functions": {
+      "optional": true
+    },
+    "better-auth": {
+      "optional": true
+    },
+    "drizzle-orm": {
+      "optional": true
+    },
     "pg": {
       "optional": true
     },
