@@ -10,6 +10,7 @@ logs
 
 # Environment
 *.env*
+!packages/create-start/template/.env.example
 
 # Misc
 coverage
@@ -18,3 +19,6 @@ coverage
 packages/create-start/template/.tanstack
 packages/create-start/template/.output
 packages/create-start/template/.nitro
+
+# Apps scaffolded by packages/create-start/scripts/scaffold-local.sh
+/playground

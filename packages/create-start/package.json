@@ -41,7 +41,8 @@
     "dev": "rollup -c -w",
     "typecheck": "tsc --noEmit",
     "test": "vitest --run",
-    "lint": "eslint"
+    "lint": "eslint",
+    "scaffold:local": "bash scripts/scaffold-local.sh"
   },
   "publishConfig": {
     "provenance": true

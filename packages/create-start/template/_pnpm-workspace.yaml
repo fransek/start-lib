@@ -1,0 +1,4 @@
+# pnpm 11+ fails an install whose dependencies' build scripts aren't approved.
+allowBuilds:
+  esbuild: true
+  core-js: false
