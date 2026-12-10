@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { PackageManager } from "./package-manager";
 import { isEmptyDir, scaffold } from "./scaffold";
 
 const templateDir = fileURLToPath(new URL("../template", import.meta.url));
@@ -16,7 +17,7 @@ afterEach(async () => {
 });
 
 describe("scaffold", () => {
-  async function scaffoldApp() {
+  async function scaffoldApp(packageManager: PackageManager = "pnpm") {
     const targetDir = path.join(dir, "my-app");
     await scaffold({
       templateDir,
@@ -24,7 +25,7 @@ describe("scaffold", () => {
       packageName: "my-app",
       displayName: "My app",
       startVersion: "^1.2.3",
-      packageManager: "pnpm",
+      packageManager,
     });
     const read = (file: string) => readFile(path.join(targetDir, file), "utf8");
     return { targetDir, read };
@@ -49,6 +50,25 @@ describe("scaffold", () => {
     const { read } = await scaffoldApp();
     await expect(read(".gitignore")).resolves.toContain("node_modules");
     await expect(read("_gitignore")).rejects.toThrow();
+  });
+
+  it("includes .env.example, which the next steps tell users to copy", async () => {
+    const { read } = await scaffoldApp();
+    await expect(read(".env.example")).resolves.toContain("DATABASE_URL=");
+  });
+
+  it("approves dependency builds for pnpm", async () => {
+    const { read } = await scaffoldApp("pnpm");
+    await expect(read("pnpm-workspace.yaml")).resolves.toContain(
+      "esbuild: true",
+    );
+    await expect(read("_pnpm-workspace.yaml")).rejects.toThrow();
+  });
+
+  it("leaves pnpm's workspace file out for other package managers", async () => {
+    const { read } = await scaffoldApp("npm");
+    await expect(read("pnpm-workspace.yaml")).rejects.toThrow();
+    await expect(read("_pnpm-workspace.yaml")).rejects.toThrow();
   });
 
   it("writes the package manager's commands into the README", async () => {

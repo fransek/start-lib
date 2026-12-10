@@ -28,6 +28,7 @@ export default [
       "packages/*/template/.output/",
       "packages/*/template/.tanstack/",
       "packages/*/template/src/routeTree.gen.ts",
+      "playground/",
     ],
   },
 ] satisfies Linter.Config[];
