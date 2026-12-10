@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StartPluginOptions } from "./plugin";
 import { start } from "./plugin";
 
@@ -9,9 +9,12 @@ let root: string;
 
 beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), "start-plugin-"));
+  vi.stubEnv("POSTHOG_KEY", undefined);
+  vi.stubEnv("VITE_POSTHOG_KEY", undefined);
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   rmSync(root, { recursive: true, force: true });
 });
 
@@ -20,7 +23,7 @@ type Hook = (this: unknown, ...args: unknown[]) => unknown;
 /** The plugin as Vite drives it, with `this.resolve` answering every file. */
 function setup(options?: StartPluginOptions) {
   const plugin = start(options);
-  (plugin.configResolved as Hook)({ root });
+  (plugin.configResolved as Hook)({ root, envDir: root, mode: "production" });
   const context = { resolve: async (id: string) => ({ id }) };
   const resolve = async (id: string) =>
     (await (plugin.resolveId as Hook).call(context, id)) as
@@ -66,6 +69,39 @@ describe("start", () => {
     expect(features).toContain('from "@fransek/start/auth/client"');
     expect(server).toContain('from "@fransek/start/analytics/cookie"');
     expect(server).toContain('from "@fransek/start/auth/session"');
+  });
+
+  it("turns analytics on when a PostHog key is set at build", async () => {
+    vi.stubEnv("POSTHOG_KEY", "phc_test");
+    const { load } = setup();
+
+    expect(await load("virtual:@fransek/start/features")).toContain(
+      'from "@fransek/start/analytics/utils"',
+    );
+    expect(await load("virtual:@fransek/start/enabled-features")).toContain(
+      "export const analytics = true;",
+    );
+  });
+
+  it("reads the key from the app's .env files too", async () => {
+    writeFileSync(
+      path.join(root, ".env.production"),
+      "VITE_POSTHOG_KEY=phc_test",
+    );
+    const { load } = setup();
+
+    expect(await load("virtual:@fransek/start/enabled-features")).toContain(
+      "export const analytics = true;",
+    );
+  });
+
+  it("lets the option win over the key", async () => {
+    vi.stubEnv("POSTHOG_KEY", "phc_test");
+    const { load } = setup({ analytics: false });
+
+    expect(await load("virtual:@fransek/start/enabled-features")).toContain(
+      "export const analytics = false;",
+    );
   });
 
   it("refuses auth without a schema", () => {

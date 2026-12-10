@@ -13,7 +13,8 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    // Auth and analytics are off until turned on here; see the README.
+    // Auth is off until turned on here, and analytics until a PostHog key is
+    // set; see the README.
     plugins: [start(), tanstackStart(), viteReact()],
   };
 });

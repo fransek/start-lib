@@ -77,7 +77,7 @@ installed until then.
 | --------- | -------------------------------- | ----------------------------------------------- | ------------------------------------------ |
 | Database  | importing `@fransek/start/db`    | `drizzle-orm`, `pg`, `@vercel/functions`        | `DATABASE_URL`                             |
 | Auth      | `start({ auth: true })`          | the database's, and `better-auth`               | `BETTER_AUTH_SECRET` in production         |
-| Analytics | `start({ analytics: true })`     | `posthog-js`, `posthog-node`, `@posthog/react`  | `POSTHOG_KEY`, `VITE_POSTHOG_KEY`          |
+| Analytics | a PostHog key set at build       | `posthog-js`, `posthog-node`, `@posthog/react`  | `POSTHOG_KEY`, `VITE_POSTHOG_KEY`          |
 | Email     | importing `@fransek/start/email` | `resend`, `react-email`, `@react-email/render`  | `RESEND_API_KEY`, `EMAIL_FROM`             |
 | Redis     | importing `@fransek/start/redis` | `@upstash/redis`                                | `UPSTASH_REDIS_REST_URL` and `_TOKEN`      |
 | i18n      | more than one locale             |                                                 |                                            |
@@ -91,10 +91,12 @@ installed until then.
   and the application mounts `auth.handler` from `@fransek/start/auth/auth`
   under `/api/auth/*`. Auth sends email through `email`, and keeps its
   rate limits in Redis when it is configured.
-- **Analytics.** With it off, `AppError` reports to the console alone, and the
-  content security policy leaves PostHog out. With it on, add
-  `analyticsMiddleware` to the API and `PostHogProvider` around the document;
-  nothing is sent until a key is set.
+- **Analytics.** On when `POSTHOG_KEY` or `VITE_POSTHOG_KEY` is set where the
+  app is built (the shell or a `.env` file), since leaving PostHog out of the
+  bundle can only happen then; `start({ analytics })` overrides it either way.
+  With it off, `AppError` is logged but not reported, and the content security
+  policy leaves PostHog out. With it on, add `analyticsMiddleware` to the API
+  and `PostHogProvider` around the document.
 - **i18n.** Without `locales` the application has one locale, `en`, and needs
   no `app.translations.ts`: the package's own strings default to English
   (`englishTranslations` in `@fransek/start/app`). To serve more than one,

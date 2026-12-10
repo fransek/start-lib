@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
+import { loadEnv } from "vite";
 
 export interface StartPluginOptions {
   /** The application's config, built with `defineConfig`. Default: `app.config.ts`. */
@@ -26,7 +27,8 @@ export interface StartPluginOptions {
   /**
    * PostHog: `AppError` reports itself, and the API's middleware records each
    * request. Needs `posthog-js`, `posthog-node` and `@posthog/react`
-   * installed, and does nothing until a key is set. Default: off.
+   * installed. Default: on when `POSTHOG_KEY` or `VITE_POSTHOG_KEY` is set
+   * where the app is built (the shell or a `.env` file), off otherwise.
    */
   analytics?: boolean;
 }
@@ -50,7 +52,8 @@ const loaded = (id: string) => `\0${id}`;
  */
 export function start(options: StartPluginOptions = {}): Plugin {
   const auth = options.auth ?? false;
-  const analytics = options.analytics ?? false;
+  // Settled in `configResolved`, once the environment can be read.
+  let analytics = options.analytics ?? false;
   let root = process.cwd();
 
   // Each optional file, with the module that stands in when it is missing.
@@ -69,7 +72,7 @@ export function start(options: StartPluginOptions = {}): Plugin {
     },
   };
 
-  const generated: Record<string, string> = {
+  const generate = (): Record<string, string> => ({
     [virtual("features")]: [
       analytics
         ? `export { captureAppError, resetIdentity } from "${PACKAGE}/analytics/utils";`
@@ -88,7 +91,8 @@ export function start(options: StartPluginOptions = {}): Plugin {
     ].join("\n"),
     [virtual("enabled-features")]:
       `export const auth = ${auth};\nexport const analytics = ${analytics};`,
-  };
+  });
+  let generated = generate();
 
   return {
     name: PACKAGE,
@@ -102,6 +106,16 @@ export function start(options: StartPluginOptions = {}): Plugin {
     }),
     configResolved(config) {
       root = config.root;
+      // Read when the app is built, not when it runs: leaving PostHog out of
+      // the bundle is only possible then. The key is fixed at build time
+      // anyway, since Vite inlines `VITE_POSTHOG_KEY` into the client.
+      if (options.analytics === undefined) {
+        // The shell's variables and the app's `.env` files, as Vite reads
+        // them; a blank one counts as unset, as in the package's own env.
+        const env = loadEnv(config.mode, config.envDir || root, "");
+        analytics = Boolean(env.POSTHOG_KEY || env.VITE_POSTHOG_KEY);
+        generated = generate();
+      }
       const schema = files[virtual("db-schema")].file;
       if (auth && !existsSync(path.resolve(root, schema))) {
         throw new Error(

@@ -67,11 +67,11 @@ PostHog: every unexpected `AppError` reports itself, and each API request is
 recorded.
 
 1. Install `posthog-js`, `posthog-node` and `@posthog/react`.
-2. Turn it on: `start({ analytics: true })` in `vite.config.ts`.
-3. Add `analyticsMiddleware` from `@fransek/start/analytics/middleware` to
+2. Add `analyticsMiddleware` from `@fransek/start/analytics/middleware` to
    `src/server/app.ts`, and wrap the root document in `PostHogProvider` from
    `@fransek/start/analytics`.
-4. Set `POSTHOG_KEY` and `VITE_POSTHOG_KEY`. Without them nothing is sent.
+3. Set `POSTHOG_KEY` and `VITE_POSTHOG_KEY` where the app is built and runs.
+   That turns it on: a build without them leaves PostHog out.
 
 ### More languages
 
