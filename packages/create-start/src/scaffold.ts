@@ -13,7 +13,7 @@ import type { PackageManager } from "./package-manager";
 import { runScript } from "./package-manager";
 
 export interface ScaffoldOptions {
-  /** Where the template lives: `template/` in this package. */
+  /** The template to copy: a directory in `templates/` in this package. */
   templateDir: string;
   targetDir: string;
   packageName: string;
@@ -26,7 +26,7 @@ export interface ScaffoldOptions {
 /** What the template calls itself, replaced with the project's display name. */
 const TEMPLATE_DISPLAY_NAME = "Start app";
 
-// The template is a workspace member, so it is built and type-checked with the
+// Each template is a workspace member, so it is built and type-checked with the
 // package; its install and build output must not travel with it.
 const SKIPPED = new Set([
   "node_modules",

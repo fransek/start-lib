@@ -25,13 +25,13 @@
   },
   "files": [
     "dist",
-    "template",
-    "!template/node_modules",
-    "!template/dist",
-    "!template/.output",
-    "!template/.tanstack",
-    "!template/.nitro",
-    "!template/.env.local"
+    "templates",
+    "!templates/*/node_modules",
+    "!templates/*/dist",
+    "!templates/*/.output",
+    "!templates/*/.tanstack",
+    "!templates/*/.nitro",
+    "!templates/*/.env.local"
   ],
   "engines": {
     "node": ">=22.13"

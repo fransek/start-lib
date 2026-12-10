@@ -10,11 +10,14 @@ import {
   runScript,
 } from "./package-manager";
 import { isEmptyDir, scaffold } from "./scaffold";
+import type { Template } from "./templates";
+import { findTemplate, templates } from "./templates";
 
 export interface CliContext {
   argv: string[];
   cwd: string;
-  templateDir: string;
+  /** `templates/` in this package, holding a directory per template. */
+  templatesDir: string;
   /** This CLI's version, which is also the `@fransek/start` version it scaffolds. */
   version: string;
   interactive: boolean;
@@ -29,6 +32,7 @@ Usage:
   npm create @fransek/start@latest [directory] -- [options]
 
 Options:
+  -t, --template <name>   The app to start from (default: ${templates[0].name})
   --package-manager <pm>  pnpm, npm, yarn or bun (default: the one running this)
   --no-install            Skip installing dependencies
   --no-git                Skip creating a git repository
@@ -36,6 +40,9 @@ Options:
   -y, --yes               Accept the defaults instead of asking
   -v, --version           Print the version
   -h, --help              Print this help
+
+Templates:
+${templates.map((t) => `  ${t.name.padEnd(9)}${t.description}`).join("\n")}
 `;
 
 class CliError extends Error {}
@@ -76,6 +83,13 @@ async function main(context: CliContext): Promise<void> {
     pmOption ?? detectPackageManager(process.env.npm_config_user_agent);
   const ask = context.interactive && !values.yes;
 
+  const templateOption = values.template;
+  if (templateOption !== undefined && !findTemplate(templateOption)) {
+    throw new CliError(
+      `Unknown template "${templateOption}"; use one of ${templates.map((t) => t.name).join(", ")}.`,
+    );
+  }
+
   const directory =
     positionals[0] ??
     (ask
@@ -104,8 +118,12 @@ async function main(context: CliContext): Promise<void> {
     }
   }
 
+  const template =
+    (templateOption && findTemplate(templateOption)) ||
+    (ask ? await pickTemplate() : templates[0]);
+
   await scaffold({
-    templateDir: context.templateDir,
+    templateDir: path.join(context.templatesDir, template.name),
     targetDir,
     packageName,
     displayName: toDisplayName(packageName),
@@ -140,6 +158,7 @@ async function main(context: CliContext): Promise<void> {
       ? [`cd ${relative.includes(" ") ? `"${relative}"` : relative}`]
       : []),
     ...(installed ? [] : [`${packageManager} install`]),
+    ...template.setup(packageManager),
     runScript(packageManager, "dev"),
   ];
   console.log(
@@ -154,6 +173,7 @@ function parseCliArgs(argv: string[]) {
       allowPositionals: true,
       allowNegative: true,
       options: {
+        template: { type: "string", short: "t" },
         "package-manager": { type: "string" },
         install: { type: "boolean", default: true },
         git: { type: "boolean", default: true },
@@ -177,6 +197,26 @@ async function prompt(question: string, fallback: string): Promise<string> {
     return answer.trim() || fallback;
   } finally {
     rl.close();
+  }
+}
+
+async function pickTemplate(): Promise<Template> {
+  const list = templates
+    .map(
+      (t, i) =>
+        `  ${i + 1}. ${styleText("bold", t.name)} ${styleText("dim", `— ${t.description}`)}`,
+    )
+    .join("\n");
+  console.log(`Templates:\n${list}`);
+  for (;;) {
+    const answer = await prompt("Template", templates[0].name);
+    const index = Number(answer);
+    const picked =
+      Number.isInteger(index) && index >= 1
+        ? templates.at(index - 1)
+        : findTemplate(answer);
+    if (picked) return picked;
+    console.log(`Enter 1-${templates.length} or a template's name.`);
   }
 }
 

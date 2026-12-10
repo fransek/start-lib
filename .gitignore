@@ -10,15 +10,15 @@ logs
 
 # Environment
 *.env*
-!packages/create-start/template/.env.example
+!packages/create-start/templates/*/.env.example
 
 # Misc
 coverage
 
-# The create-start template keeps its .gitignore as _gitignore
-packages/create-start/template/.tanstack
-packages/create-start/template/.output
-packages/create-start/template/.nitro
+# The create-start templates keep their .gitignore as _gitignore
+packages/create-start/templates/*/.tanstack
+packages/create-start/templates/*/.output
+packages/create-start/templates/*/.nitro
 
 # Apps scaffolded by packages/create-start/scripts/scaffold-local.sh
 /playground

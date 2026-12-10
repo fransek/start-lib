@@ -1,2 +1,2 @@
 examples/*/src/routeTree.gen.ts
-packages/*/template/src/routeTree.gen.ts
+packages/*/templates/*/src/routeTree.gen.ts
