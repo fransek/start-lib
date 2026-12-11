@@ -2,17 +2,19 @@
 name: start-components
 description: >-
   Replace the React components @fransek/start renders itself (the loading
-  spinner, the error card, the error reference id, the auth email layout)
+  spinner, the error card, the error reference id, the not-found page, the
+  auth email layout)
   with the app's own, through src/start.components.tsx and defineComponents.
   Use when asked to restyle or change the loading state, the error fallback
-  or retry card, how an error id is shown, or the look of auth emails.
+  or retry card, how an error id is shown, the 404 page, or the look of
+  auth emails.
 ---
 
 # Swapping the package's components
 
 The package renders a few components itself: the loading state of every
 module and `Suspense`, the error card of every boundary, the error id it
-quotes, and the layout of the auth emails. Each can be replaced with the
+quotes, the not-found page, and the layout of the auth emails. Each can be replaced with the
 app's own, once, in `src/start.components.tsx`. A replacement is rendered
 everywhere the package would have rendered its own.
 
@@ -21,6 +23,7 @@ everywhere the package would have rendered its own.
 | `Loading`           | `LoadingProps`, `@fransek/start/module/loading`                       | the fallback of `Suspense` and every module, and the router's pending view |
 | `AppErrorComponent` | `AppErrorComponentProps`, `@fransek/start/module/app-error-component` | the card `ErrorBoundary`, every module and `ErrorComponent` show           |
 | `ErrorReference`    | `ErrorReferenceProps`, `@fransek/start/module/error-reference`        | the id to quote, on that card and in `toast.error`                         |
+| `NotFound`          | `NotFoundProps`, `@fransek/start/module/not-found`                    | the router's not-found page                                                |
 | `LinkEmail`         | `LinkEmailProps`, `@fransek/start/email/link-email`                   | the layout of the auth emails                                              |
 
 ## How
@@ -68,7 +71,7 @@ the file for the first time.
 - **Never render the component you are replacing.** A replacement `Loading`
   that renders `Loading` from `@fransek/start/module` renders itself forever.
   Wrap the package's own instead: `DefaultLoading`,
-  `DefaultAppErrorComponent`, `DefaultErrorReference` (each from
+  `DefaultAppErrorComponent`, `DefaultErrorReference`, `DefaultNotFound` (each from
   `@fransek/start/module/default-<kebab-name>`) and `DefaultLinkEmail` (from
   `@fransek/start/email/default-link-email`). Rendering a _different_
   swappable component is fine, as `ErrorCard` renders `ErrorReference` above,
@@ -92,4 +95,5 @@ the file for the first time.
 
 Check the result with `typecheck` and `build`, then in the dev server: a
 module whose loader is still pending shows `Loading`, and one whose loader
-fails (a stopped database, say) shows `AppErrorComponent` with its retry.
+fails (a stopped database, say) shows `AppErrorComponent` with its retry,
+and a path that matches no route shows `NotFound`.

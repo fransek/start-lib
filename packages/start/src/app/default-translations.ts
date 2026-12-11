@@ -14,6 +14,9 @@ export const englishTranslations: LibTranslations = {
     errorRetry: "Try again",
     errorId: (id: string) => `ID: ${id}`,
     requestId: (id: string) => `Request ID: ${id}`,
+    notFoundTitle: "Page not found",
+    notFoundMessage: "The page you are looking for does not exist.",
+    notFoundHome: "Go to the home page",
   },
   errors: {
     default: "An unexpected error occurred",

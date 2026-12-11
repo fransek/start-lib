@@ -146,7 +146,8 @@ export const translations = {
 `LibTranslations` is the shape of one locale's set:
 
 - `shell`: `loading` (shown in turn while a pending state lasts),
-  `errorTitle`, `errorRetry`, `errorId(id)` and `requestId(id)`.
+  `errorTitle`, `errorRetry`, `errorId(id)` and `requestId(id)`, and the
+  not-found page's `notFoundTitle`, `notFoundMessage` and `notFoundHome`.
 - `errors`: the default `displayMessage` per [error type](error.md#types),
   with `default` for every type left out. Keep them generic: they must not
   leak internals.
@@ -177,10 +178,11 @@ export default defineComponents({
 | `Loading`           | `LoadingProps`           | the fallback of `Suspense` and every module, and the router's pending view |
 | `AppErrorComponent` | `AppErrorComponentProps` | the card `ErrorBoundary`, every module and `ErrorComponent` show           |
 | `ErrorReference`    | `ErrorReferenceProps`    | the id to quote, on that card and in `toast.error`                         |
+| `NotFound`          | `NotFoundProps`          | the router's not-found page                                                |
 | `LinkEmail`         | `LinkEmailProps`         | the layout of the auth emails                                              |
 
 The package's own are exported as `DefaultLoading`,
-`DefaultAppErrorComponent`, `DefaultErrorReference` (from
+`DefaultAppErrorComponent`, `DefaultErrorReference`, `DefaultNotFound` (from
 `@fransek/start/module`) and `DefaultLinkEmail` (from `@fransek/start/email`),
 so a replacement can wrap one. It must not render the component it replaces,
 which would render itself. The file is loaded in the browser as well as on the
