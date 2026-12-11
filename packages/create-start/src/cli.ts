@@ -4,6 +4,7 @@ import { createInterface } from "node:readline/promises";
 import { parseArgs, styleText } from "node:util";
 import { toDisplayName, toPackageName, validatePackageName } from "./names";
 import {
+  detectMajorVersion,
   detectPackageManager,
   isPackageManager,
   packageManagers,
@@ -129,10 +130,18 @@ async function main(context: CliContext): Promise<void> {
     displayName: toDisplayName(packageName),
     startVersion: `^${context.version}`,
     packageManager,
+    packageManagerVersion: detectMajorVersion(
+      process.env.npm_config_user_agent,
+      packageManager,
+    ),
   });
   console.log(
     `${styleText("green", "✔")} Created ${packageName} in ${targetDir}`,
   );
+
+  // Before installing: the install runs Husky, which sets up the commit hooks
+  // only in a repository that already exists.
+  const repository = values.git && (await initGit(targetDir));
 
   let installed = false;
   if (values.install) {
@@ -148,7 +157,7 @@ async function main(context: CliContext): Promise<void> {
     }
   }
 
-  if (values.git && (await initGit(targetDir))) {
+  if (repository && (await commitAll(targetDir))) {
     console.log(`${styleText("green", "✔")} Created a git repository`);
   }
 
@@ -234,7 +243,10 @@ async function initGit(cwd: string): Promise<boolean> {
     // Already inside a repository, such as a monorepo; a nested one would be a mistake.
     return false;
   }
-  if ((await exec("git", ["init", "--quiet"], cwd, true)) !== 0) return false;
+  return (await exec("git", ["init", "--quiet"], cwd, true)) === 0;
+}
+
+async function commitAll(cwd: string): Promise<boolean> {
   await exec("git", ["add", "--all"], cwd, true);
   const committed =
     (await exec(

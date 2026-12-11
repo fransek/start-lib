@@ -26,12 +26,32 @@ left out until you add it, below.
 
 ## Scripts
 
-| Script      | What it does                 |
-| ----------- | ---------------------------- |
-| `dev`       | Vite dev server on port 3000 |
-| `build`     | Production build             |
-| `preview`   | Serve the production build   |
-| `typecheck` | `tsc --noEmit`               |
+| Script       | What it does                     |
+| ------------ | -------------------------------- |
+| `dev`        | Vite dev server on port 3000     |
+| `build`      | Production build                 |
+| `preview`    | Serve the production build       |
+| `typecheck`  | `tsc --noEmit`                   |
+| `lint`       | ESLint                           |
+| `format`     | Prettier, then `eslint --fix`    |
+| `check`      | Check the formatting, as CI does |
+| `test`       | Vitest, once                     |
+| `test:watch` | Vitest, rerunning on change      |
+
+## Checks
+
+- **CI.** `.github/workflows/ci.yml` runs ESLint, TypeScript, Prettier, the
+  unit tests and the build on every pull request and push to `main`, and fails
+  when the committed `src/routeTree.gen.ts` is stale.
+  `.github/workflows/pr-lint.yml` checks that pull request titles follow
+  [Conventional Commits](https://www.conventionalcommits.org), since a squash
+  merge makes the title the commit message.
+- **Commit hooks.** Husky sets them up on install, once the app is in a git
+  repository. Before a commit, lint-staged formats, lints and type-checks the
+  staged files and Vitest runs the tests they affect; commitlint then checks
+  the message is a Conventional Commit.
+- **Tests.** Unit tests sit beside the code as `*.test.ts`; see
+  `src/server/app.test.ts`.
 
 ## Adding features
 
@@ -52,7 +72,7 @@ Each feature's dependencies are only needed once it is added.
 Better Auth, which stores its users in the database above.
 
 1. Install `better-auth`, and add its tables to the schema (`npx auth
-   generate`).
+generate`).
 2. Turn it on: `start({ auth: true })` in `vite.config.ts`. `getUser` and
    `requireUser` from `@fransek/start/auth/session` then see who is signed in.
 3. Mount Better Auth in `src/server/app.ts`:

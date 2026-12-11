@@ -28,3 +28,15 @@ export function runScript(pm: PackageManager, script: string): string {
     ? `${pm} run ${script}`
     : `${pm} ${script}`;
 }
+
+/**
+ * The major version of `pm`, from the user agent, when `pm` is what ran this
+ * CLI.
+ */
+export function detectMajorVersion(
+  userAgent: string | undefined,
+  pm: PackageManager,
+): string | undefined {
+  const match = /^(\w+)\/(\d+)\./.exec(userAgent ?? "");
+  return match?.[1] === pm ? match[2] : undefined;
+}

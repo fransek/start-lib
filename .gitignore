@@ -19,6 +19,9 @@ coverage
 packages/create-start/templates/*/.tanstack
 packages/create-start/templates/*/.output
 packages/create-start/templates/*/.nitro
+packages/create-start/templates/*/.husky/_
+packages/create-start/templates/*/test-results
+packages/create-start/templates/*/playwright-report
 
 # Apps scaffolded by packages/create-start/scripts/scaffold-local.sh
 /playground

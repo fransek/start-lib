@@ -76,6 +76,38 @@ describe.each(templates.map((t) => t.name))("every template: %s", (name) => {
     await expect(read("_gitignore")).rejects.toThrow();
     await expect(read(".env.example")).resolves.toContain("DATABASE_URL=");
   });
+
+  it("ships the tooling and a CI setup for the package manager", async () => {
+    const { read } = await scaffoldApp("npm", name);
+    const pkg = JSON.parse(await read("package.json"));
+    expect(pkg.scripts).toMatchObject({
+      lint: "eslint",
+      test: "vitest run",
+      prepare: "husky",
+    });
+    await expect(read(".husky/pre-commit")).resolves.toContain("lint-staged");
+    await expect(read(".github/actions/setup/action.yml")).resolves.toContain(
+      "npm ci",
+    );
+    const ci = await read(".github/workflows/ci.yml");
+    expect(ci).toContain("run: npm run lint");
+    expect(ci).not.toContain("pnpm");
+    await expect(read("CLAUDE.md")).resolves.toContain("npm run lint");
+  });
+});
+
+it("sets up Husky on postinstall for Yarn, which runs no prepare", async () => {
+  const { read } = await scaffoldApp("yarn");
+  const pkg = JSON.parse(await read("package.json"));
+  expect(pkg.scripts.prepare).toBeUndefined();
+  expect(pkg.scripts.postinstall).toBe("husky");
+});
+
+it("rewrites the docs' commands for the package manager", async () => {
+  const { read } = await scaffoldApp("pnpm");
+  const claude = await read("CLAUDE.md");
+  expect(claude).toContain("pnpm lint");
+  expect(claude).not.toContain("npm run");
 });
 
 describe("the full template", () => {
