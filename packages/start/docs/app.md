@@ -88,9 +88,7 @@ declare module "@fransek/start/app/register" {
 
 The package does not serve a web app manifest. An application that wants one
 adds its own `site.webmanifest` route, which can read `name` and `shortName`
-from the config and keeps its colours and icons itself. The `manifest` field
-that 0.2.0 required is deprecated, read by nothing, and removed in the next
-release.
+from the config and keeps its colours and icons itself.
 
 The locales are inferred from the keys of `locales`, so every other per-locale
 value (a per-locale `name`, every translation set) has to cover exactly those.

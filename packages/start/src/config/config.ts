@@ -36,15 +36,6 @@ export interface AppConfigInput<TLocale extends string> {
     browserColor: { light: string; dark: string };
   };
   /**
-   * @deprecated Nothing in the package reads it, and it is removed in the next
-   * release: an application that serves a web app manifest keeps its colours
-   * in that route.
-   */
-  manifest?: {
-    themeColor: string;
-    backgroundColor: string;
-  };
-  /**
    * The picture a shared link shows, as a path under `public/` or an absolute
    * URL; 1200×630 suits most sites that render one. Without it a link preview
    * has no image.
