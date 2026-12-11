@@ -38,9 +38,13 @@ export function HeaderUser() {
 
   return (
     <div className="flex items-center gap-2">
-      <span className="body-sm text-muted-fg hidden max-w-48 truncate sm:block">
+      <Link
+        to="/$locale/account"
+        params={{ locale }}
+        className="body-sm text-muted-fg hover:text-foreground focus-visible:focus-outline hidden max-w-48 truncate rounded-md sm:block"
+      >
         {user.email}
-      </span>
+      </Link>
       <Button
         variant="ghost"
         size="sm"

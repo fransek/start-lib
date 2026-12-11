@@ -131,6 +131,62 @@ function Account() {
 - `getSession()`: what the root loader calls. In the browser it is cached for
   a minute; any failure degrades to signed-out.
 
+## Protected pages
+
+`requireSession(location, signIn)` is for a route's `beforeLoad`: it answers
+the signed-in user, or throws whatever `signIn` builds from the path the
+visitor asked for. The app keeps its own sign-in route and search param, and
+the router type-checks them:
+
+```tsx
+import { requireSession } from "@fransek/start/auth";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/$locale/account")({
+  beforeLoad: async ({ location, params }) => ({
+    user: await requireSession(location, (returnTo) =>
+      redirect({
+        to: "/$locale/sign-in",
+        params,
+        search: { redirect: returnTo },
+      }),
+    ),
+  }),
+  component: () => <p>{Route.useRouteContext().user.email}</p>,
+});
+```
+
+Put it in a layout route's `beforeLoad` to protect every page under it.
+
+The sign-in page reads the path back with `returnPath(value, current?)`, which
+answers it only when it stays on this site: an absolute URL,
+`//evil.example`, `/\evil.example` and the like are `undefined`, so the
+parameter cannot be used as an open redirect. Pass the sign-in page's own
+pathname as `current` to drop a path back to it as well. Then send a
+signed-in visitor on, and go there after signing in:
+
+```tsx
+export const Route = createFileRoute("/$locale/sign-in")({
+  validateSearch: z.object({
+    redirect: z.string().optional().catch(undefined),
+  }),
+  beforeLoad: async ({ params, search, location }) => {
+    const returnTo = returnPath(search.redirect, location.pathname);
+    if (await getSession()) {
+      throw returnTo
+        ? redirect({ href: returnTo })
+        : redirect({ to: "/$locale", params });
+    }
+    return { returnTo };
+  },
+});
+
+// After a successful sign-in:
+await reloadSession(returnTo ? { href: returnTo } : { to: "/$locale", params });
+```
+
+The full `create-start` template does all of this for its account page.
+
 ## Behaviour worth knowing
 
 | Constant                              | Value  | What it limits                                                                                                                              |

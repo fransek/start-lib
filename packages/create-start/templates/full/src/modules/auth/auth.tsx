@@ -23,13 +23,18 @@ export type AuthMode = (typeof authModes)[number];
 export interface AuthProps extends ModuleProps<"div"> {
   /** The form to show. The page keeps it in the URL, so each has its own link. */
   mode: AuthMode;
+  /**
+   * Where to go once signed in, in place of home: the page that sent the
+   * visitor here. Must already be a path on this site; see `returnPath`.
+   */
+  returnTo?: string;
 }
 
 /**
  * Sign in and sign up with email and password, through Better Auth's browser
  * client. A starting point: add providers or a password reset beside it.
  */
-function Auth({ mode, ...props }: AuthProps) {
+function Auth({ mode, returnTo, ...props }: AuthProps) {
   const t = useAuthTranslations();
   const locale = useLocale();
   const reloadSession = useReloadSession();
@@ -64,7 +69,9 @@ function Auth({ mode, ...props }: AuthProps) {
     // Where email verification is on, signing up sends a link and signs no
     // one in until it is followed.
     if (!data.token) return setNotice({ mode, text: t.checkEmail });
-    await reloadSession({ to: "/$locale", params: { locale } });
+    await reloadSession(
+      returnTo ? { href: returnTo } : { to: "/$locale", params: { locale } },
+    );
   }
 
   return (
@@ -115,7 +122,10 @@ function Auth({ mode, ...props }: AuthProps) {
         <Link
           to="/$locale/sign-in"
           params={{ locale }}
-          search={{ mode: signingUp ? "sign-in" : "sign-up" }}
+          search={{
+            mode: signingUp ? "sign-in" : "sign-up",
+            redirect: returnTo,
+          }}
           className={cn(
             buttonStyles({ variant: "link", size: "sm" }),
             "self-center",
