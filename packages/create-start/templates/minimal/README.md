@@ -8,7 +8,7 @@ A [TanStack Start](https://tanstack.com/start) app built on
 Start the dev server on http://localhost:3000:
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 It needs no database and no environment variables: everything optional is

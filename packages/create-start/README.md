@@ -5,21 +5,20 @@ Scaffolds a [TanStack Start](https://tanstack.com/start) app on
 
 ```bash
 pnpm create @fransek/start my-app
-# or
-npm create @fransek/start@latest my-app
-yarn create @fransek/start my-app
-bun create @fransek/start my-app
 ```
 
 It copies an app into `my-app`, names it after the directory, installs its
-dependencies with the package manager you ran it with, and makes an initial
-git commit. Leave out the directory or the template to be asked for them.
+dependencies with pnpm, and makes an initial git commit. Leave out the
+directory or the template to be asked for them. The apps use pnpm: their CI,
+docs and scripts assume it.
 
 ## Templates
 
 Both have the package wired up (the Vite plugin, `app.config.ts` with its
 `Register`, the server entry), a Hono API under `/api` with one typed
-endpoint, and a page that calls it.
+endpoint, and a page that calls it. Both come with ESLint, Prettier, Vitest,
+Husky commit hooks (lint-staged and commitlint) and a GitHub Actions CI
+workflow.
 
 - **`minimal`** (the default) needs no database or environment variables to
   run: auth, the database, analytics and i18n are all left out, and its
@@ -27,7 +26,9 @@ endpoint, and a page that calls it.
 - **`full`** has every feature on: a Postgres database through Drizzle, with
   migrations; Better Auth, with a sign-in page; PostHog analytics, on once a
   key is set; email through Resend; Redis through Upstash; and a URL per
-  locale. It needs `DATABASE_URL` to run.
+  locale. It needs `DATABASE_URL` to run. It adds Playwright end-to-end
+  tests, and CI jobs that check the migrations and run those tests against
+  Postgres.
 
 ```bash
 pnpm create @fransek/start my-app --template full
@@ -35,16 +36,13 @@ pnpm create @fransek/start my-app --template full
 
 ## Options
 
-| Option                    | Default                  |                                         |
-| ------------------------- | ------------------------ | --------------------------------------- |
-| `-t`, `--template <name>` | `minimal`                | `minimal` or `full`                     |
-| `--package-manager <pm>`  | the one that ran the CLI | `pnpm`, `npm`, `yarn` or `bun`          |
-| `--no-install`            |                          | Skip installing dependencies            |
-| `--no-git`                |                          | Skip the git repository                 |
-| `-f`, `--force`           |                          | Write into a directory that isn't empty |
-| `-y`, `--yes`             |                          | Use the defaults instead of asking      |
-
-With npm, put options after `--`: `npm create @fransek/start@latest my-app -- --no-git`.
+| Option                    | Default   |                                         |
+| ------------------------- | --------- | --------------------------------------- |
+| `-t`, `--template <name>` | `minimal` | `minimal` or `full`                     |
+| `--no-install`            |           | Skip installing dependencies            |
+| `--no-git`                |           | Skip the git repository                 |
+| `-f`, `--force`           |           | Write into a directory that isn't empty |
+| `-y`, `--yes`             |           | Use the defaults instead of asking      |
 
 No git repository is made inside an existing one, such as a monorepo.
 

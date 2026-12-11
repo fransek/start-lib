@@ -4,14 +4,10 @@ import {
   readdir,
   readFile,
   rename,
-  rm,
   stat,
   writeFile,
 } from "node:fs/promises";
 import path from "node:path";
-import { rewriteCommands, SETUP_ACTION, setupAction } from "./ci";
-import type { PackageManager } from "./package-manager";
-import { runScript } from "./package-manager";
 
 export interface ScaffoldOptions {
   /** The template to copy: a directory in `templates/` in this package. */
@@ -21,9 +17,6 @@ export interface ScaffoldOptions {
   displayName: string;
   /** The `@fransek/start` version range the app depends on, such as `^0.1.0`. */
   startVersion: string;
-  packageManager: PackageManager;
-  /** The package manager's major version, where known, for CI to install. */
-  packageManagerVersion?: string;
 }
 
 /** What the template calls itself, replaced with the project's display name. */
@@ -46,20 +39,14 @@ const SKIPPED = new Set([
 // Husky's generated hook runners, which `prepare` writes on install.
 const HUSKY_RUNNERS = path.join(".husky", "_");
 
-const WORKFLOWS = path.join(".github", "workflows");
-
-// Files whose `npm run <script>` commands are rewritten for the app's
-// package manager.
-const DOCS = new Set(["README.md", "CLAUDE.md"]);
-
 // npm drops `.gitignore` from a published package, so the template keeps it
 // under another name.
-const RENAMED: Record<string, string> = { _gitignore: ".gitignore" };
-
-// pnpm's build approvals. Under its real name it would make the template its
-// own workspace root inside this repo, so it is renamed only in a pnpm app and
-// left out of the others.
-const PNPM_WORKSPACE = "_pnpm-workspace.yaml";
+// pnpm's build approvals: under its real name it would make the template its
+// own workspace root inside this repo.
+const RENAMED: Record<string, string> = {
+  _gitignore: ".gitignore",
+  "_pnpm-workspace.yaml": "pnpm-workspace.yaml",
+};
 
 const TEXT_FILE = /\.(?:ts|tsx|json|md|example)$/;
 
@@ -89,20 +76,6 @@ export async function scaffold(options: ScaffoldOptions): Promise<void> {
     if (await exists(source)) await rename(source, path.join(targetDir, to));
   }
 
-  const pnpmWorkspace = path.join(targetDir, PNPM_WORKSPACE);
-  if (await exists(pnpmWorkspace)) {
-    if (options.packageManager === "pnpm") {
-      await rename(pnpmWorkspace, path.join(targetDir, "pnpm-workspace.yaml"));
-    } else {
-      await rm(pnpmWorkspace);
-    }
-  }
-
-  const workflows = path.join(targetDir, WORKFLOWS);
-  if (await exists(workflows)) {
-    await writeCi(targetDir, options);
-  }
-
   for (const file of await listFiles(targetDir)) {
     if (!TEXT_FILE.test(file)) continue;
     const original = await readFile(file, "utf8");
@@ -119,49 +92,14 @@ function rewrite(
   if (relativePath === "package.json") {
     const pkg = JSON.parse(content) as {
       name: string;
-      scripts: Record<string, string>;
       dependencies: Record<string, string>;
     };
     pkg.name = options.packageName;
     pkg.dependencies["@fransek/start"] = options.startVersion;
-    // Yarn 2+ runs no `prepare` on install, so Husky would never set up the
-    // hooks; both Yarn lines run `postinstall`.
-    if (options.packageManager === "yarn" && pkg.scripts.prepare) {
-      const { prepare, ...scripts } = pkg.scripts;
-      pkg.scripts = { ...scripts, postinstall: prepare };
-    }
     return `${JSON.stringify(pkg, null, 2)}\n`;
   }
 
-  let result = content.replaceAll(TEMPLATE_DISPLAY_NAME, options.displayName);
-  if (DOCS.has(relativePath)) {
-    result = result.replace(/npm run (\S+)/g, (_, script: string) =>
-      runScript(options.packageManager, script),
-    );
-  }
-  return result;
-}
-
-/**
- * Writes the setup action the workflows start from, and fits the workflows'
- * commands to the app's package manager.
- */
-async function writeCi(
-  targetDir: string,
-  options: ScaffoldOptions,
-): Promise<void> {
-  const { packageManager, packageManagerVersion } = options;
-  const action = path.join(targetDir, SETUP_ACTION);
-  await mkdir(path.dirname(action), { recursive: true });
-  await writeFile(action, setupAction(packageManager, packageManagerVersion));
-
-  const workflows = path.join(targetDir, WORKFLOWS);
-  for (const name of await readdir(workflows)) {
-    const file = path.join(workflows, name);
-    const original = await readFile(file, "utf8");
-    const updated = rewriteCommands(original, packageManager);
-    if (updated !== original) await writeFile(file, updated);
-  }
+  return content.replaceAll(TEMPLATE_DISPLAY_NAME, options.displayName);
 }
 
 async function listFiles(dir: string): Promise<string[]> {

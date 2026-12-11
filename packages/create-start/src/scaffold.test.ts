@@ -10,7 +10,6 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { PackageManager } from "./package-manager";
 import { isEmptyDir, scaffold } from "./scaffold";
 import { templates } from "./templates";
 
@@ -24,10 +23,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-async function scaffoldApp(
-  packageManager: PackageManager = "pnpm",
-  template = "minimal",
-) {
+async function scaffoldApp(template = "minimal") {
   const targetDir = path.join(dir, "my-app");
   await scaffold({
     templateDir: path.join(templatesDir, template),
@@ -35,7 +31,6 @@ async function scaffoldApp(
     packageName: "my-app",
     displayName: "My app",
     startVersion: "^1.2.3",
-    packageManager,
   });
   const read = (file: string) => readFile(path.join(targetDir, file), "utf8");
   return { targetDir, read };
@@ -48,7 +43,7 @@ it("has a directory for every template, and no other", async () => {
 
 describe.each(templates.map((t) => t.name))("every template: %s", (name) => {
   it("names the package and pins @fransek/start", async () => {
-    const { read } = await scaffoldApp("pnpm", name);
+    const { read } = await scaffoldApp(name);
     const pkg = JSON.parse(await read("package.json"));
     expect(pkg.name).toBe("my-app");
     expect(pkg.dependencies["@fransek/start"]).toBe("^1.2.3");
@@ -56,7 +51,7 @@ describe.each(templates.map((t) => t.name))("every template: %s", (name) => {
   });
 
   it("replaces the template's name everywhere", async () => {
-    const { targetDir, read } = await scaffoldApp("pnpm", name);
+    const { targetDir, read } = await scaffoldApp(name);
     const entries = await readdir(targetDir, {
       recursive: true,
       withFileTypes: true,
@@ -71,14 +66,14 @@ describe.each(templates.map((t) => t.name))("every template: %s", (name) => {
   });
 
   it("restores .gitignore and ships .env.example", async () => {
-    const { read } = await scaffoldApp("pnpm", name);
+    const { read } = await scaffoldApp(name);
     await expect(read(".gitignore")).resolves.toContain("node_modules");
     await expect(read("_gitignore")).rejects.toThrow();
     await expect(read(".env.example")).resolves.toContain("DATABASE_URL=");
   });
 
-  it("ships the tooling and a CI setup for the package manager", async () => {
-    const { read } = await scaffoldApp("npm", name);
+  it("ships the tooling and its CI", async () => {
+    const { read } = await scaffoldApp(name);
     const pkg = JSON.parse(await read("package.json"));
     expect(pkg.scripts).toMatchObject({
       lint: "eslint",
@@ -87,37 +82,22 @@ describe.each(templates.map((t) => t.name))("every template: %s", (name) => {
     });
     await expect(read(".husky/pre-commit")).resolves.toContain("lint-staged");
     await expect(read(".github/actions/setup/action.yml")).resolves.toContain(
-      "npm ci",
+      "pnpm install --frozen-lockfile",
     );
-    const ci = await read(".github/workflows/ci.yml");
-    expect(ci).toContain("run: npm run lint");
-    expect(ci).not.toContain("pnpm");
-    await expect(read("CLAUDE.md")).resolves.toContain("npm run lint");
+    await expect(read(".github/workflows/ci.yml")).resolves.toContain(
+      "run: pnpm lint",
+    );
   });
-});
-
-it("sets up Husky on postinstall for Yarn, which runs no prepare", async () => {
-  const { read } = await scaffoldApp("yarn");
-  const pkg = JSON.parse(await read("package.json"));
-  expect(pkg.scripts.prepare).toBeUndefined();
-  expect(pkg.scripts.postinstall).toBe("husky");
-});
-
-it("rewrites the docs' commands for the package manager", async () => {
-  const { read } = await scaffoldApp("pnpm");
-  const claude = await read("CLAUDE.md");
-  expect(claude).toContain("pnpm lint");
-  expect(claude).not.toContain("npm run");
 });
 
 describe("the full template", () => {
   it("has the database set up", async () => {
-    const { read } = await scaffoldApp("npm", "full");
+    const { read } = await scaffoldApp("full");
     await expect(read("drizzle.config.ts")).resolves.toContain(
       "./src/db/schema.ts",
     );
     const readme = await read("README.md");
-    expect(readme).toContain("npm run db:migrate");
+    expect(readme).toContain("pnpm db:migrate");
   });
 });
 
@@ -129,25 +109,12 @@ describe("scaffold", () => {
     expect(config).not.toContain("Start app");
   });
 
-  it("approves dependency builds for pnpm", async () => {
-    const { read } = await scaffoldApp("pnpm");
+  it("approves dependency builds", async () => {
+    const { read } = await scaffoldApp();
     await expect(read("pnpm-workspace.yaml")).resolves.toContain(
       "esbuild: true",
     );
     await expect(read("_pnpm-workspace.yaml")).rejects.toThrow();
-  });
-
-  it("leaves pnpm's workspace file out for other package managers", async () => {
-    const { read } = await scaffoldApp("npm");
-    await expect(read("pnpm-workspace.yaml")).rejects.toThrow();
-    await expect(read("_pnpm-workspace.yaml")).rejects.toThrow();
-  });
-
-  it("writes the package manager's commands into the README", async () => {
-    const { read } = await scaffoldApp();
-    const readme = await read("README.md");
-    expect(readme).toContain("pnpm dev");
-    expect(readme).not.toContain("npm run");
   });
 
   it("leaves out installed and built files", async () => {

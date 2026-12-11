@@ -11,17 +11,17 @@ features.
 ## Commands
 
 ```bash
-npm run dev               # vite dev server on :3000
-npm run build             # production build
-npm run typecheck         # tsc --noEmit
-npm run lint              # eslint
-npm run format            # prettier --write, then eslint --fix
-npm run check             # prettier --check (what CI runs)
-npm run test              # vitest run
-npm run test:e2e          # Playwright against a production build; needs DATABASE_URL
-npm run db:generate       # write a migration after changing src/db/schema.ts
-npm run db:migrate        # apply the migrations
-npm run db:check          # migrations and journal agree (CI runs it)
+pnpm dev              # vite dev server on :3000
+pnpm build            # production build
+pnpm typecheck        # tsc --noEmit
+pnpm lint             # eslint
+pnpm format           # prettier --write, then eslint --fix
+pnpm check            # prettier --check (what CI runs)
+pnpm test             # vitest run
+pnpm test:e2e         # Playwright against a production build; needs DATABASE_URL
+pnpm db:generate      # write a migration after changing src/db/schema.ts
+pnpm db:migrate       # apply the migrations
+pnpm db:check         # migrations and journal agree (CI runs it)
 ```
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, `check`, the unit

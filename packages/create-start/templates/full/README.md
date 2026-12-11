@@ -10,7 +10,7 @@ email, Redis and a URL per locale.
 1. Start the dev server on http://localhost:3000:
 
    ```bash
-   npm run dev
+   pnpm dev
    ```
 
    With `DATABASE_URL` unset, this creates a claimable
@@ -24,8 +24,8 @@ email, Redis and a URL per locale.
 2. The database arrives empty. Create the tables:
 
    ```bash
-   npm run db:generate
-   npm run db:migrate
+   pnpm db:generate
+   pnpm db:migrate
    ```
 
 The rest of `.env.example` is optional; copy it to `.env.local` and it says
@@ -86,7 +86,7 @@ console.
   `src/server/app.test.ts`. End-to-end tests are in `e2e/`, run by
   Playwright against a production build. They need `DATABASE_URL` pointing
   at a database with the migrations applied, and a browser:
-  `npx playwright install chromium`.
+  `pnpm exec playwright install chromium`.
 
 ## The features
 

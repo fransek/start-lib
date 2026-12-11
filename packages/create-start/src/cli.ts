@@ -3,13 +3,6 @@ import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseArgs, styleText } from "node:util";
 import { toDisplayName, toPackageName, validatePackageName } from "./names";
-import {
-  detectMajorVersion,
-  detectPackageManager,
-  isPackageManager,
-  packageManagers,
-  runScript,
-} from "./package-manager";
 import { isEmptyDir, scaffold } from "./scaffold";
 import type { Template } from "./templates";
 import { findTemplate, templates } from "./templates";
@@ -30,11 +23,9 @@ const HELP = `Create an app on @fransek/start.
 
 Usage:
   pnpm create @fransek/start [directory] [options]
-  npm create @fransek/start@latest [directory] -- [options]
 
 Options:
   -t, --template <name>   The app to start from (default: ${templates[0].name})
-  --package-manager <pm>  pnpm, npm, yarn or bun (default: the one running this)
   --no-install            Skip installing dependencies
   --no-git                Skip creating a git repository
   -f, --force             Write into a directory that is not empty
@@ -74,14 +65,6 @@ async function main(context: CliContext): Promise<void> {
     return;
   }
 
-  const pmOption = values["package-manager"];
-  if (pmOption !== undefined && !isPackageManager(pmOption)) {
-    throw new CliError(
-      `Unknown package manager "${pmOption}"; use one of ${packageManagers.join(", ")}.`,
-    );
-  }
-  const packageManager =
-    pmOption ?? detectPackageManager(process.env.npm_config_user_agent);
   const ask = context.interactive && !values.yes;
 
   const templateOption = values.template;
@@ -129,11 +112,6 @@ async function main(context: CliContext): Promise<void> {
     packageName,
     displayName: toDisplayName(packageName),
     startVersion: `^${context.version}`,
-    packageManager,
-    packageManagerVersion: detectMajorVersion(
-      process.env.npm_config_user_agent,
-      packageManager,
-    ),
   });
   console.log(
     `${styleText("green", "✔")} Created ${packageName} in ${targetDir}`,
@@ -145,14 +123,11 @@ async function main(context: CliContext): Promise<void> {
 
   let installed = false;
   if (values.install) {
-    console.log(`Installing dependencies with ${packageManager}...`);
-    installed = (await exec(packageManager, ["install"], targetDir)) === 0;
+    console.log("Installing dependencies with pnpm...");
+    installed = (await exec("pnpm", ["install"], targetDir)) === 0;
     if (!installed) {
       console.warn(
-        styleText(
-          "yellow",
-          `⚠ ${packageManager} install failed; run it yourself.`,
-        ),
+        styleText("yellow", "⚠ pnpm install failed; run it yourself."),
       );
     }
   }
@@ -166,9 +141,9 @@ async function main(context: CliContext): Promise<void> {
     ...(relative
       ? [`cd ${relative.includes(" ") ? `"${relative}"` : relative}`]
       : []),
-    ...(installed ? [] : [`${packageManager} install`]),
-    ...template.setup(packageManager),
-    runScript(packageManager, "dev"),
+    ...(installed ? [] : ["pnpm install"]),
+    ...template.setup,
+    "pnpm dev",
   ];
   console.log(
     `\nNext steps:\n${steps.map((step) => `  ${step}`).join("\n")}\n`,
@@ -183,7 +158,6 @@ function parseCliArgs(argv: string[]) {
       allowNegative: true,
       options: {
         template: { type: "string", short: "t" },
-        "package-manager": { type: "string" },
         install: { type: "boolean", default: true },
         git: { type: "boolean", default: true },
         force: { type: "boolean", short: "f", default: false },

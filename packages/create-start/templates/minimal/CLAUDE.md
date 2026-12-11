@@ -11,13 +11,13 @@ features.
 ## Commands
 
 ```bash
-npm run dev               # vite dev server on :3000
-npm run build             # production build
-npm run typecheck         # tsc --noEmit
-npm run lint              # eslint
-npm run format            # prettier --write, then eslint --fix
-npm run check             # prettier --check (what CI runs)
-npm run test              # vitest run
+pnpm dev              # vite dev server on :3000
+pnpm build            # production build
+pnpm typecheck        # tsc --noEmit
+pnpm lint             # eslint
+pnpm format           # prettier --write, then eslint --fix
+pnpm check            # prettier --check (what CI runs)
+pnpm test             # vitest run
 ```
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, `check`, the unit

@@ -68,7 +68,6 @@ it("copies the skills into a scaffolded app unchanged", async () => {
     packageName: "my-app",
     displayName: "My app",
     startVersion: "^1.2.3",
-    packageManager: "pnpm",
   });
   expect(await readSkills(targetDir)).toEqual(await readSkills(template));
 });
