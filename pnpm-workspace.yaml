@@ -1,6 +1,6 @@
 packages:
   - packages/*
-  - packages/create-start/template
+  - packages/create-start/templates/*
   - examples/*
 
 allowBuilds:
