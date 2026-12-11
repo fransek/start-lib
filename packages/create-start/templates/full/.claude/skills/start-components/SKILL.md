@@ -3,7 +3,7 @@ name: start-components
 description: >-
   Replace the React components @fransek/start renders itself (the loading
   spinner, the error card, the error reference id, the auth email layout)
-  with the app's own, through src/app.components.tsx and defineComponents.
+  with the app's own, through src/start.components.tsx and defineComponents.
   Use when asked to restyle or change the loading state, the error fallback
   or retry card, how an error id is shown, or the look of auth emails.
 ---
@@ -13,7 +13,7 @@ description: >-
 The package renders a few components itself: the loading state of every
 module and `Suspense`, the error card of every boundary, the error id it
 quotes, and the layout of the auth emails. Each can be replaced with the
-app's own, once, in `src/app.components.tsx`. A replacement is rendered
+app's own, once, in `src/start.components.tsx`. A replacement is rendered
 everywhere the package would have rendered its own.
 
 | Component           | Props (type, from)                                                    | Rendered as                                                                |
@@ -25,12 +25,12 @@ everywhere the package would have rendered its own.
 
 ## How
 
-Create `src/app.components.tsx` (the plugin's default path; pass
+Create `src/start.components.tsx` (the plugin's default path; pass
 `start({ components })` in `vite.config.ts` for another) and default-export
 the replacements through `defineComponents`. Name only the ones you replace:
 
 ```tsx
-// src/app.components.tsx
+// src/start.components.tsx
 import { defineComponents } from "@fransek/start/app/components";
 import type { AppErrorComponentProps } from "@fransek/start/module/app-error-component";
 import { DefaultLoading } from "@fransek/start/module/default-loading";
@@ -76,7 +76,7 @@ the file for the first time.
 - **Strings come from translations**, not literals. A replacement that shows
   text reads it with `useTranslation` from `@fransek/start/i18n`, from a
   translations file of its own (`src/components/<name>/translations.ts`) or
-  from the package's strings in `app.translations.ts`. The example's
+  from the package's strings in `start.translations.ts`. The example's
   "Try again" is a literal only to keep it short.
 - **Keep the behaviour the props carry.** `AppErrorComponent` must offer
   `onRetry`, which is the module's retry (it reloads the route), and should

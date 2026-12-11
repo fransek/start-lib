@@ -55,7 +55,7 @@ const en = {
 
 /**
  * Every string `src/lib` itself shows a user, in one place so a fork adding or
- * rewording a locale has one file to edit. It lives beside `app.config.ts`
+ * rewording a locale has one file to edit. It lives beside `start.config.ts`
  * rather than in `src/lib` because the fork owns it: `src/lib` is the
  * template's, and stays mergeable with `pnpm template:update` only while a
  * fork leaves it alone. Read as `#translations`.

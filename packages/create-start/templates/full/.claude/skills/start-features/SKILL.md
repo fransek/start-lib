@@ -25,7 +25,7 @@ stand-in that imports nothing, so it never reaches a bundle.
 | i18n      | more than one locale in the config     |                                                |                                       |
 
 First check what is already on: `vite.config.ts` (`start({ auth: true })`),
-`app.config.ts` (`dbSchema` in `Register`, `locales`), `package.json`, and
+`start.config.ts` (`dbSchema` in `Register`, `locales`), `package.json`, and
 `.env.example`. An app made from the full template has all of them.
 
 Install with the app's own package manager (the lockfile says which). Add
@@ -60,7 +60,7 @@ go in `.env.local`, which is not committed. A blank variable counts as unset.
    });
    ```
 
-4. Register the schema's type in `app.config.ts`, beside the others:
+4. Register the schema's type in `start.config.ts`, beside the others:
    `dbSchema: typeof import("./src/db/schema");`.
 5. Add scripts: `"db:generate": "drizzle-kit generate"`,
    `"db:migrate": "drizzle-kit migrate"`, `"db:studio": "drizzle-kit studio"`.
@@ -165,7 +165,7 @@ With auth on, Better Auth keeps its rate limits there once it is configured.
 
 ## More languages
 
-1. List the locales in `app.config.ts`, with the default:
+1. List the locales in `start.config.ts`, with the default:
 
    ```ts
    locales: {
@@ -196,7 +196,7 @@ With auth on, Better Auth keeps its rate limits there once it is configured.
    and `rewrite: localeRewrite` (from `@fransek/start/i18n`) to
    `createRouter` in `src/router.tsx`.
 
-4. Translate the package's own strings in `app.translations.ts`:
+4. Translate the package's own strings in `start.translations.ts`:
 
    ```ts
    import type { Translations } from "@fransek/start/app";

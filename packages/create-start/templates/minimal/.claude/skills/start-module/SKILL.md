@@ -244,7 +244,7 @@ export const translations = { en };
 export const useNotesTranslations = () => useTranslation(translations);
 ```
 
-With more than one locale in `app.config.ts`, `translations` needs every one
+With more than one locale in `start.config.ts`, `translations` needs every one
 of them.
 
 **View** (`notes.tsx`): layout, presentation, and wiring events to state. No
@@ -395,7 +395,7 @@ Outside it, which is the whole cost:
 8. Its controller mounted in `src/server/app.ts`.
 9. Its page, with a `seo` head and, if it needs a session, a `beforeLoad`
    redirect.
-10. Its public pages in `sitemapPaths` in `app.config.ts`, if crawlers should
+10. Its public pages in `sitemapPaths` in `start.config.ts`, if crawlers should
     find them.
 
 Then run the `typecheck` and `build` scripts; the build regenerates

@@ -154,14 +154,42 @@ describe("start", () => {
   });
 
   it("resolves the application's own files where they exist", async () => {
-    writeFileSync(path.join(root, "app.translations.ts"), "");
+    writeFileSync(path.join(root, "start.translations.ts"), "");
     const { resolve } = setup();
 
     expect(await resolve("virtual:@fransek/start/translations")).toEqual({
-      id: path.join(root, "app.translations.ts"),
+      id: path.join(root, "start.translations.ts"),
     });
     expect(await resolve("virtual:@fransek/start/config")).toEqual({
+      id: path.join(root, "start.config.ts"),
+    });
+  });
+
+  it("still reads the old app.* names, with a warning", async () => {
+    writeFileSync(path.join(root, "app.config.ts"), "");
+    writeFileSync(path.join(root, "app.translations.ts"), "");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { resolve } = setup();
+
+    expect(await resolve("virtual:@fransek/start/config")).toEqual({
       id: path.join(root, "app.config.ts"),
+    });
+    expect(await resolve("virtual:@fransek/start/translations")).toEqual({
+      id: path.join(root, "app.translations.ts"),
+    });
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("Rename it to start.config.ts"),
+    );
+    warn.mockRestore();
+  });
+
+  it("prefers start.* over the old app.* names", async () => {
+    writeFileSync(path.join(root, "app.config.ts"), "");
+    writeFileSync(path.join(root, "start.config.ts"), "");
+    const { resolve } = setup();
+
+    expect(await resolve("virtual:@fransek/start/config")).toEqual({
+      id: path.join(root, "start.config.ts"),
     });
   });
 
@@ -173,7 +201,7 @@ describe("start", () => {
     });
   });
 
-  it("replaces no components without src/app.components.tsx", async () => {
+  it("replaces no components without src/start.components.tsx", async () => {
     const { load } = setup();
 
     expect(await load("virtual:@fransek/start/components")).toBe(
@@ -183,11 +211,11 @@ describe("start", () => {
 
   it("resolves the application's components file where it exists", async () => {
     mkdirSync(path.join(root, "src"));
-    writeFileSync(path.join(root, "src/app.components.tsx"), "");
+    writeFileSync(path.join(root, "src/start.components.tsx"), "");
     const { resolve } = setup();
 
     expect(await resolve("virtual:@fransek/start/components")).toEqual({
-      id: path.join(root, "src/app.components.tsx"),
+      id: path.join(root, "src/start.components.tsx"),
     });
   });
 

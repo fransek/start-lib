@@ -12,11 +12,11 @@ tree-shake the same in a production build.
 
 ## Wiring
 
-| Page                     | Area                    | What it is for                                                                      |
-| ------------------------ | ----------------------- | ----------------------------------------------------------------------------------- |
-| [App and config](app.md) | `app`, `config`, `vite` | The Vite plugin, `app.config.ts`, `Register`, translations and swappable components |
-| [Request](request.md)    | `request`               | The server entry, and the per-request context every server read goes through        |
-| [Environment](env.md)    | `env`                   | Validated server and client environment variables                                   |
+| Page                     | Area                    | What it is for                                                                        |
+| ------------------------ | ----------------------- | ------------------------------------------------------------------------------------- |
+| [App and config](app.md) | `app`, `config`, `vite` | The Vite plugin, `start.config.ts`, `Register`, translations and swappable components |
+| [Request](request.md)    | `request`               | The server entry, and the per-request context every server read goes through          |
+| [Environment](env.md)    | `env`                   | Validated server and client environment variables                                     |
 
 ## Errors and data
 

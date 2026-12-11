@@ -17,7 +17,7 @@ export default [
   {
     // Inside its `declare module` block, an imported `AppType` would resolve
     // to the package's own `AppType`, which is read from this very `Register`.
-    files: ["app.config.ts"],
+    files: ["start.config.ts"],
     rules: {
       "@typescript-eslint/consistent-type-imports": [
         "error",

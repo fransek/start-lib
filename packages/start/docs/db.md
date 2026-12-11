@@ -16,7 +16,7 @@ The database is on as soon as something imports `@fransek/start/db`.
    option names), and register it:
 
    ```ts
-   // app.config.ts
+   // start.config.ts
    declare module "@fransek/start/app/register" {
      interface Register {
        config: typeof config;

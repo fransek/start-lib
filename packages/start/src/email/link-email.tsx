@@ -14,7 +14,7 @@ export interface LinkEmailProps {
 /**
  * The layout of an email whose point is one link — a paragraph saying why, a
  * button, and small print — as the auth emails send it. The package's
- * (`DefaultLinkEmail`) unless the application replaces it in `src/app.components.tsx`.
+ * (`DefaultLinkEmail`) unless the application replaces it in `src/start.components.tsx`.
  */
 export function LinkEmail(props: LinkEmailProps) {
   // Read at render rather than at import, so the application's file may

@@ -10,7 +10,7 @@ export interface AppErrorComponentProps {
 /**
  * The fallback the error boundary, the module shell and the router's error
  * component share. The package's card (`DefaultAppErrorComponent`) unless the
- * application replaces it in `src/app.components.tsx`.
+ * application replaces it in `src/start.components.tsx`.
  */
 export function AppErrorComponent(props: AppErrorComponentProps) {
   // Read at render rather than at import, so the application's file may

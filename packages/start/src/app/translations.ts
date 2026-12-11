@@ -4,7 +4,7 @@ import type { Locale } from "../i18n/config";
 
 /**
  * Every string the package itself shows a user. An application supplies one
- * set per locale in its `app.translations.ts`, exported as `translations`:
+ * set per locale in its `start.translations.ts`, exported as `translations`:
  *
  * @example
  * export const translations = { en } satisfies Translations;
@@ -44,5 +44,5 @@ export interface LibTranslations {
 
 export type Translations = Record<Locale, LibTranslations>;
 
-/** The application's `app.translations.ts`, as the Vite plugin resolves it. */
+/** The application's `start.translations.ts`, as the Vite plugin resolves it. */
 export const translations = appTranslations as Translations;

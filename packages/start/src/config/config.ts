@@ -9,7 +9,7 @@ export interface LocaleConfig {
 export type ThemeMode = "light" | "dark" | "auto";
 
 /**
- * What an application writes in `app.config.ts`. Everything about locales is
+ * What an application writes in `start.config.ts`. Everything about locales is
  * optional: an application without i18n leaves it out and gets a single
  * locale, `en`.
  */
@@ -99,7 +99,7 @@ export interface AppConfig<TLocale extends string>
 const DEFAULT_LOCALES = { en: { label: "English", ogLocale: "en_US" } };
 
 /**
- * Types the application's `app.config.ts` and fills in its defaults. The
+ * Types the application's `start.config.ts` and fills in its defaults. The
  * locales are inferred from the keys of `locales` alone, so every other
  * per-locale value has to cover exactly those; without `locales` the one
  * locale is `en`.

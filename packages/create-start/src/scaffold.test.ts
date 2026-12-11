@@ -104,7 +104,7 @@ describe("the full template", () => {
 describe("scaffold", () => {
   it("uses the display name in the config", async () => {
     const { read } = await scaffoldApp();
-    const config = await read("app.config.ts");
+    const config = await read("start.config.ts");
     expect(config).toContain('name: "My app"');
     expect(config).not.toContain("Start app");
   });

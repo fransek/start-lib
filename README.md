@@ -26,8 +26,8 @@ which scaffolds an app on it (`pnpm create @fransek/start`); and an
   test fails when the copies drift apart, so edit them together.
 - `examples/app` — a minimal TanStack Start app that depends on the package
   through the workspace, for trying changes in a real app. It is also the
-  reference for wiring an application up: the Vite plugin, `app.config.ts`
-  with its `Register`, `app.translations.ts` and the server entry.
+  reference for wiring an application up: the Vite plugin, `start.config.ts`
+  with its `Register`, `start.translations.ts` and the server entry.
 
 ## Development
 

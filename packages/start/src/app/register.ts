@@ -3,7 +3,7 @@ import type { AppConfig } from "../config/config";
 
 /**
  * Where an application tells the package its own types, the way TanStack
- * Router's `Register` does. Augment it once, beside `app.config.ts`:
+ * Router's `Register` does. Augment it once, beside `start.config.ts`:
  *
  * @example
  * declare module "@fransek/start/app/register" {
