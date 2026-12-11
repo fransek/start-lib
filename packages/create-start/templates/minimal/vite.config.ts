@@ -1,4 +1,5 @@
 import { start } from "@fransek/start/vite";
+import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
@@ -15,6 +16,6 @@ export default defineConfig(({ mode }) => {
   return {
     // Auth is off until turned on here, and analytics until a PostHog key is
     // set; see the README.
-    plugins: [start(), tanstackStart(), viteReact()],
+    plugins: [start(), tailwindcss(), tanstackStart(), viteReact()],
   };
 });

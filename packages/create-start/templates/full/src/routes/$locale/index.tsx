@@ -1,22 +1,11 @@
-import { client, invokeRPC, toLoaderResult, useData } from "@fransek/start/api";
-import { signOut, useReloadSession, useSession } from "@fransek/start/auth";
 import { seo } from "@fransek/start/seo";
-import { toast } from "@fransek/start/toast";
-import { Link, createFileRoute } from "@tanstack/react-router";
-import z from "zod";
-
-// Outside the route: inferred inline, the loader's type would depend on the
-// route that the component reading it belongs to, and come out `unknown`.
-async function loadGreeting(name: string) {
-  return toLoaderResult(
-    await invokeRPC(client.api.greeting.$get({ query: { name } })),
-  );
-}
+import { createFileRoute } from "@tanstack/react-router";
+import GettingStarted from "../../modules/getting-started/getting-started";
+import Todos from "../../modules/todos/todos";
 
 export const Route = createFileRoute("/$locale/")({
-  validateSearch: z.object({ name: z.string().optional() }),
-  loaderDeps: ({ search }) => ({ name: search.name ?? "world" }),
-  loader: ({ deps }) => loadGreeting(deps.name),
+  // Not awaited: the todos suspend on their own while the rest renders.
+  loader: () => ({ todos: Todos.loader() }),
   head: (ctx) =>
     seo(ctx, {
       title: { en: "Home" },
@@ -26,56 +15,12 @@ export const Route = createFileRoute("/$locale/")({
 });
 
 function Home() {
-  // A variable first: passed straight to `useData`, the router infers its
-  // selector from that parameter and the data comes out `unknown`.
-  const loaderData = Route.useLoaderData();
-  const [error, data] = useData(loaderData);
-  return (
-    <>
-      <h1>Start app</h1>
-      <Account />
-      {error ? (
-        <p role="alert">{error.displayMessage}</p>
-      ) : (
-        <p>{data.greeting}</p>
-      )}
-      <p>
-        Try <a href="?name=Ada">?name=Ada</a> or{" "}
-        <a href="?name=error">?name=error</a>, then edit{" "}
-        <code>src/routes/$locale/index.tsx</code> and{" "}
-        <code>src/server/greeting.ts</code>.
-      </p>
-    </>
-  );
-}
-
-function Account() {
-  const user = useSession();
-  const reloadSession = useReloadSession();
-  const { locale } = Route.useParams();
-
-  if (!user) {
-    return (
-      <p>
-        <Link to="/$locale/sign-in" params={{ locale }}>
-          Sign in
-        </Link>
-      </p>
-    );
-  }
-
-  async function handleSignOut() {
-    const [error] = await signOut();
-    if (error) return toast.error(error);
-    await reloadSession();
-  }
+  const { todos } = Route.useLoaderData();
 
   return (
-    <p>
-      Signed in as {user.email}.{" "}
-      <button type="button" onClick={() => void handleSignOut()}>
-        Sign out
-      </button>
-    </p>
+    <div className="flex w-full max-w-5xl flex-col items-center gap-16">
+      <Todos data={todos} />
+      <GettingStarted />
+    </div>
   );
 }

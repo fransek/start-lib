@@ -112,7 +112,7 @@ Then:
 - Sign in and out with `authClient` from `@fransek/start/auth`, wrapped in
   `processAuthRequest(...)` to get a `Result`, then call the function from
   `useReloadSession()` so the router picks up the new session. The full
-  template's `src/routes/$locale/sign-in.tsx` is a working example.
+  template's `src/modules/auth/auth.tsx` is a working example.
 - A page that needs a session redirects in `beforeLoad` when
   `await getSession()` is `null`.
 

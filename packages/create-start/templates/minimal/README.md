@@ -18,9 +18,15 @@ left out until you add it, below.
 
 - `app.config.ts` — the app's name and theme, and the `Register` that types
   the package against this app.
-- `src/routes/` — pages.
-- `src/server/app.ts` — the Hono API, served under `/api`. Mount a new
+- `src/modules/` — features, one folder each, from the view down to the
+  controller and service. `greeting` is the example: the home page's
+  greeting, its API and its tests. `header` and `getting-started` are
+  modules with no API of their own.
+- `src/routes/` — pages, which start their modules' loaders and lay them out.
+- `src/server/app.ts` — the Hono API, served under `/api`. Mount a module's
   controller here so the typed RPC client can see it.
+- `src/styles.css` — Tailwind and the `@fransek/ui` theme. Views are styled
+  with utility classes and `@fransek/ui` components.
 - `vite.config.ts` — the package's Vite plugin, where the optional features
   are turned on.
 
@@ -51,7 +57,7 @@ left out until you add it, below.
   staged files and Vitest runs the tests they affect; commitlint then checks
   the message is a Conventional Commit.
 - **Tests.** Unit tests sit beside the code as `*.test.ts`; see
-  `src/server/app.test.ts`.
+  `src/modules/greeting/server/service.test.ts` and `src/server/app.test.ts`.
 
 ## Adding features
 

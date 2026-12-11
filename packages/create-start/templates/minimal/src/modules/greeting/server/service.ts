@@ -1,11 +1,5 @@
-import { validatePayload } from "@fransek/start/api";
-import { jsonResponse } from "@fransek/start/api/response";
 import { AppError } from "@fransek/start/error";
 import { Result } from "evercatch";
-import { Hono } from "hono";
-import z from "zod";
-
-const querySchema = z.object({ name: z.string().min(1).max(40) });
 
 /** Greets `name`, or fails for the name "error", to show the failure path. */
 function greet(name: string): Result<{ greeting: string }, AppError> {
@@ -19,8 +13,4 @@ function greet(name: string): Result<{ greeting: string }, AppError> {
   return Result.ok({ greeting: `Hello, ${name}!` });
 }
 
-export const greetingController = new Hono().get(
-  "/",
-  validatePayload("query", querySchema),
-  (c) => jsonResponse(c, greet(c.req.valid("query").name)),
-);
+export default { greet };
