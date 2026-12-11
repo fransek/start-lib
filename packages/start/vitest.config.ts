@@ -14,18 +14,7 @@ export default defineConfig({
       "virtual:@fransek/start/features": fixture("features.ts"),
       "virtual:@fransek/start/server-features": fixture("server-features.ts"),
       "virtual:@fransek/start/enabled-features": fixture("enabled-features.ts"),
-      "virtual:@fransek/start/components/Loading": fixture(
-        "components/loading.ts",
-      ),
-      "virtual:@fransek/start/components/AppErrorComponent": fixture(
-        "components/app-error-component.ts",
-      ),
-      "virtual:@fransek/start/components/ErrorReference": fixture(
-        "components/error-reference.ts",
-      ),
-      "virtual:@fransek/start/components/LinkEmail": fixture(
-        "components/link-email.ts",
-      ),
+      "virtual:@fransek/start/components": fixture("app.components.ts"),
     },
   },
   test: {

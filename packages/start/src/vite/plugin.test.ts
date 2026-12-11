@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -139,33 +139,22 @@ describe("start", () => {
     });
   });
 
-  it("serves the package's own components unless one is swapped", async () => {
-    writeFileSync(path.join(root, "spinner.tsx"), "");
-    const { load, resolve } = setup({ components: { Loading: "spinner.tsx" } });
+  it("replaces no components without src/app.components.tsx", async () => {
+    const { load } = setup();
 
-    expect(await resolve("virtual:@fransek/start/components/Loading")).toEqual({
-      id: path.join(root, "spinner.tsx"),
+    expect(await load("virtual:@fransek/start/components")).toBe(
+      "export default {};",
+    );
+  });
+
+  it("resolves the application's components file where it exists", async () => {
+    mkdirSync(path.join(root, "src"));
+    writeFileSync(path.join(root, "src/app.components.tsx"), "");
+    const { resolve } = setup();
+
+    expect(await resolve("virtual:@fransek/start/components")).toEqual({
+      id: path.join(root, "src/app.components.tsx"),
     });
-    expect(
-      await load("virtual:@fransek/start/components/AppErrorComponent"),
-    ).toBe(
-      'export { DefaultAppErrorComponent as default } from "@fransek/start/module/default-app-error-component";',
-    );
-    expect(await load("virtual:@fransek/start/components/LinkEmail")).toContain(
-      "@fransek/start/email/default-link-email",
-    );
-  });
-
-  it("refuses a swapped component whose file is missing", () => {
-    expect(() => setup({ components: { Loading: "spinner.tsx" } })).toThrow(
-      /components\.Loading is spinner\.tsx, which does not exist/,
-    );
-  });
-
-  it("refuses a component the package does not have", () => {
-    expect(() =>
-      setup({ components: { Spinner: "spinner.tsx" } as never }),
-    ).toThrow(/no component Spinner to swap/);
   });
 
   it("ignores every other module", async () => {

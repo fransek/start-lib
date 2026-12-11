@@ -32,29 +32,13 @@ export interface StartPluginOptions {
    */
   analytics?: boolean;
   /**
-   * The package's own React components to replace with the application's,
-   * each a file whose default export takes the same props: `LoadingProps`,
-   * `AppErrorComponentProps`, `ErrorReferenceProps` or `LinkEmailProps`.
-   * Everything in the package that renders one renders the replacement, and
-   * the package's own (`DefaultLoading` and so on) is left out of the bundle,
-   * there to wrap if the replacement wants to. A file must not import the
-   * component it replaces, only its `Default*`. Default: the package's own.
+   * The application's replacements for the package's own React components:
+   * a module whose default export is built with `defineComponents`. Default:
+   * `src/app.components.tsx`, or the package's own components when that file
+   * does not exist.
    */
-  components?: Partial<Record<SwappableComponent, string>>;
+  components?: string;
 }
-
-/** The package's built-in components, each with the file and export of its default. */
-const SWAPPABLE_COMPONENTS = {
-  Loading: ["module/default-loading", "DefaultLoading"],
-  AppErrorComponent: [
-    "module/default-app-error-component",
-    "DefaultAppErrorComponent",
-  ],
-  ErrorReference: ["module/default-error-reference", "DefaultErrorReference"],
-  LinkEmail: ["email/default-link-email", "DefaultLinkEmail"],
-} as const;
-
-export type SwappableComponent = keyof typeof SWAPPABLE_COMPONENTS;
 
 const PACKAGE = "@fransek/start";
 const virtual = (name: string) => `virtual:${PACKAGE}/${name}`;
@@ -64,9 +48,9 @@ const loaded = (id: string) => `\0${id}`;
 
 /**
  * Connects the package to the application: its config, translations,
- * database schema and any components it swaps for the package's own, each read
- * by the package through a virtual module that this resolves, and the optional
- * features it turned on. A feature left off
+ * database schema and replacement components, each read by the package
+ * through a virtual module that this resolves, and the optional features it
+ * turned on. A feature left off
  * is replaced by a stand-in that imports nothing, so its dependencies need
  * not be installed and never reach a bundle. Paths are relative to the Vite
  * root.
@@ -94,15 +78,11 @@ export function start(options: StartPluginOptions = {}): Plugin {
       file: options.dbSchema ?? "src/db/schema.ts",
       fallback: options.dbSchema ? undefined : "export {};",
     },
+    [virtual("components")]: {
+      file: options.components ?? "src/app.components.tsx",
+      fallback: options.components ? undefined : "export default {};",
+    },
   };
-  for (const [name, file] of Object.entries(options.components ?? {})) {
-    if (!Object.hasOwn(SWAPPABLE_COMPONENTS, name)) {
-      throw new Error(
-        `${PACKAGE}: there is no component ${name} to swap. The swappable ones are ${Object.keys(SWAPPABLE_COMPONENTS).join(", ")}.`,
-      );
-    }
-    if (file) files[virtual(`components/${name}`)] = { file };
-  }
 
   const generate = (): Record<string, string> => ({
     [virtual("features")]: [
@@ -123,19 +103,6 @@ export function start(options: StartPluginOptions = {}): Plugin {
     ].join("\n"),
     [virtual("enabled-features")]:
       `export const auth = ${auth};\nexport const analytics = ${analytics};`,
-    // Each component the application did not swap: the package's own. One per
-    // module, so a component's dependencies (react-email's, say) load only
-    // where it is rendered, and need not be installed where it never is.
-    ...Object.fromEntries(
-      Object.entries(SWAPPABLE_COMPONENTS)
-        .filter(
-          ([name]) => !Object.hasOwn(files, virtual(`components/${name}`)),
-        )
-        .map(([name, [file, exported]]) => [
-          virtual(`components/${name}`),
-          `export { ${exported} as default } from "${PACKAGE}/${file}";`,
-        ]),
-    ),
   });
   let generated = generate();
 
@@ -160,16 +127,6 @@ export function start(options: StartPluginOptions = {}): Plugin {
         const env = loadEnv(config.mode, config.envDir || root, "");
         analytics = Boolean(env.POSTHOG_KEY || env.VITE_POSTHOG_KEY);
         generated = generate();
-      }
-      for (const name of Object.keys(SWAPPABLE_COMPONENTS)) {
-        const id = virtual(`components/${name}`);
-        if (!Object.hasOwn(files, id)) continue;
-        const { file } = files[id];
-        if (!existsSync(path.resolve(root, file))) {
-          throw new Error(
-            `${PACKAGE}: components.${name} is ${file}, which does not exist.`,
-          );
-        }
       }
       const schema = files[virtual("db-schema")].file;
       if (auth && !existsSync(path.resolve(root, schema))) {

@@ -70,17 +70,19 @@ types them.
 ## Swapping components
 
 The few components the package renders itself can be replaced with the
-application's own. Name a file for each in the plugin; its default export takes
-the same props as the component it replaces, and is rendered everywhere the
-package would have rendered its own:
+application's own, in `src/app.components.tsx` (or the file the plugin's
+`components` option names). Each one given is rendered everywhere the package
+would have rendered its own:
 
-```ts
-// vite.config.ts
-start({
-  components: {
-    Loading: "src/components/loading.tsx",
-    AppErrorComponent: "src/components/error-card.tsx",
-  },
+```tsx
+// src/app.components.tsx
+import { defineComponents } from "@fransek/start/app/components";
+import { Loading } from "./components/loading";
+import { ErrorCard } from "./components/error-card";
+
+export default defineComponents({
+  Loading,
+  AppErrorComponent: ErrorCard,
 });
 ```
 
@@ -93,9 +95,10 @@ start({
 
 The package's own are exported as `DefaultLoading`, `DefaultAppErrorComponent`,
 `DefaultErrorReference` and `DefaultLinkEmail`, so a replacement can wrap one
-rather than start over. It must not import the component it replaces
-(`Loading`, say), which would render itself. A swapped component's default is
-left out of the bundle.
+rather than start over. It must not render the component it replaces
+(`Loading`, say), which would render itself. The file is loaded in the browser
+as well as on the server, so a `LinkEmail` replacement there brings react-email
+with it in development.
 
 ## Optional features
 

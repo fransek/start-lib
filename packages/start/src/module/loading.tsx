@@ -1,18 +1,18 @@
-import type { ComponentType } from "react";
-import swapped from "virtual:@fransek/start/components/Loading";
+import { components } from "../app/components";
+import { DefaultLoading } from "./default-loading";
 
 export interface LoadingProps {
   className?: string;
   "data-testid"?: string;
 }
 
-const SwappedLoading = swapped as ComponentType<LoadingProps>;
-
 /**
  * The suspense fallback for modules, `Suspense` and the router's pending
- * component. The package's spinner (`DefaultLoading`) unless the application
- * swaps it through the Vite plugin's `components.Loading`.
+ * component. The package's spinner (`DefaultLoading`) unless the application replaces it in `src/app.components.tsx`.
  */
 export default function Loading(props: LoadingProps) {
-  return <SwappedLoading {...props} />;
+  // Read at render rather than at import, so the application's file may
+  // import from a barrel that leads back here.
+  const Component = components.Loading ?? DefaultLoading;
+  return <Component {...props} />;
 }
