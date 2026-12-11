@@ -46,6 +46,23 @@ const virtual = (name: string) => `virtual:${PACKAGE}/${name}`;
 // load it from disk.
 const loaded = (id: string) => `\0${id}`;
 
+// What the package's browser code imports from other packages, by feature.
+// Excluding the package from pre-bundling hides these from Vite's scan, so
+// it would serve them unbundled, and a CommonJS module among them breaks the
+// page: `@base-ui/react`, under `@fransek/ui`, imports
+// `use-sync-external-store/shim`. Named through the package, since an app
+// need not depend on them itself.
+const clientDependencies = {
+  core: [
+    "@fransek/ui/button",
+    "@fransek/ui/spinner",
+    "@fransek/ui/toast",
+    "@fransek/ui/utils",
+  ],
+  auth: ["better-auth/react"],
+  analytics: ["posthog-js", "@posthog/react"],
+};
+
 /**
  * Connects the package to the application: its config, translations,
  * database schema and replacement components, each read by the package
@@ -109,25 +126,41 @@ export function start(options: StartPluginOptions = {}): Plugin {
   return {
     name: PACKAGE,
     enforce: "pre",
-    config: () => ({
-      // The package imports the virtual modules above, which only this plugin
-      // can resolve. Pre-bundling it (in the browser) or leaving it for Node
-      // to load (on the server) would both bypass the plugin.
-      optimizeDeps: { exclude: [PACKAGE] },
-      ssr: { noExternal: [PACKAGE] },
-    }),
-    configResolved(config) {
-      root = config.root;
+    config(config, { mode }) {
       // Read when the app is built, not when it runs: leaving PostHog out of
       // the bundle is only possible then. The key is fixed at build time
-      // anyway, since Vite inlines `VITE_POSTHOG_KEY` into the client.
+      // anyway, since Vite inlines `VITE_POSTHOG_KEY` into the client. Read
+      // here rather than once the config is resolved, because which
+      // dependencies to pre-bundle depends on it.
       if (options.analytics === undefined) {
+        const appRoot = path.resolve(config.root ?? process.cwd());
         // The shell's variables and the app's `.env` files, as Vite reads
         // them; a blank one counts as unset, as in the package's own env.
-        const env = loadEnv(config.mode, config.envDir || root, "");
+        const envDir = config.envDir
+          ? path.resolve(appRoot, config.envDir)
+          : appRoot;
+        const env = loadEnv(mode, envDir, "");
         analytics = Boolean(env.POSTHOG_KEY || env.VITE_POSTHOG_KEY);
         generated = generate();
       }
+      const include = [
+        ...clientDependencies.core,
+        ...(auth ? clientDependencies.auth : []),
+        ...(analytics ? clientDependencies.analytics : []),
+      ];
+      return {
+        // The package imports the virtual modules above, which only this
+        // plugin can resolve. Pre-bundling it (in the browser) or leaving it
+        // for Node to load (on the server) would both bypass the plugin.
+        optimizeDeps: {
+          exclude: [PACKAGE],
+          include: include.map((dependency) => `${PACKAGE} > ${dependency}`),
+        },
+        ssr: { noExternal: [PACKAGE] },
+      };
+    },
+    configResolved(config) {
+      root = config.root;
       const schema = files[virtual("db-schema")].file;
       if (auth && !existsSync(path.resolve(root, schema))) {
         throw new Error(
