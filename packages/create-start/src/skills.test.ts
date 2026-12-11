@@ -7,10 +7,14 @@ import { scaffold } from "./scaffold";
 import { templates } from "./templates";
 
 const templatesDir = fileURLToPath(new URL("../templates", import.meta.url));
+const publishedDir = fileURLToPath(new URL("../../../skills", import.meta.url));
 const SKILLS = path.join(".claude", "skills");
 
 async function readSkills(root: string): Promise<Record<string, string>> {
-  const dir = path.join(root, SKILLS);
+  return readSkillsIn(path.join(root, SKILLS));
+}
+
+async function readSkillsIn(dir: string): Promise<Record<string, string>> {
   const entries = await readdir(dir, { withFileTypes: true, recursive: true });
   const files = entries
     .filter((entry) => entry.isFile())
@@ -37,6 +41,13 @@ it("gives every template the same agent skills", async () => {
   );
   expect(Object.keys(first)).not.toHaveLength(0);
   for (const skills of rest) expect(skills).toEqual(first);
+});
+
+// `npx skills add fransek/start-lib` installs the repo's top-level skills/, so
+// it has to be the same set the templates ship.
+it("publishes the templates' agent skills unchanged in skills/", async () => {
+  const template = path.join(templatesDir, templates[0].name);
+  expect(await readSkillsIn(publishedDir)).toEqual(await readSkills(template));
 });
 
 it("names each skill in its frontmatter after its directory", async () => {

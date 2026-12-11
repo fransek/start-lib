@@ -20,6 +20,10 @@ which scaffolds an app on it (`pnpm create @fransek/start`); and an
   their `workspace:*` dependency with the released version.
   `pnpm create-start:local` scaffolds one into `playground/` from the local
   packages, to look at.
+- `skills` — the agent skills for building an app on the package, for
+  `npx skills add fransek/start-lib` (and so listed on [skills.sh](https://skills.sh)).
+  Every `create-start` template ships the same skills in `.claude/skills`; a
+  test fails when the copies drift apart, so edit them together.
 - `examples/app` — a minimal TanStack Start app that depends on the package
   through the workspace, for trying changes in a real app. It is also the
   reference for wiring an application up: the Vite plugin, `app.config.ts`
