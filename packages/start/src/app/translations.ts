@@ -12,7 +12,7 @@ import type { Locale } from "../i18n/config";
 export interface LibTranslations {
   /**
    * The module shell's own copy: the error fallback, the router's error
-   * component, the default pending state and `toast.error`.
+   * component and not-found page, the default pending state and `toast.error`.
    */
   shell: {
     /** Shown in turn while a pending state lasts. */
@@ -21,6 +21,9 @@ export interface LibTranslations {
     errorRetry: string;
     errorId: (id: string) => string;
     requestId: (id: string) => string;
+    notFoundTitle: string;
+    notFoundMessage: string;
+    notFoundHome: string;
   };
   /**
    * What `AppError` shows when given no `displayMessage`. Keep them generic:

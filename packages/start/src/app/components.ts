@@ -4,6 +4,7 @@ import type { LinkEmailProps } from "../email/link-email";
 import type { AppErrorComponentProps } from "../module/app-error-component";
 import type { ErrorReferenceProps } from "../module/error-reference";
 import type { LoadingProps } from "../module/loading";
+import type { NotFoundProps } from "../module/not-found";
 
 /**
  * The package's own React components an application can replace. Each one
@@ -16,6 +17,8 @@ export interface Components {
   AppErrorComponent?: ComponentType<AppErrorComponentProps>;
   /** The id to quote, on the error card and in `toast.error`. */
   ErrorReference?: ComponentType<ErrorReferenceProps>;
+  /** The router's not-found page. */
+  NotFound?: ComponentType<NotFoundProps>;
   /** The layout of the auth emails. */
   LinkEmail?: ComponentType<LinkEmailProps>;
 }

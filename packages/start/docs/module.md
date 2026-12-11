@@ -92,15 +92,27 @@ import { ErrorBoundary, Suspense } from "@fransek/start/module";
 `ErrorComponent` is the same card for the router's `defaultErrorComponent`.
 Its retry re-runs the loaders before clearing the error:
 
+`NotFound` is the router's `defaultNotFoundComponent`: a localized message
+and a link home, for a path no route matches and a `notFound()` no route
+handles. The server answers it with a 404 status.
+
 ```ts
 // src/router.tsx
 import { ErrorComponent } from "@fransek/start/module/error-component";
 import Loading from "@fransek/start/module/loading";
+import { NotFound } from "@fransek/start/module/not-found";
 
 createRouter({
   routeTree,
+  defaultPreload: "intent",
   defaultErrorComponent: ErrorComponent,
+  defaultNotFoundComponent: NotFound,
   defaultPendingComponent: Loading,
+  defaultPendingMs: 300,
+  defaultPendingMinMs: 400,
+  // The module caches decide freshness, and a write invalidates them by tag.
+  // A preloaded match the router held on to would outlive that invalidation.
+  defaultPreloadStaleTime: 0,
 });
 ```
 
@@ -111,7 +123,7 @@ React's `Suspense` with `Loading` as its default fallback.
 
 ## Swappable components
 
-`Loading`, `AppErrorComponent` and `ErrorReference` render the application's
+`Loading`, `AppErrorComponent`, `ErrorReference` and `NotFound` render the application's
 replacement when it has one (see [Swapping components](app.md#swapping-components)),
 and the package's own otherwise:
 
@@ -120,6 +132,8 @@ and the package's own otherwise:
   `displayMessage`, a retry button and the reference.
 - `DefaultErrorReference({ error })`: "Request ID: …" for an error that came
   from a server, "ID: …" for one that did not.
+- `DefaultNotFound(props: NotFoundProps)`: a heading, a message and a link
+  to the home page in the current locale.
 
 ## Prop types
 

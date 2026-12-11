@@ -93,10 +93,11 @@ export default defineComponents({
 | `Loading`           | `LoadingProps`           | the fallback of `Suspense` and every module, and the router's pending view |
 | `AppErrorComponent` | `AppErrorComponentProps` | the card `ErrorBoundary`, every module and `ErrorComponent` show           |
 | `ErrorReference`    | `ErrorReferenceProps`    | the id to quote, on that card and in `toast.error`                         |
+| `NotFound`          | `NotFoundProps`          | the router's not-found page                                                |
 | `LinkEmail`         | `LinkEmailProps`         | the layout of the auth emails                                              |
 
 The package's own are exported as `DefaultLoading`, `DefaultAppErrorComponent`,
-`DefaultErrorReference` and `DefaultLinkEmail`, so a replacement can wrap one
+`DefaultErrorReference`, `DefaultNotFound` and `DefaultLinkEmail`, so a replacement can wrap one
 rather than start over. It must not render the component it replaces
 (`Loading`, say), which would render itself. The file is loaded in the browser
 as well as on the server, so a `LinkEmail` replacement there brings react-email

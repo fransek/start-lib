@@ -4,7 +4,7 @@ import type { ErrorTypeDisplayMessageMap } from "@fransek/start/error/types";
 const en = {
   /**
    * The module shell's own copy: the error fallback, the router's error
-   * component, the default pending state and `toast.error`. Kept apart from a
+   * component and not-found page, the default pending state and `toast.error`. Kept apart from a
    * feature's translations because the shell is what renders when a feature
    * cannot, so its copy belongs to the shell and not to whatever failed.
    */
@@ -14,6 +14,9 @@ const en = {
     errorRetry: "Try again",
     errorId: (id: string) => `ID: ${id}`,
     requestId: (id: string) => `Request ID: ${id}`,
+    notFoundTitle: "Page not found",
+    notFoundMessage: "The page you are looking for does not exist.",
+    notFoundHome: "Go to the home page",
   },
   /**
    * What `AppError` shows when given no `displayMessage`. Generic by design:
