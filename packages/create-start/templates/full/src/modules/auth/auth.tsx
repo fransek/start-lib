@@ -8,25 +8,35 @@ import type { ModuleProps } from "@fransek/start/module";
 import { createModule } from "@fransek/start/module";
 import { toast } from "@fransek/start/toast";
 import { Alert } from "@fransek/ui/alert";
-import { Button } from "@fransek/ui/button";
+import { Button, buttonStyles } from "@fransek/ui/button";
 import { Card } from "@fransek/ui/card";
 import { Input } from "@fransek/ui/input";
-import { mergeProps } from "@fransek/ui/utils";
+import { cn, mergeProps } from "@fransek/ui/utils";
+import { Link } from "@tanstack/react-router";
 import type { SubmitEvent } from "react";
 import { useState } from "react";
 import { useAuthTranslations } from "./lib/translations";
+
+export const authModes = ["sign-in", "sign-up"] as const;
+export type AuthMode = (typeof authModes)[number];
+
+export interface AuthProps extends ModuleProps<"div"> {
+  /** The form to show. The page keeps it in the URL, so each has its own link. */
+  mode: AuthMode;
+}
 
 /**
  * Sign in and sign up with email and password, through Better Auth's browser
  * client. A starting point: add providers or a password reset beside it.
  */
-function Auth(props: ModuleProps<"div">) {
+function Auth({ mode, ...props }: AuthProps) {
   const t = useAuthTranslations();
   const locale = useLocale();
   const reloadSession = useReloadSession();
-  const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in");
   const [pending, setPending] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  // Tagged with its mode rather than cleared on a switch: back and forward
+  // change the mode without a click to clear it in.
+  const [notice, setNotice] = useState<{ mode: AuthMode; text: string }>();
   const signingUp = mode === "sign-up";
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -53,7 +63,7 @@ function Auth(props: ModuleProps<"div">) {
     if (error) return toast.error(error);
     // Where email verification is on, signing up sends a link and signs no
     // one in until it is followed.
-    if (!data.token) return setNotice(t.checkEmail);
+    if (!data.token) return setNotice({ mode, text: t.checkEmail });
     await reloadSession({ to: "/$locale", params: { locale } });
   }
 
@@ -68,9 +78,9 @@ function Auth(props: ModuleProps<"div">) {
             {signingUp ? t.signUpDescription : t.signInDescription}
           </Card.Description>
         </Card.Header>
-        {notice && (
+        {notice?.mode === mode && (
           <Alert variant="success" role="status">
-            <Alert.Description>{notice}</Alert.Description>
+            <Alert.Description>{notice.text}</Alert.Description>
           </Alert>
         )}
         <form
@@ -100,17 +110,19 @@ function Auth(props: ModuleProps<"div">) {
             {signingUp ? t.signUp : t.signIn}
           </Button>
         </form>
-        <Button
-          variant="link"
-          size="sm"
-          className="self-center"
-          onClick={() => {
-            setNotice(null);
-            setMode(signingUp ? "sign-in" : "sign-up");
-          }}
+        {/* The same page with another mode keeps the form mounted, so what was
+            typed in the email field carries over. */}
+        <Link
+          to="/$locale/sign-in"
+          params={{ locale }}
+          search={{ mode: signingUp ? "sign-in" : "sign-up" }}
+          className={cn(
+            buttonStyles({ variant: "link", size: "sm" }),
+            "self-center",
+          )}
         >
           {signingUp ? t.toSignIn : t.toSignUp}
-        </Button>
+        </Link>
       </Card.Content>
     </Card>
   );

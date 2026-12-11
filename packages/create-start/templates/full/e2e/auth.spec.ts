@@ -6,9 +6,7 @@ test("signs up, keeps a todo, signs out and back in", async ({ page }) => {
   const password = "correct horse battery staple";
 
   await page.goto("/en/sign-in");
-  await page
-    .getByRole("button", { name: "No account yet? Create one" })
-    .click();
+  await page.getByRole("link", { name: "No account yet? Create one" }).click();
   await page.getByLabel("Name").fill("E2E");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
@@ -27,4 +25,32 @@ test("signs up, keeps a todo, signs out and back in", async ({ page }) => {
 
   await expect(page.getByText(email)).toBeVisible();
   await expect(page.getByText("Write a test")).toBeVisible();
+});
+
+test("keeps the form's mode in the URL", async ({ page }) => {
+  await page.goto("/en/sign-in");
+  await page.getByLabel("Email").fill("someone@example.com");
+  await page.getByRole("link", { name: "No account yet? Create one" }).click();
+
+  await expect(page).toHaveURL(/\/sign-in\?mode=sign-up$/);
+  await expect(page.getByLabel("Name")).toBeVisible();
+  await expect(page.getByLabel("Email")).toHaveValue("someone@example.com");
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await expect(page.getByLabel("Name")).toBeHidden();
+
+  await page.goForward();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Create an account" }),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "Have an account? Sign in" }).click();
+  await expect(page).toHaveURL(/\/sign-in$/);
+
+  await page.goto("/en/sign-in?mode=nonsense");
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
 });
