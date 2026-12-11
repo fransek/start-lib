@@ -37,9 +37,9 @@ console.
 
 ## Where things are
 
-- `app.config.ts` — the app's name, locales and theme, and the `Register`
+- `start.config.ts` — the app's name, locales and theme, and the `Register`
   that types the package against this app.
-- `app.translations.ts` — the strings the package shows a user, per locale.
+- `start.translations.ts` — the strings the package shows a user, per locale.
 - `src/modules/` — features, one folder each, from the view down to the
   repository. `todos` is the example, with every layer and its tests: a
   signed-in user's list, stored in Postgres. `auth` is the sign-in and
@@ -110,6 +110,6 @@ console.
   `EMAIL_FROM` are set. Send your own with `@fransek/start/email`.
 - **Redis.** Once Upstash is set up, auth keeps its rate limits there. Use it
   yourself through `@fransek/start/redis`.
-- **More languages.** Add a locale to `locales` in `app.config.ts` and its
-  strings to `app.translations.ts`, starting from a copy of
+- **More languages.** Add a locale to `locales` in `start.config.ts` and its
+  strings to `start.translations.ts`, starting from a copy of
   `englishTranslations`. Pages are already served under a prefix per locale.

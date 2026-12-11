@@ -68,7 +68,7 @@ new AppError("Note not found", AppError.Type.NOT_FOUND, {
 
 The first argument is the internal message, for logs. Users see
 `error.displayMessage`, which defaults to the localized message for the type
-(from `app.translations.ts`); pass `displayMessage` only for a message the
+(from `start.translations.ts`); pass `displayMessage` only for a message the
 type's default does not cover.
 
 **Constructing an `AppError` reports it.** It is logged at once, and sent to

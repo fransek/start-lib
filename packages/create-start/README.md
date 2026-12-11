@@ -14,7 +14,7 @@ docs and scripts assume it.
 
 ## Templates
 
-Both have the package wired up (the Vite plugin, `app.config.ts` with its
+Both have the package wired up (the Vite plugin, `start.config.ts` with its
 `Register`, the server entry), a Hono API under `/api` with one typed
 endpoint, and a page that calls it. Both come with ESLint, Prettier, Vitest,
 Husky commit hooks (lint-staged and commitlint) and a GitHub Actions CI

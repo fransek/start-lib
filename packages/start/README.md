@@ -42,7 +42,7 @@ types them.
    });
    ```
 
-   The files default to `app.config.ts`, `app.translations.ts` and
+   The files default to `start.config.ts`, `start.translations.ts` and
    `src/db/schema.ts`, relative to the Vite root; pass `config`,
    `translations` or `dbSchema` to point elsewhere. Only the config is
    required.
@@ -50,7 +50,7 @@ types them.
 2. Write the config, and register its type along with the API's:
 
    ```ts
-   // app.config.ts
+   // start.config.ts
    import { defineConfig } from "@fransek/start/config/config";
 
    const config = defineConfig({
@@ -73,12 +73,12 @@ types them.
 ## Swapping components
 
 The few components the package renders itself can be replaced with the
-application's own, in `src/app.components.tsx` (or the file the plugin's
+application's own, in `src/start.components.tsx` (or the file the plugin's
 `components` option names). Each one given is rendered everywhere the package
 would have rendered its own:
 
 ```tsx
-// src/app.components.tsx
+// src/start.components.tsx
 import { defineComponents } from "@fransek/start/app/components";
 import { Loading } from "./components/loading";
 import { ErrorCard } from "./components/error-card";
@@ -144,7 +144,7 @@ installed until then.
   policy leaves PostHog out. With it on, add `analyticsMiddleware` to the API
   and `PostHogProvider` around the document.
 - **i18n.** Without `locales` the application has one locale, `en`, and needs
-  no `app.translations.ts`: the package's own strings default to English
+  no `start.translations.ts`: the package's own strings default to English
   (`englishTranslations` in `@fransek/start/app`). To serve more than one,
   list them in `locales` (with `defaultLocale`, and `name` per locale if it
   differs), put the pages under `src/routes/$locale/`, add `localeMiddleware`
@@ -152,7 +152,7 @@ installed until then.
   package's strings per locale:
 
   ```ts
-  // app.translations.ts
+  // start.translations.ts
   import { englishTranslations, type Translations } from "@fransek/start/app";
 
   export const translations = {

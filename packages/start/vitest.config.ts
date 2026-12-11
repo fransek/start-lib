@@ -8,13 +8,13 @@ export default defineConfig({
   resolve: {
     // What the Vite plugin resolves to an application's own files.
     alias: {
-      "virtual:@fransek/start/config": fixture("app.config.ts"),
-      "virtual:@fransek/start/translations": fixture("app.translations.ts"),
+      "virtual:@fransek/start/config": fixture("start.config.ts"),
+      "virtual:@fransek/start/translations": fixture("start.translations.ts"),
       "virtual:@fransek/start/db-schema": fixture("db-schema.ts"),
       "virtual:@fransek/start/features": fixture("features.ts"),
       "virtual:@fransek/start/server-features": fixture("server-features.ts"),
       "virtual:@fransek/start/enabled-features": fixture("enabled-features.ts"),
-      "virtual:@fransek/start/components": fixture("app.components.ts"),
+      "virtual:@fransek/start/components": fixture("start.components.ts"),
     },
   },
   test: {

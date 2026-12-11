@@ -1,6 +1,6 @@
 import config from "../app/config";
 
-/** Declared in `app.config.ts`; see `locales` there. */
+/** Declared in `start.config.ts`; see `locales` there. */
 export type Locale = keyof typeof config.locales;
 
 export const LOCALES = Object.keys(config.locales) as Locale[];

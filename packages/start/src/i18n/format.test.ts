@@ -5,7 +5,7 @@ import { getFormatters } from "./format";
 import { resolveLocale } from "./resolve";
 
 // `Intl` formats in any language, so these cases fix their own instead of
-// depending on the ones app.config.ts happens to declare.
+// depending on the ones start.config.ts happens to declare.
 const formattersIn = (language: string) => getFormatters(language as Locale);
 const en = formattersIn("en");
 const sv = formattersIn("sv");

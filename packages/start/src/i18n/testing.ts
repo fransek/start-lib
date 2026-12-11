@@ -3,7 +3,7 @@ import { DEFAULT_LOCALE, LOCALES, otherLocales } from "./config";
 
 /**
  * A supported locale other than the default, for lib tests, which have to pass
- * whatever locales a fork declares in `app.config.ts`. `undefined` when it
+ * whatever locales a fork declares in `start.config.ts`. `undefined` when it
  * declares one, so a case that needs two runs under `it.runIf(OTHER_LOCALE)`.
  */
 export const [OTHER_LOCALE] = otherLocales(DEFAULT_LOCALE);

@@ -21,7 +21,7 @@ export interface Components {
 }
 
 /**
- * Types the application's `src/app.components.tsx`, its default export. A
+ * Types the application's `src/start.components.tsx`, its default export. A
  * replacement may wrap the package's own (`DefaultLoading` and so on), but
  * must not import the component it replaces, which would render itself.
  *

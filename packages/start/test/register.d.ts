@@ -1,5 +1,5 @@
-import type config from "./app.config";
 import type * as dbSchema from "./db-schema";
+import type config from "./start.config";
 
 declare module "../src/app/register" {
   interface Register {

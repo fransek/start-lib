@@ -26,10 +26,10 @@ Add it before `tanstackStart()`. Paths are relative to the Vite root.
 
 | Option              | Default                                                     | What it does                                                                                  |
 | ------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `config`            | `app.config.ts`                                             | The config, built with `defineConfig`. Required.                                              |
-| `translations`      | `app.translations.ts`, or English when it is missing        | The package's own strings, per locale. See [Translations](#translations).                     |
+| `config`            | `start.config.ts`                                           | The config, built with `defineConfig`. Required.                                              |
+| `translations`      | `start.translations.ts`, or English when it is missing      | The package's own strings, per locale. See [Translations](#translations).                     |
 | `dbSchema`          | `src/db/schema.ts`, or empty when it is missing             | The Drizzle schema module that types and binds [`db`](db.md).                                 |
-| `components`        | `src/app.components.tsx`, or none when it is missing        | Replacements for the package's components. See [Swapping components](#swapping-components).   |
+| `components`        | `src/start.components.tsx`, or none when it is missing      | Replacements for the package's components. See [Swapping components](#swapping-components).   |
 | `auth`              | `false`                                                     | Turns on [auth](auth.md). Needs a schema file with the Better Auth tables.                    |
 | `analytics`         | on when `POSTHOG_KEY` or `VITE_POSTHOG_KEY` is set at build | Turns on [analytics](analytics.md).                                                           |
 | `claimableDatabase` | on when auth is on or the schema file exists                | Creates a claimable Neon database in dev when `DATABASE_URL` is unset. See [Database](db.md). |
@@ -38,15 +38,19 @@ A file named explicitly must exist; a default that is missing falls back as
 the table says. A feature left off is replaced by a stand-in that imports
 nothing, so its dependencies need not be installed and never reach a bundle.
 
+The files were named `app.config.ts` and `app.translations.ts` up to 0.2.0.
+Until the next release the plugin still reads those when the `start.*` file is
+missing, and warns that they should be renamed.
+
 The plugin also excludes the package from Vite's dependency pre-bundling
 (it imports the virtual modules, which only the plugin resolves), pre-bundles
 the package's own browser dependencies instead, and bundles the package into
 the server build.
 
-## `app.config.ts`
+## `start.config.ts`
 
 ```ts
-// app.config.ts
+// start.config.ts
 import { defineConfig } from "@fransek/start/config/config";
 
 const config = defineConfig({
@@ -97,7 +101,7 @@ The package reads the resolved config as the default export of
 ## `Register`
 
 `Register` is how an application tells the package its own types, the way
-TanStack Router's `Register` does. Augment it once, beside `app.config.ts`:
+TanStack Router's `Register` does. Augment it once, beside `start.config.ts`:
 
 ```ts
 declare module "@fransek/start/app/register" {
@@ -123,10 +127,10 @@ declare module "@fransek/start/app/register" {
 The package shows a user a handful of strings of its own: the loading and
 error states, the default message for each error type, and the emails auth
 sends. An application with one locale needs nothing: they default to
-English. To serve more than one, or to reword them, add `app.translations.ts`:
+English. To serve more than one, or to reword them, add `start.translations.ts`:
 
 ```ts
-// app.translations.ts
+// start.translations.ts
 import { englishTranslations, type Translations } from "@fransek/start/app";
 
 export const translations = {
@@ -154,10 +158,10 @@ Spread `englishTranslations` to override only some of them.
 ## Swapping components
 
 The package renders a few components of its own. Replace any of them in
-`src/app.components.tsx`:
+`src/start.components.tsx`:
 
 ```tsx
-// src/app.components.tsx
+// src/start.components.tsx
 import { defineComponents } from "@fransek/start/app/components";
 import { Loading } from "./components/loading";
 import { ErrorCard } from "./components/error-card";

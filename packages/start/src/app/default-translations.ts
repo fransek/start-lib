@@ -4,7 +4,7 @@ import type { LibTranslations, Translations } from "./translations";
 
 /**
  * The package's own strings in English. An application without an
- * `app.translations.ts` gets these for every locale; one with it can spread
+ * `start.translations.ts` gets these for every locale; one with it can spread
  * them and override what it wants to word differently.
  */
 export const englishTranslations: LibTranslations = {
@@ -47,7 +47,7 @@ export const englishTranslations: LibTranslations = {
 
 /**
  * What the Vite plugin serves as the application's translations when it has
- * no `app.translations.ts`: English, whatever the locale.
+ * no `start.translations.ts`: English, whatever the locale.
  */
 export const defaultTranslations = Object.fromEntries(
   LOCALES.map((locale) => [locale, englishTranslations]),

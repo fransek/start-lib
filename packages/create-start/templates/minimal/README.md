@@ -16,7 +16,7 @@ left out until you add it, below.
 
 ## Where things are
 
-- `app.config.ts` — the app's name and theme, and the `Register` that types
+- `start.config.ts` — the app's name and theme, and the `Register` that types
   the package against this app.
 - `src/modules/` — features, one folder each, from the view down to the
   controller and service. `greeting` is the example: the home page's
@@ -68,7 +68,7 @@ Each feature's dependencies are only needed once it is added.
 1. Install `drizzle-orm`, `pg` and `@vercel/functions`, and `drizzle-kit`,
    `dotenv` and `@types/pg` as dev dependencies.
 2. Write the schema in `src/db/schema.ts`, add a `drizzle.config.ts` that
-   points at it, and register its type in `app.config.ts`:
+   points at it, and register its type in `start.config.ts`:
    `dbSchema: typeof import("./src/db/schema");`.
 3. Set `DATABASE_URL` in `.env.local`, and query through `db` and `runQuery`
    from `@fransek/start/db`.
@@ -101,10 +101,10 @@ recorded.
 
 ### More languages
 
-1. List them in `app.config.ts`: `locales`, `defaultLocale`, and `name` per
+1. List them in `start.config.ts`: `locales`, `defaultLocale`, and `name` per
    locale if it differs.
 2. Move the pages under `src/routes/$locale/`, and add `localeMiddleware`
    (`src/start.ts`) and `localeRewrite` (`src/router.tsx`) from
    `@fransek/start/i18n`, so each page gets a URL per locale.
-3. Translate the strings the package shows a user in `app.translations.ts`,
+3. Translate the strings the package shows a user in `start.translations.ts`,
    starting from `englishTranslations` in `@fransek/start/app`.

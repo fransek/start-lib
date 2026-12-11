@@ -5,11 +5,11 @@ import { loadEnv } from "vite";
 import { createClaimableDatabase, writeDatabaseUrl } from "./neon";
 
 export interface StartPluginOptions {
-  /** The application's config, built with `defineConfig`. Default: `app.config.ts`. */
+  /** The application's config, built with `defineConfig`. Default: `start.config.ts`. */
   config?: string;
   /**
    * The application's `translations` for the package's own strings. Default:
-   * `app.translations.ts`, or the package's English strings when that file
+   * `start.translations.ts`, or the package's English strings when that file
    * does not exist.
    */
   translations?: string;
@@ -35,7 +35,7 @@ export interface StartPluginOptions {
   /**
    * The application's replacements for the package's own React components:
    * a module whose default export is built with `defineComponents`. Default:
-   * `src/app.components.tsx`, or the package's own components when that file
+   * `src/start.components.tsx`, or the package's own components when that file
    * does not exist.
    */
   components?: string;
@@ -93,10 +93,17 @@ export function start(options: StartPluginOptions = {}): Plugin {
 
   // Each optional file, with the module that stands in when it is missing.
   // One the application names explicitly must exist.
-  const files: Record<string, { file: string; fallback?: string }> = {
-    [virtual("config")]: { file: options.config ?? "app.config.ts" },
+  const files: Record<
+    string,
+    { file: string; legacy?: string; fallback?: string }
+  > = {
+    [virtual("config")]: {
+      file: options.config ?? "start.config.ts",
+      legacy: options.config ? undefined : "app.config.ts",
+    },
     [virtual("translations")]: {
-      file: options.translations ?? "app.translations.ts",
+      file: options.translations ?? "start.translations.ts",
+      legacy: options.translations ? undefined : "app.translations.ts",
       fallback: options.translations
         ? undefined
         : `export { defaultTranslations as translations } from "${PACKAGE}/app/default-translations";`,
@@ -106,7 +113,7 @@ export function start(options: StartPluginOptions = {}): Plugin {
       fallback: options.dbSchema ? undefined : "export {};",
     },
     [virtual("components")]: {
-      file: options.components ?? "src/app.components.tsx",
+      file: options.components ?? "src/start.components.tsx",
       fallback: options.components ? undefined : "export default {};",
     },
   };
@@ -196,8 +203,15 @@ export function start(options: StartPluginOptions = {}): Plugin {
     resolveId(id) {
       if (Object.hasOwn(generated, id)) return loaded(id);
       if (!Object.hasOwn(files, id)) return null;
-      const { file, fallback } = files[id];
-      const absolute = path.resolve(root, file);
+      const { file, legacy, fallback } = files[id];
+      let absolute = path.resolve(root, file);
+      if (legacy && !existsSync(absolute)) {
+        const old = path.resolve(root, legacy);
+        if (existsSync(old)) {
+          warnLegacy(legacy, file);
+          absolute = old;
+        }
+      }
       if (fallback !== undefined && !existsSync(absolute)) return loaded(id);
       return this.resolve(absolute);
     },
@@ -209,6 +223,18 @@ export function start(options: StartPluginOptions = {}): Plugin {
       return null;
     },
   };
+}
+
+// The files were named `app.*` up to 0.2.0. The old names still resolve, for
+// one release, so an upgrade does not break the build before the rename.
+const warnedLegacy = new Set<string>();
+
+function warnLegacy(legacy: string, file: string) {
+  if (warnedLegacy.has(legacy)) return;
+  warnedLegacy.add(legacy);
+  console.warn(
+    `${PACKAGE}: ${legacy} is deprecated and will stop being read in the next release. Rename it to ${file}.`,
+  );
 }
 
 // Two configs resolved at once (a restart racing the first start) would each
