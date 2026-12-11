@@ -10,7 +10,7 @@ email, Redis and a URL per locale.
 1. Start the dev server on http://localhost:3000:
 
    ```bash
-   npm run dev
+   pnpm dev
    ```
 
    With `DATABASE_URL` unset, this creates a claimable
@@ -24,8 +24,8 @@ email, Redis and a URL per locale.
 2. The database arrives empty. Create the tables:
 
    ```bash
-   npm run db:generate
-   npm run db:migrate
+   pnpm db:generate
+   pnpm db:migrate
    ```
 
 The rest of `.env.example` is optional; copy it to `.env.local` and it says
@@ -51,15 +51,42 @@ console.
 
 ## Scripts
 
-| Script        | What it does                                |
-| ------------- | ------------------------------------------- |
-| `dev`         | Vite dev server on port 3000                |
-| `build`       | Production build                            |
-| `preview`     | Serve the production build                  |
-| `typecheck`   | `tsc --noEmit`                              |
-| `db:generate` | Write a migration for changes to the schema |
-| `db:migrate`  | Apply the migrations to `DATABASE_URL`      |
-| `db:studio`   | Browse the database in Drizzle Studio       |
+| Script        | What it does                                           |
+| ------------- | ------------------------------------------------------ |
+| `dev`         | Vite dev server on port 3000                           |
+| `build`       | Production build                                       |
+| `preview`     | Serve the production build                             |
+| `typecheck`   | `tsc --noEmit`                                         |
+| `lint`        | ESLint                                                 |
+| `format`      | Prettier, then `eslint --fix`                          |
+| `check`       | Check the formatting, as CI does                       |
+| `test`        | Vitest, once                                           |
+| `test:watch`  | Vitest, rerunning on change                            |
+| `test:e2e`    | Playwright, against a production build                 |
+| `db:generate` | Write a migration for changes to the schema            |
+| `db:migrate`  | Apply the migrations to `DATABASE_URL`                 |
+| `db:check`    | Check the migrations agree with each other, as CI does |
+| `db:studio`   | Browse the database in Drizzle Studio                  |
+
+## Checks
+
+- **CI.** `.github/workflows/ci.yml` runs ESLint, TypeScript, Prettier, the
+  unit tests and the build on every pull request and push to `main`, and fails
+  when the committed `src/routeTree.gen.ts` is stale. It also checks the
+  migrations and runs the end-to-end tests against Postgres, so commit the
+  migrations `db:generate` writes.
+  `.github/workflows/pr-lint.yml` checks that pull request titles follow
+  [Conventional Commits](https://www.conventionalcommits.org), since a squash
+  merge makes the title the commit message.
+- **Commit hooks.** Husky sets them up on install, once the app is in a git
+  repository. Before a commit, lint-staged formats, lints and type-checks the
+  staged files and Vitest runs the tests they affect; commitlint then checks
+  the message is a Conventional Commit.
+- **Tests.** Unit tests sit beside the code as `*.test.ts`; see
+  `src/server/app.test.ts`. End-to-end tests are in `e2e/`, run by
+  Playwright against a production build. They need `DATABASE_URL` pointing
+  at a database with the migrations applied, and a browser:
+  `pnpm exec playwright install chromium`.
 
 ## The features
 

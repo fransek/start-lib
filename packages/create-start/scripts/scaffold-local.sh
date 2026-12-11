@@ -15,7 +15,6 @@
 #
 #   directory                 Where to scaffold
 #                             (default: playground/my-start-app in this repository)
-#   --pm <pnpm|npm|yarn|bun>  Package manager for the app (default: pnpm)
 #   --no-install              Don't install the app's dependencies
 #   --skip-build              Reuse the existing dist/ of both packages
 #   --dev                     Start the app's dev server at the end
@@ -26,7 +25,6 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-PM="pnpm"
 APP_DIR=""
 INSTALL=true
 SKIP_BUILD=false
@@ -35,22 +33,16 @@ CLI_ARGS=()
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --pm) PM="$2"; shift 2 ;;
     --no-install) INSTALL=false; shift ;;
     --skip-build) SKIP_BUILD=true; shift ;;
     --dev) DEV=true; shift ;;
-    -h | --help) sed -n '2,25p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n '2,23p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     --) shift; CLI_ARGS=("$@"); break ;;
     -*) echo "Unknown option: $1 (pass CLI options after --)" >&2; exit 1 ;;
     *) APP_DIR="$1"; shift ;;
   esac
 done
 
-case "$PM" in
-  pnpm | npm | yarn | bun) ;;
-  *) echo "Unknown package manager: $PM" >&2; exit 1 ;;
-esac
-command -v "$PM" >/dev/null || { echo "$PM is not installed" >&2; exit 1; }
 
 step() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 
@@ -86,7 +78,7 @@ tar -xzf "$CLI_TGZ" -C "$PACK_DIR/cli"
 # Installing waits until the app depends on the local @fransek/start.
 (cd "$(dirname "$APP_DIR")" &&
   node "$PACK_DIR/cli/package/dist/index.js" "$(basename "$APP_DIR")" \
-    --yes --no-install --package-manager "$PM" ${CLI_ARGS[@]+"${CLI_ARGS[@]}"})
+    --yes --no-install ${CLI_ARGS[@]+"${CLI_ARGS[@]}"})
 
 step "Pointing @fransek/start at the packed tarball"
 node -e '
@@ -106,16 +98,9 @@ if [[ "$(git rev-parse --show-toplevel 2>/dev/null)" == "$APP_DIR" ]] && git rev
 fi
 
 if [[ $INSTALL == true ]]; then
-  step "Installing dependencies with $PM"
-  "$PM" install
+  step "Installing dependencies"
+  pnpm install
 fi
-
-run() {
-  case "$PM" in
-    npm | bun) echo "$PM run $*" ;;
-    *) echo "$PM $*" ;;
-  esac
-}
 
 printf '\n\033[1;32m✔ Scaffolded %s\033[0m\n\n' "$APP_DIR"
 find . \( -name node_modules -o -name .git \) -prune -o -type f -print | sed 's|^\./|  |' | sort
@@ -124,13 +109,13 @@ echo
 echo "Have a look:"
 echo "  cd ${APP_DIR#"$REPO_ROOT"/}"
 [[ $OWN_GIT == true ]] && echo "  git show --stat HEAD~1     # what the CLI generated"
-echo "  $(run typecheck)"
-echo "  $(run build)"
-echo "  $(run dev)"
+echo "  pnpm typecheck"
+echo "  pnpm build"
+echo "  pnpm dev"
 echo
 echo "Packed tarballs: $PACK_DIR"
 
 if [[ $DEV == true ]]; then
   step "Starting the dev server (Ctrl+C to stop)"
-  exec $(run dev)
+  exec pnpm dev
 fi

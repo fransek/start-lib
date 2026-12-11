@@ -176,3 +176,21 @@ jobs:
 
       - name: Load the app in the browser
         run: pnpm --filter @fransek/create-start smoke-test "$APP_DIR"
+
+      # The app's own checks, as its CI would run them, so the tooling the
+      # template ships is known to pass on what it generates.
+      - name: Run the app's checks
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          pnpm lint
+          pnpm typecheck
+          pnpm check
+          pnpm test
+
+      - name: Run the app's migration check and end-to-end tests
+        if: matrix.template == 'full'
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          pnpm db:check
+          pnpm exec playwright install chromium
+          pnpm test:e2e

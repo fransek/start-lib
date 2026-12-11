@@ -20,8 +20,8 @@
     "test:ui": "vitest --ui --coverage",
     "test:coverage": "vitest --run --coverage --passWithNoTests",
     "lint": "eslint",
-    "format": "prettier --write packages/*/src packages/*/templates/*/src examples/*/src examples/*/scripts",
-    "check": "prettier --check packages/*/src packages/*/templates/*/src examples/*/src examples/*/scripts",
+    "format": "prettier --write packages/*/src packages/*/templates/*/src packages/*/templates/*/e2e examples/*/src examples/*/scripts",
+    "check": "prettier --check packages/*/src packages/*/templates/*/src packages/*/templates/*/e2e examples/*/src examples/*/scripts",
     "prepare": "husky",
     "templates:build": "pnpm build && pnpm --filter \"./packages/create-start/templates/*\" build",
     "create-start:local": "bash packages/create-start/scripts/scaffold-local.sh"

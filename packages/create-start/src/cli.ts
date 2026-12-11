@@ -3,12 +3,6 @@ import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseArgs, styleText } from "node:util";
 import { toDisplayName, toPackageName, validatePackageName } from "./names";
-import {
-  detectPackageManager,
-  isPackageManager,
-  packageManagers,
-  runScript,
-} from "./package-manager";
 import { isEmptyDir, scaffold } from "./scaffold";
 import type { Template } from "./templates";
 import { findTemplate, templates } from "./templates";
@@ -29,11 +23,9 @@ const HELP = `Create an app on @fransek/start.
 
 Usage:
   pnpm create @fransek/start [directory] [options]
-  npm create @fransek/start@latest [directory] -- [options]
 
 Options:
   -t, --template <name>   The app to start from (default: ${templates[0].name})
-  --package-manager <pm>  pnpm, npm, yarn or bun (default: the one running this)
   --no-install            Skip installing dependencies
   --no-git                Skip creating a git repository
   -f, --force             Write into a directory that is not empty
@@ -73,14 +65,6 @@ async function main(context: CliContext): Promise<void> {
     return;
   }
 
-  const pmOption = values["package-manager"];
-  if (pmOption !== undefined && !isPackageManager(pmOption)) {
-    throw new CliError(
-      `Unknown package manager "${pmOption}"; use one of ${packageManagers.join(", ")}.`,
-    );
-  }
-  const packageManager =
-    pmOption ?? detectPackageManager(process.env.npm_config_user_agent);
   const ask = context.interactive && !values.yes;
 
   const templateOption = values.template;
@@ -128,27 +112,27 @@ async function main(context: CliContext): Promise<void> {
     packageName,
     displayName: toDisplayName(packageName),
     startVersion: `^${context.version}`,
-    packageManager,
   });
   console.log(
     `${styleText("green", "✔")} Created ${packageName} in ${targetDir}`,
   );
 
+  // Before installing: the install runs Husky, which sets up the commit hooks
+  // only in a repository that already exists.
+  const repository = values.git && (await initGit(targetDir));
+
   let installed = false;
   if (values.install) {
-    console.log(`Installing dependencies with ${packageManager}...`);
-    installed = (await exec(packageManager, ["install"], targetDir)) === 0;
+    console.log("Installing dependencies with pnpm...");
+    installed = (await exec("pnpm", ["install"], targetDir)) === 0;
     if (!installed) {
       console.warn(
-        styleText(
-          "yellow",
-          `⚠ ${packageManager} install failed; run it yourself.`,
-        ),
+        styleText("yellow", "⚠ pnpm install failed; run it yourself."),
       );
     }
   }
 
-  if (values.git && (await initGit(targetDir))) {
+  if (repository && (await commitAll(targetDir))) {
     console.log(`${styleText("green", "✔")} Created a git repository`);
   }
 
@@ -157,9 +141,9 @@ async function main(context: CliContext): Promise<void> {
     ...(relative
       ? [`cd ${relative.includes(" ") ? `"${relative}"` : relative}`]
       : []),
-    ...(installed ? [] : [`${packageManager} install`]),
-    ...template.setup(packageManager),
-    runScript(packageManager, "dev"),
+    ...(installed ? [] : ["pnpm install"]),
+    ...template.setup,
+    "pnpm dev",
   ];
   console.log(
     `\nNext steps:\n${steps.map((step) => `  ${step}`).join("\n")}\n`,
@@ -174,7 +158,6 @@ function parseCliArgs(argv: string[]) {
       allowNegative: true,
       options: {
         template: { type: "string", short: "t" },
-        "package-manager": { type: "string" },
         install: { type: "boolean", default: true },
         git: { type: "boolean", default: true },
         force: { type: "boolean", short: "f", default: false },
@@ -234,7 +217,10 @@ async function initGit(cwd: string): Promise<boolean> {
     // Already inside a repository, such as a monorepo; a nested one would be a mistake.
     return false;
   }
-  if ((await exec("git", ["init", "--quiet"], cwd, true)) !== 0) return false;
+  return (await exec("git", ["init", "--quiet"], cwd, true)) === 0;
+}
+
+async function commitAll(cwd: string): Promise<boolean> {
   await exec("git", ["add", "--all"], cwd, true);
   const committed =
     (await exec(

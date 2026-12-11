@@ -31,7 +31,10 @@
     "!templates/*/.output",
     "!templates/*/.tanstack",
     "!templates/*/.nitro",
-    "!templates/*/.env.local"
+    "!templates/*/.env.local",
+    "!templates/*/.husky/_",
+    "!templates/*/test-results",
+    "!templates/*/playwright-report"
   ],
   "engines": {
     "node": ">=22.13"

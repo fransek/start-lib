@@ -23,15 +23,7 @@ afterEach(async () => {
 
 function create(...args: string[]) {
   return run({
-    argv: [
-      "my-app",
-      "--yes",
-      "--no-install",
-      "--no-git",
-      "--package-manager",
-      "npm",
-      ...args,
-    ],
+    argv: ["my-app", "--yes", "--no-install", "--no-git", ...args],
     cwd,
     templatesDir,
     version: "1.2.3",
@@ -57,7 +49,7 @@ describe("--template", () => {
     expect(await exists("drizzle.config.ts")).toBe(true);
     const next = output.join("\n");
     expect(next).toContain("cp .env.example .env.local");
-    expect(next).toContain("npm run db:migrate");
+    expect(next).toContain("pnpm db:migrate");
   });
 
   it("refuses a template that does not exist", async () => {
