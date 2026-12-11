@@ -10,7 +10,7 @@ import { canSendEmail, isEmailDelivered, sendEmail } from "../email/email";
 import { serverEnv } from "../env/server";
 import { log } from "../log/log";
 import { redis } from "../redis/redis";
-import { baseURL, trustedOrigins } from "../security/origins";
+import { authBaseURL, baseURL, trustedOrigins } from "../security/origins";
 import {
   RESET_TOKEN_TTL_SECONDS,
   SESSION_COOKIE_CACHE_SECONDS,
@@ -42,7 +42,7 @@ export const authFeatures = {
  * authenticate against themselves rather than production.
  */
 export const auth = betterAuth({
-  baseURL,
+  baseURL: authBaseURL,
   secret: serverEnv.BETTER_AUTH_SECRET,
   trustedOrigins,
   database: drizzleAdapter(db, {

@@ -75,6 +75,10 @@ From `@fransek/start/security/origins`, server-only:
   Vercel production deployment, otherwise `BETTER_AUTH_URL`, the deployment's
   own URL, or `http://localhost:3000`. So a preview authenticates against
   itself, not production.
+- `authBaseURL`: what Better Auth gets as its base URL. On a dev server
+  without `BETTER_AUTH_URL` it follows the request to any `localhost` or
+  `127.0.0.1` port, so `vite dev --port 3302` signs in without setting the
+  variable; everywhere else it is `baseURL`.
 - `trustedOrigins`: every origin the app may be reached on, which
   [Better Auth](auth.md) checks requests against.
 
