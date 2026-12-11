@@ -151,7 +151,11 @@ importers:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.5.1)(tsx@4.23.15)(yaml@2.8.1)
 
-  packages/create-start: {}
+  packages/create-start:
+    devDependencies:
+      playwright:
+        specifier: ^1.65.2
+        version: 1.65.2
 
   packages/create-start/templates/full:
     dependencies:

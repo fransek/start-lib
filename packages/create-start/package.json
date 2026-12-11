@@ -39,12 +39,16 @@
   "scripts": {
     "build": "rollup -c",
     "dev": "rollup -c -w",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts",
     "test": "vitest --run",
     "lint": "eslint",
-    "scaffold:local": "bash scripts/scaffold-local.sh"
+    "scaffold:local": "bash scripts/scaffold-local.sh",
+    "smoke-test": "node --experimental-strip-types scripts/smoke-test.ts"
   },
   "publishConfig": {
     "provenance": true
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
   }
 }
