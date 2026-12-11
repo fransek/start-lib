@@ -4,6 +4,9 @@ The shared foundations of the [fransek/start](https://github.com/fransek/start)
 template, as a package: errors and results, i18n, auth, the API seam, analytics
 and the rest of the template's `src/lib`, for TanStack Start apps.
 
+Each area has a page of its own in [`docs`](docs/README.md): what it is for,
+how to turn it on, and what it exports.
+
 ## Usage
 
 Import from an area's barrel, or from the file that declares the thing:
@@ -106,14 +109,14 @@ An application only needs what it uses. Each feature below is left out until
 it is added, and its dependencies (the optional peer dependencies) need not be
 installed until then.
 
-| Feature   | Turned on by                     | Needs installed                                | Environment                           |
-| --------- | -------------------------------- | ---------------------------------------------- | ------------------------------------- |
-| Database  | importing `@fransek/start/db`    | `drizzle-orm`, `pg`, `@vercel/functions`       | `DATABASE_URL`                        |
-| Auth      | `start({ auth: true })`          | the database's, and `better-auth`              | `BETTER_AUTH_SECRET` in production    |
-| Analytics | a PostHog key set at build       | `posthog-js`, `posthog-node`, `@posthog/react` | `POSTHOG_KEY`, `VITE_POSTHOG_KEY`     |
-| Email     | importing `@fransek/start/email` | `resend`, `react-email`, `@react-email/render` | `RESEND_API_KEY`, `EMAIL_FROM`        |
-| Redis     | importing `@fransek/start/redis` | `@upstash/redis`                               | `UPSTASH_REDIS_REST_URL` and `_TOKEN` |
-| i18n      | more than one locale             |                                                |                                       |
+| Feature   | Turned on by                     | Needs installed                                                     | Environment                           |
+| --------- | -------------------------------- | ------------------------------------------------------------------- | ------------------------------------- |
+| Database  | importing `@fransek/start/db`    | `drizzle-orm`, `pg`, `@vercel/functions`                            | `DATABASE_URL`                        |
+| Auth      | `start({ auth: true })`          | the database's, and `better-auth`                                   | `BETTER_AUTH_SECRET` in production    |
+| Analytics | a PostHog key set at build       | `posthog-js`, `posthog-node`, `@posthog/react`, `@vercel/functions` | `POSTHOG_KEY`, `VITE_POSTHOG_KEY`     |
+| Email     | importing `@fransek/start/email` | `resend`, `react-email`, `@react-email/render`                      | `RESEND_API_KEY`, `EMAIL_FROM`        |
+| Redis     | importing `@fransek/start/redis` | `@upstash/redis`                                                    | `UPSTASH_REDIS_REST_URL` and `_TOKEN` |
+| i18n      | more than one locale             |                                                                     |                                       |
 
 - **Database.** Write the schema in `src/db/schema.ts` and register it as
   `dbSchema: typeof import("./src/db/schema")`. `DATABASE_URL` is checked when
@@ -157,6 +160,8 @@ installed until then.
     sv: { shell: { ... }, errors: { ... }, emails: { ... } },
   } satisfies Translations;
   ```
+
+Each feature's page in [`docs`](docs/README.md) has the full setup.
 
 [`examples/app`](../../examples/app) is a minimal application with every
 feature turned on. `@fransek/create-start` scaffolds an app with none of them

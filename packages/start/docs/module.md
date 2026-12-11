@@ -1,0 +1,129 @@
+# Modules
+
+`@fransek/start/module`
+
+A module is a self-contained piece of a page with its own data, pending state
+and error state. `createModule` wraps a component in a shell (an error
+boundary, a suspense boundary and a retry) and turns its API client function
+into a loader a route can call. The area also has the boundary and fallback
+components the package renders everywhere else.
+
+## `createModule`
+
+```tsx
+// src/modules/todos/todos.tsx
+import { useData, type LoaderData } from "@fransek/start/api";
+import { createModule, type ModuleProps } from "@fransek/start/module";
+import { getTodos } from "./api";
+
+type TodosProps = ModuleProps<"section"> & {
+  data: LoaderData<typeof getTodos>;
+};
+
+function Todos({ data, ...props }: TodosProps) {
+  const [error, todos] = useData(data);
+  if (error) return <p role="alert">{error.displayMessage}</p>;
+  return <section {...props}>{/* … */}</section>;
+}
+
+export default createModule(Todos, { loader: getTodos });
+```
+
+```tsx
+// src/routes/$locale/index.tsx
+import Todos from "#/modules/todos/todos";
+
+export const Route = createFileRoute("/$locale/")({
+  // Not awaited: the module suspends on its own while the page renders.
+  loader: () => ({ todos: Todos.loader() }),
+  component: Home,
+});
+
+function Home() {
+  const { todos } = Route.useLoaderData();
+  return <Todos data={todos} />;
+}
+```
+
+`createModule(Component, config?)` returns the wrapped component. Its config:
+
+| Option          | What it does                                                                                        |
+| --------------- | --------------------------------------------------------------------------------------------------- |
+| `loader`        | The module's API client function, resolving to a `Result`. Exposed as `Module.loader`.              |
+| `cache`         | `{ maxAge, tags? }`: caches the loader in the browser per arguments. See [Caching](cache.md).       |
+| `fallback`      | Shown while suspended. Default: [`Loading`](#loading). Exposed as `Module.fallback`.                |
+| `errorFallback` | Shown when the module throws. A node, or a function of `{ error, reset }`. Default: the error card. |
+
+`fallback` and `errorFallback` are also props of the wrapped component, so one
+placement can override what the module chose.
+
+`Module.loader(...args)` calls the loader and makes its result safe for the
+router (`toLoaderResult`, see [API](api.md#loader-data)). A module created
+without a loader has no `loader` property, so reaching for it is a type error.
+
+The shell's retry reloads the route rather than calling the loader, because
+only the route knows the arguments; the module suspends until the new data
+arrives. When the route replaces `data` (a param changed, say) the boundary
+clears a caught error by itself.
+
+`useModuleContext()` returns `{ reloadModule }`, for a view inside the module
+that offers a retry of its own. Outside a module it is a no-op.
+
+## Error boundaries
+
+`ErrorBoundary` catches render errors below it and shows a fallback instead of
+losing the page. Anything thrown is normalized to an `AppError`, reported once
+under an id the user can quote.
+
+```tsx
+import { ErrorBoundary, Suspense } from "@fransek/start/module";
+
+<ErrorBoundary resetKeys={[href]} reload={() => void router.invalidate()}>
+  <Suspense>{children}</Suspense>
+</ErrorBoundary>;
+```
+
+| Prop        | What it does                                                                                        |
+| ----------- | --------------------------------------------------------------------------------------------------- |
+| `fallback`  | A node, or a function of `{ error, reset }`. Default: `AppErrorComponent`.                          |
+| `resetKeys` | A change here (shallow, by position) clears the error, so the fallback does not outlive navigation. |
+| `reload`    | Called by the fallback's retry before clearing the error, for a failure that is part of the data.   |
+
+`ErrorComponent` is the same card for the router's `defaultErrorComponent`.
+Its retry re-runs the loaders before clearing the error:
+
+```ts
+// src/router.tsx
+import { ErrorComponent } from "@fransek/start/module/error-component";
+import Loading from "@fransek/start/module/loading";
+
+createRouter({
+  routeTree,
+  defaultErrorComponent: ErrorComponent,
+  defaultPendingComponent: Loading,
+});
+```
+
+## Loading
+
+`Loading` is the localized spinner every pending state shows. `Suspense` is
+React's `Suspense` with `Loading` as its default fallback.
+
+## Swappable components
+
+`Loading`, `AppErrorComponent` and `ErrorReference` render the application's
+replacement when it has one (see [Swapping components](app.md#swapping-components)),
+and the package's own otherwise:
+
+- `DefaultLoading(props: LoadingProps)`: the spinner.
+- `DefaultAppErrorComponent({ error, onRetry })`: a card with the error's
+  `displayMessage`, a retry button and the reference.
+- `DefaultErrorReference({ error })`: "Request ID: …" for an error that came
+  from a server, "ID: …" for one that did not.
+
+## Prop types
+
+- `ModuleProps<TElement>`: what every module and component accepts:
+  `className`, `data-testid`, `data-analyticsid` and `ref`.
+- `ComponentProps<TElement>`: `ModuleProps` plus everything the element
+  accepts, for a presentational component that stands in for one.
