@@ -60,7 +60,6 @@ const config = defineConfig({
     defaultMode: "auto",
     browserColor: { light: "#f8f8f8", dark: "#121212" },
   },
-  manifest: { themeColor: "#121212", backgroundColor: "#090909" },
 });
 
 export default config;
@@ -81,16 +80,15 @@ declare module "@fransek/start/app/register" {
 | `shortName`            | yes      | The short form, for a header wordmark.                                                           |
 | `theme.defaultMode`    | yes      | `"light"`, `"dark"` or `"auto"`, until the visitor picks. See [Theme](theme.md).                 |
 | `theme.browserColor`   | yes      | `{ light, dark }`: the `theme-color` the browser paints its own UI in, per scheme.               |
-| `manifest`             | yes      | `{ themeColor, backgroundColor }` for the web app manifest.                                      |
 | `ogImage`              | no       | The image a shared link shows: a path under `public/` or an absolute URL. See [SEO](seo.md).     |
 | `locales`              | no       | `{ [locale]: { label, ogLocale } }`. Default: `{ en: { label: "English", ogLocale: "en_US" } }`. |
 | `defaultLocale`        | no       | Default: the first of `locales`.                                                                 |
 | `nonLocalizedPrefixes` | no       | Paths outside the localized page tree. Default: `["/api"]`. See [i18n](i18n.md).                 |
 | `sitemapPaths`         | no       | The pages `/sitemap.xml` lists, without a locale prefix. Default: `["/"]`. See [SEO](seo.md).    |
 
-The package itself does not serve a web app manifest: `manifest`, `name` and
-`shortName` are there for the application's own `site.webmanifest` route to
-read.
+The package does not serve a web app manifest. An application that wants one
+adds its own `site.webmanifest` route, which can read `name` and `shortName`
+from the config and keeps its colours and icons itself.
 
 The locales are inferred from the keys of `locales`, so every other per-locale
 value (a per-locale `name`, every translation set) has to cover exactly those.

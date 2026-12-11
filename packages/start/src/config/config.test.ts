@@ -7,7 +7,6 @@ const base = {
     defaultMode: "auto",
     browserColor: { light: "#fff", dark: "#000" },
   },
-  manifest: { themeColor: "#000", backgroundColor: "#000" },
 } as const;
 
 describe("defineConfig", () => {

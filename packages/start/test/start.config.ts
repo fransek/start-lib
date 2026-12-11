@@ -15,10 +15,6 @@ export default defineConfig({
     defaultMode: "auto",
     browserColor: { light: "#f8f8f8", dark: "#121212" },
   },
-  manifest: {
-    themeColor: "#121212",
-    backgroundColor: "#090909",
-  },
   locales: {
     en: { label: "English", ogLocale: "en_US" },
   },

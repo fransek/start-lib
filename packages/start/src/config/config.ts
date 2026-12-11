@@ -36,17 +36,6 @@ export interface AppConfigInput<TLocale extends string> {
     browserColor: { light: string; dark: string };
   };
   /**
-   * The installed app, as the web app manifest describes it. Each field takes
-   * one colour, since a manifest cannot follow the scheme; once the page has
-   * loaded, `theme.browserColor` takes over.
-   */
-  manifest: {
-    /** The title bar and task switcher colour: `theme_color`. */
-    themeColor: string;
-    /** The splash screen shown while the app starts: `background_color`. */
-    backgroundColor: string;
-  };
-  /**
    * The picture a shared link shows, as a path under `public/` or an absolute
    * URL; 1200×630 suits most sites that render one. Without it a link preview
    * has no image.
