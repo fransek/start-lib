@@ -1,0 +1,109 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended", ":semanticCommitTypeAll(chore)"],
+  schedule: ["before 6am on monday"],
+  // Gives a hijacked release time to be caught and unpublished before it lands here.
+  minimumReleaseAge: "3 days",
+  // Renovate otherwise picks pnpm from the lockfile version, which pnpm 9-12 all share.
+  constraints: {
+    pnpm: "^12",
+  },
+  // The templates are what `create-start` copies into new apps, so their
+  // ranges should name the version we test against, not just allow it.
+  rangeStrategy: "bump",
+  labels: ["dependencies"],
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ["before 6am on the first day of the month"],
+  },
+  packageRules: [
+    // Rules later in this list win, so the catch-all comes first.
+    {
+      description: "Batch every other minor and patch update into one PR.",
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "minor and patch dependencies",
+      groupSlug: "minor-patch",
+    },
+    {
+      description: "Node.js majors are adopted with .nvmrc and engines on purpose.",
+      matchDepNames: ["node", "@types/node"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
+      description: "The engines field is the support promise, not a version to chase.",
+      matchDepTypes: ["engines"],
+      enabled: false,
+    },
+    {
+      groupName: "TanStack",
+      matchPackageNames: ["@tanstack/**"],
+    },
+    {
+      groupName: "Better Auth",
+      matchPackageNames: ["better-auth", "@better-auth/**"],
+    },
+    {
+      groupName: "Drizzle",
+      matchPackageNames: ["drizzle-orm", "drizzle-kit"],
+    },
+    {
+      groupName: "PostHog",
+      matchPackageNames: ["posthog-js", "posthog-node", "@posthog/**"],
+    },
+    {
+      groupName: "React",
+      matchPackageNames: [
+        "react",
+        "react-dom",
+        "@types/react",
+        "@types/react-dom",
+      ],
+    },
+    {
+      groupName: "Vite",
+      matchPackageNames: ["vite", "@vitejs/**"],
+    },
+    {
+      groupName: "tooling",
+      matchPackageNames: [
+        "typescript",
+        "tslib",
+        "eslint",
+        "@tanstack/eslint-config",
+        "prettier",
+        "prettier-plugin-*",
+        "vitest",
+        "@vitest/**",
+        "happy-dom",
+        "@testing-library/**",
+        "playwright",
+        "rollup",
+        "@rollup/**",
+        "husky",
+        "lint-staged",
+        "jiti",
+        "@changesets/**",
+      ],
+    },
+    {
+      groupName: "GitHub Actions",
+      matchManagers: ["github-actions"],
+    },
+    {
+      // Widening a peer range changes what @fransek/start promises to
+      // consumers, so it waits for approval on the dependency dashboard and
+      // goes out with a changeset. The devDependency bump in the same
+      // package.json is not held back: it is what CI tests the wider range on.
+      description: "Peer dependency ranges are widened on purpose, with a changeset.",
+      matchDepTypes: ["peerDependencies"],
+      rangeStrategy: "widen",
+      dependencyDashboardApproval: true,
+      groupName: "peer dependency ranges",
+      labels: ["dependencies", "peer-dependencies"],
+      prBodyNotes: [
+        "This widens a peer dependency range of `@fransek/start`. Add a changeset (`pnpm changeset`) before merging.",
+      ],
+    },
+  ],
+}

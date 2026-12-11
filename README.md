@@ -52,6 +52,21 @@ would, so it needs a build first; `pnpm dev` does that for you.
 - [Prettier](https://prettier.io/)
 - [Husky](https://typicode.github.io/husky/#/) + [lint-staged](https://github.com/okonet/lint-staged)
 - [Changesets](https://github.com/changesets/changesets)
+- [Renovate](https://docs.renovatebot.com/) ([config](.github/renovate.json5))
+
+### Dependency updates
+
+Renovate opens grouped pull requests on Monday mornings (TanStack, Better Auth,
+Drizzle, PostHog, React, Vite, tooling, GitHub Actions, and one for every other
+minor or patch update), after a release has been out for three days. Majors get
+their own pull request per group.
+
+It bumps the ranges in `examples/app` and the `create-start` templates, but it
+leaves the peer dependency ranges of `@fransek/start` alone until you tick the
+update on the dependency dashboard issue: widening one changes what the package
+promises, so that pull request needs a changeset before it merges. A template
+bump changes what `create-start` scaffolds, so add a changeset there too when it
+is worth a release note.
 
 ## Releasing
 
