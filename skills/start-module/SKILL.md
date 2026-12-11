@@ -21,8 +21,10 @@ logic. Three properties follow, and are what the rules below protect:
 - **A feature is changed in one directory**, and deleted by deleting it.
 - **Failures are values.** Every layer returns a `Result` (see `start-errors`).
 
-Read `start-app` first for imports and the API, and `start-features` if the
-module needs a database or auth that the app does not have yet.
+The full template's `src/modules/todos` is a working module with every layer
+but the gateway, and its tests. Read `start-app` first for imports and the
+API, and `start-features` if the module needs a database or auth that the app
+does not have yet.
 
 ## Layout
 
@@ -401,7 +403,7 @@ Then run the `typecheck` and `build` scripts; the build regenerates
 
 ## Tests
 
-The templates ship no test runner; Vitest fits the Vite setup. Colocate
+The templates run Vitest. Colocate
 tests as `<file>.test.ts`, each targeting one layer with the layer
 below it mocked: a service test mocks the repository and
 `@fransek/start/auth/session`, a controller test mocks the service. Assert the

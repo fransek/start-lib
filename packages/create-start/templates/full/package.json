@@ -34,6 +34,7 @@
     "drizzle-orm": "^0.45.4",
     "evercatch": "^0.14.1",
     "hono": "^4.13.16",
+    "lucide-react": "^1.67.0",
     "pg": "^8.23.1",
     "posthog-js": "^1.444.4",
     "posthog-node": "^5.61.2",
@@ -48,6 +49,7 @@
     "@commitlint/config-conventional": "^21.2.4",
     "@commitlint/types": "^21.2.3",
     "@playwright/test": "^1.65.2",
+    "@tailwindcss/vite": "^4.3.5",
     "@tanstack/eslint-config": "^0.4.0",
     "@types/node": "^24.19.2",
     "@types/pg": "^8.23.1",
@@ -61,6 +63,7 @@
     "lint-staged": "^17.6.0",
     "prettier": "^3.9.10",
     "prettier-plugin-organize-imports": "^4.3.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"

@@ -11,6 +11,8 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import Header from "../modules/header/header";
+import appCss from "../styles.css?url";
 
 export const Route = createRootRoute({
   beforeLoad: () => ({ origin: getOrigin() }),
@@ -19,6 +21,7 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
     ],
+    links: [{ rel: "stylesheet", href: appCss }],
   }),
   shellComponent: RootDocument,
 });
@@ -34,8 +37,9 @@ function RootDocument({ children }: { children: ReactNode }) {
         <ThemeHead />
         <HeadContent />
       </head>
-      <body>
-        <main>
+      <body className="bg-background text-foreground flex min-h-screen flex-col font-sans antialiased">
+        <Header />
+        <main className="flex flex-1 flex-col items-center px-4 py-16 sm:py-24">
           <ErrorBoundary
             resetKeys={[href]}
             reload={() => void router.invalidate()}

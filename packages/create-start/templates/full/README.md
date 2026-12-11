@@ -31,7 +31,7 @@ email, Redis and a URL per locale.
 The rest of `.env.example` is optional; copy it to `.env.local` and it says
 what each variable does.
 
-Then create an account from the home page's "Sign in" link. Without Resend
+Then create an account from the home page and add a todo. Without Resend
 set up, emails such as a password reset are written to the dev server's
 console.
 
@@ -40,13 +40,20 @@ console.
 - `app.config.ts` — the app's name, locales and theme, and the `Register`
   that types the package against this app.
 - `app.translations.ts` — the strings the package shows a user, per locale.
-- `src/routes/$locale/` — pages. Every page lives under a locale.
-- `src/routes/$locale/sign-in.tsx` — sign in and sign up, with email and
-  password.
+- `src/modules/` — features, one folder each, from the view down to the
+  repository. `todos` is the example, with every layer and its tests: a
+  signed-in user's list, stored in Postgres. `auth` is the sign-in and
+  sign-up form, and `header` and `getting-started` are modules with no API
+  of their own.
+- `src/routes/$locale/` — pages, which start their modules' loaders and lay
+  them out. Every page lives under a locale.
 - `src/server/app.ts` — the Hono API, served under `/api`, with Better Auth's
-  endpoints mounted. Mount a new controller here so the typed RPC client can
-  see it.
-- `src/db/schema.ts` — the Drizzle schema, starting with Better Auth's tables.
+  endpoints mounted. Mount a module's controller here so the typed RPC client
+  can see it.
+- `src/db/schema.ts` — the Drizzle schema: Better Auth's tables, then the
+  todos module's.
+- `src/styles.css` — Tailwind and the `@fransek/ui` theme. Views are styled
+  with utility classes and `@fransek/ui` components.
 - `vite.config.ts` — the package's Vite plugin, where auth is turned on.
 
 ## Scripts
@@ -83,7 +90,7 @@ console.
   staged files and Vitest runs the tests they affect; commitlint then checks
   the message is a Conventional Commit.
 - **Tests.** Unit tests sit beside the code as `*.test.ts`; see
-  `src/server/app.test.ts`. End-to-end tests are in `e2e/`, run by
+  `src/modules/todos/server/`. End-to-end tests are in `e2e/`, run by
   Playwright against a production build. They need `DATABASE_URL` pointing
   at a database with the migrations applied, and a browser:
   `pnpm exec playwright install chromium`.

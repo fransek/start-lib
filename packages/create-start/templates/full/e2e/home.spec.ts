@@ -1,13 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-test("greets the visitor", async ({ page }) => {
+test("invites a visitor to create an account", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.getByText("Hello, world!")).toBeVisible();
-});
-
-test("shows an error the API returns", async ({ page }) => {
-  await page.goto("/?name=error");
-
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
 });

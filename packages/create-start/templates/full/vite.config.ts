@@ -1,4 +1,5 @@
 import { start } from "@fransek/start/vite";
+import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
@@ -15,6 +16,11 @@ export default defineConfig(({ mode }) => {
   return {
     // Analytics is wired up, and on in any build that has a PostHog key: see
     // `.env.example`.
-    plugins: [start({ auth: true }), tanstackStart(), viteReact()],
+    plugins: [
+      start({ auth: true }),
+      tailwindcss(),
+      tanstackStart(),
+      viteReact(),
+    ],
   };
 });
