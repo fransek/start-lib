@@ -33,7 +33,6 @@ export function ThemeToggle() {
   return (
     <ToggleGroup<ThemeMode>
       aria-label={t.themeLabel}
-      className="flex gap-1"
       value={mode ? [mode] : []}
       // Pressing the active item would empty the group; a theme is always set.
       onValueChange={(value) => {

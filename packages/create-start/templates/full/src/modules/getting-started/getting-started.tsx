@@ -15,7 +15,7 @@ function GettingStarted(props: ModuleProps<"section">) {
     <section
       {...mergeProps(props, { className: "flex w-full flex-col gap-4" })}
     >
-      <h2 className="heading-sm text-muted-fg text-center">{t.title}</h2>
+      <h2 className="heading-sm text-secondary-fg text-center">{t.title}</h2>
       <ol className="grid gap-4 sm:grid-cols-3">
         {t.steps.map((step, index) => {
           const Icon = ICONS[index] ?? Blocks;

@@ -73,12 +73,7 @@ function Greeting({ data, onGreet, ...props }: GreetingProps) {
             </Button>
           }
         />
-        <Button
-          variant="link"
-          size="sm"
-          onClick={() => onGreet("error")}
-          className="text-muted-fg"
-        >
+        <Button variant="link" size="sm" onClick={() => onGreet("error")}>
           {t.tryError}
         </Button>
       </form>
