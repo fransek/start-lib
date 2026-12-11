@@ -12,7 +12,8 @@
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "ignore": [
-    "start-app-template",
+    "create-start-minimal",
+    "create-start-full",
     "example-app"
   ],
   "fixed": [

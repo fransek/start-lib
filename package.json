@@ -11,7 +11,7 @@
   },
   "scripts": {
     "build": "pnpm --filter \"./packages/*\" build",
-    "dev": "pnpm build && pnpm -r --parallel --filter \"!start-app-template\" dev",
+    "dev": "pnpm build && pnpm -r --parallel --filter \"!./packages/create-start/templates/*\" dev",
     "example:build": "pnpm build && pnpm --filter example-app build",
     "ci:publish": "pnpm build && changeset publish",
     "typecheck": "pnpm build && pnpm -r typecheck",
@@ -20,10 +20,10 @@
     "test:ui": "vitest --ui --coverage",
     "test:coverage": "vitest --run --coverage --passWithNoTests",
     "lint": "eslint",
-    "format": "prettier --write packages/*/src packages/*/template/src examples/*/src examples/*/scripts",
-    "check": "prettier --check packages/*/src packages/*/template/src examples/*/src examples/*/scripts",
+    "format": "prettier --write packages/*/src packages/*/templates/*/src examples/*/src examples/*/scripts",
+    "check": "prettier --check packages/*/src packages/*/templates/*/src examples/*/src examples/*/scripts",
     "prepare": "husky",
-    "template:build": "pnpm build && pnpm --filter start-app-template build",
+    "templates:build": "pnpm build && pnpm --filter \"./packages/create-start/templates/*\" build",
     "create-start:local": "bash packages/create-start/scripts/scaffold-local.sh"
   },
   "devDependencies": {
