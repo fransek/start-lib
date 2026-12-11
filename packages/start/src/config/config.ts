@@ -36,14 +36,12 @@ export interface AppConfigInput<TLocale extends string> {
     browserColor: { light: string; dark: string };
   };
   /**
-   * The installed app, as the web app manifest describes it. Each field takes
-   * one colour, since a manifest cannot follow the scheme; once the page has
-   * loaded, `theme.browserColor` takes over.
+   * @deprecated Nothing in the package reads it, and it is removed in the next
+   * release: an application that serves a web app manifest keeps its colours
+   * in that route.
    */
-  manifest: {
-    /** The title bar and task switcher colour: `theme_color`. */
+  manifest?: {
     themeColor: string;
-    /** The splash screen shown while the app starts: `background_color`. */
     backgroundColor: string;
   };
   /**

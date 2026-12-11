@@ -7,7 +7,6 @@ const config = defineConfig({
     defaultMode: "auto",
     browserColor: { light: "#f8f8f8", dark: "#121212" },
   },
-  manifest: { themeColor: "#121212", backgroundColor: "#090909" },
 });
 
 export default config;

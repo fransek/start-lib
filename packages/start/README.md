@@ -57,7 +57,6 @@ types them.
      name: "My app",
      shortName: "My app",
      theme: { ... },
-     manifest: { ... },
    });
 
    export default config;
