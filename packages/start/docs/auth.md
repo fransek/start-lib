@@ -1,0 +1,165 @@
+# Auth
+
+`@fransek/start/auth`
+
+Email-and-password accounts through [Better Auth](https://www.better-auth.com),
+with the session resolved on the server, so the first render already knows
+who is signed in.
+
+## Turning it on
+
+Auth is off by default, and every request is a signed-out visitor's: `getUser`
+answers `null`. To turn it on:
+
+1. Install `better-auth`, `drizzle-orm`, `pg` and `@vercel/functions`.
+2. Pass `auth: true` to the plugin: `start({ auth: true })`.
+3. Add the Better Auth tables (`user`, `session`, `account`, `verification`)
+   to `src/db/schema.ts`; see
+   [`examples/app/src/db/schema.ts`](../../../examples/app/src/db/schema.ts).
+   Register the schema and run the migrations; see [Database](db.md).
+4. Mount Better Auth and the session endpoint on the API:
+
+   ```ts
+   // src/server/app.ts
+   import { auth } from "@fransek/start/auth/auth";
+   import { sessionController } from "@fransek/start/auth/session-controller";
+
+   const routes = app
+     .onError(errorHandler)
+     .notFound(notFoundHandler)
+     .use(csrf())
+     .on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))
+     .route("/session", sessionController)
+     .route("/todos", todosController);
+   ```
+
+5. Load the session in the root route, for `useSession`:
+
+   ```ts
+   // src/routes/__root.tsx
+   import { getSession } from "@fransek/start/auth";
+
+   export const Route = createRootRoute({
+     loader: () => getSession(),
+     // …
+   });
+   ```
+
+6. Set `BETTER_AUTH_SECRET` (32 characters or more) in production. With auth
+   on, `DATABASE_URL` is checked at boot.
+
+Auth sends its emails through [email](email.md), and keeps its rate limits and
+verification tokens in [Redis](redis.md) when that is configured.
+
+## On the server
+
+Server-only, from `@fransek/start/auth/session`:
+
+```ts
+import { requireUser } from "@fransek/start/auth/session";
+
+export async function getTodos() {
+  const [error, user] = await requireUser();
+  if (error) return Result.err(error);
+  return await todosRepository.findByOwner(user.id);
+}
+```
+
+- `getUser()`: the signed-in `SessionUser` (`{ id, name, email, image? }`), or
+  `null`, as a `Result`. A signed-out visitor is not a failure. The lookup is
+  the request context's, so it runs once however many services ask.
+- `requireUser()`: the same, but no session is an `AUTH` failure, a 401 once
+  serialized.
+
+`auth` (from `@fransek/start/auth/auth`) is the Better Auth instance itself, for
+`auth.handler` and `auth.api`. `authFeatures` says what the sign-in page may
+offer: `passwordReset` (off in production without email) and
+`emailVerification` (on only where email reaches a real inbox).
+
+## In components
+
+```tsx
+import { signOut, useReloadSession, useSession } from "@fransek/start/auth";
+import { toast } from "@fransek/start/toast";
+
+function Account() {
+  const user = useSession();
+  const reloadSession = useReloadSession();
+
+  if (!user) return <Link to="/$locale/sign-in">Sign in</Link>;
+
+  async function handleSignOut() {
+    const [error] = await signOut();
+    if (error) return toast.error(error);
+    await reloadSession();
+  }
+
+  return <button onClick={() => void handleSignOut()}>Sign out</button>;
+}
+```
+
+- `useSession()`: the signed-in user, or `null`, from the root route's loader.
+  There is no pending state: by the time anything renders, it is known.
+- `useReloadSession()`: call its result after anything that changes who is
+  signed in. It empties the [promise caches](cache.md) and the router's cache,
+  optionally navigates (`reloadSession({ to: "/$locale", params })`), and
+  reloads the routes. Changing the cookie alone tells the router nothing.
+- `signOut()`: signs out and, once that succeeded, drops the analytics
+  identity.
+- `authClient`: Better Auth's browser client, for sign-in, sign-up and the
+  rest of its API.
+- `processAuthRequest(request, options?)`: turns an `authClient` call into a
+  `Result`. A rejection is a `NETWORK` error, an error answer `AUTH` (or
+  `RATE_LIMITED` for a 429). Pass `messagesByCode` to localize the Better Auth
+  error codes you expect, since its own messages are English only:
+
+  ```ts
+  const [error, data] = await processAuthRequest(
+    authClient.signIn.email({ email, password }),
+    {
+      description: "Signing in",
+      messagesByCode: {
+        INVALID_EMAIL_OR_PASSWORD: {
+          en: "Wrong email or password",
+          sv: "Fel e-post eller lösenord",
+        },
+      },
+    },
+  );
+  ```
+
+- `getSession()`: what the root loader calls. In the browser it is cached for
+  a minute; any failure degrades to signed-out.
+
+## Behaviour worth knowing
+
+| Constant                              | Value  | What it limits                                                                                                                              |
+| ------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RESET_TOKEN_TTL_SECONDS`             | 1 hour | How long a password-reset link works. The email quotes it.                                                                                  |
+| `VERIFICATION_EMAIL_INTERVAL_SECONDS` | 60 s   | The shortest gap between two verification emails to one address.                                                                            |
+| `SESSION_COOKIE_CACHE_SECONDS`        | 5 min  | How long a session is trusted from the signed cookie, and so how long a session revoked elsewhere keeps working on a device that cached it. |
+
+- Signing up with an address that already has an account answers as if it
+  worked, and mails the owner instead, so the form cannot reveal who has an
+  account.
+- Emails are sent after the response, so their timing reveals nothing either.
+- Rate limiting is always on, counted in Redis when configured and in memory
+  otherwise (per instance, on Vercel).
+- A password reset revokes every session, and clears the caller's cookie
+  cache.
+- Better Auth logs through the package's [log](log.md).
+
+`allowOncePer(key, seconds)` (from `@fransek/start/auth/throttle`) is the
+throttle behind the verification email limit, for other places that need one:
+true for the first caller in each window. A Redis failure allows the call.
+
+`redisSecondaryStorage(redis)` is the Better Auth secondary storage on Redis
+that auth uses, with its keys under `better-auth:`.
+
+## The emails
+
+`verificationEmail`, `resetPasswordEmail` and `existingAccountEmail` (from
+`@fransek/start/auth/emails`) build the three messages, in the locale of the
+request that triggered them. Their strings are the `emails`
+[translations](app.md#translations), and their layout is `LinkEmail`, which an
+application can [replace](app.md#swapping-components).
