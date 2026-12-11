@@ -7,20 +7,29 @@ email, Redis and a URL per locale.
 
 ## Getting started
 
-1. Copy `.env.example` to `.env.local` and set `DATABASE_URL` to a Postgres
-   database. The rest is optional; `.env.example` says what each does.
-2. Create the tables:
+1. Start the dev server on http://localhost:3000:
+
+   ```bash
+   npm run dev
+   ```
+
+   With `DATABASE_URL` unset, this creates a claimable
+   [Neon](https://neon.new) database and writes its URL to `.env.local`.
+
+   > [!IMPORTANT]
+   > Claimable databases are deleted after 72 hours. Claim it in Neon, at the
+   > link the dev server logs, to keep it, or set `DATABASE_URL` in
+   > `.env.local` to a Postgres database of your own.
+
+2. The database arrives empty. Create the tables:
 
    ```bash
    npm run db:generate
    npm run db:migrate
    ```
 
-3. Start the dev server on http://localhost:3000:
-
-   ```bash
-   npm run dev
-   ```
+The rest of `.env.example` is optional; copy it to `.env.local` and it says
+what each variable does.
 
 Then create an account from the home page's "Sign in" link. Without Resend
 set up, emails such as a password reset are written to the dev server's
