@@ -105,3 +105,74 @@ jobs:
           for template in minimal full; do
             node packages/create-start/dist/index.js "$RUNNER_TEMP/scaffolded-$template" --template "$template" --yes --no-install --no-git
           done
+
+  smoke-test:
+    name: Smoke-test the ${{ matrix.template }} template
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        template: [minimal, full]
+    services:
+      # Only the full template uses it: auth keeps its users there.
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install
+
+      # `runner.temp` is not available in a job's `env`.
+      - name: Choose the app's directory
+        run: echo "APP_DIR=$RUNNER_TEMP/smoke-${{ matrix.template }}" >> "$GITHUB_ENV"
+
+      - name: Build the packages
+        run: pnpm build
+
+      - name: Install Chromium
+        run: pnpm --filter @fransek/create-start exec playwright install --with-deps chromium
+
+      # Packs both packages and scaffolds with the packed CLI, so the app gets
+      # only what npm would publish.
+      - name: Scaffold an app
+        run: bash packages/create-start/scripts/scaffold-local.sh "$APP_DIR" --skip-build --no-install -- --template ${{ matrix.template }} --no-git
+
+      # The app has no lockfile yet, and pnpm refuses to install without one
+      # on CI unless told otherwise.
+      - name: Install the app's dependencies
+        working-directory: ${{ env.APP_DIR }}
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Create the database tables
+        if: matrix.template == 'full'
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          pnpm db:generate
+          pnpm db:migrate
+
+      - name: Load the app in the browser
+        run: pnpm --filter @fransek/create-start smoke-test "$APP_DIR"
