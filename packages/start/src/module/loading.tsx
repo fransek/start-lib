@@ -1,20 +1,18 @@
-import { Spinner } from "@fransek/ui/spinner";
-import { mergeProps } from "@fransek/ui/utils";
-import { translations } from "../app/translations";
-import { useTranslation } from "../i18n/hooks";
-import type { ComponentProps } from "./types";
+import type { ComponentType } from "react";
+import swapped from "virtual:@fransek/start/components/Loading";
 
-/** The default suspense fallback for modules. */
-export default function Loading(props: ComponentProps<typeof Spinner>) {
-  const t = useTranslation(translations).shell;
+export interface LoadingProps {
+  className?: string;
+  "data-testid"?: string;
+}
 
-  return (
-    <Spinner
-      {...mergeProps(props, {
-        texts: t.loading,
-        loopTexts: false,
-        size: "lg",
-      })}
-    />
-  );
+const SwappedLoading = swapped as ComponentType<LoadingProps>;
+
+/**
+ * The suspense fallback for modules, `Suspense` and the router's pending
+ * component. The package's spinner (`DefaultLoading`) unless the application
+ * swaps it through the Vite plugin's `components.Loading`.
+ */
+export default function Loading(props: LoadingProps) {
+  return <SwappedLoading {...props} />;
 }

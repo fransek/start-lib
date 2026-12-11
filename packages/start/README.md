@@ -67,6 +67,36 @@ types them.
    }
    ```
 
+## Swapping components
+
+The few components the package renders itself can be replaced with the
+application's own. Name a file for each in the plugin; its default export takes
+the same props as the component it replaces, and is rendered everywhere the
+package would have rendered its own:
+
+```ts
+// vite.config.ts
+start({
+  components: {
+    Loading: "src/components/loading.tsx",
+    AppErrorComponent: "src/components/error-card.tsx",
+  },
+});
+```
+
+| Component           | Props                    | Rendered as                                                                |
+| ------------------- | ------------------------ | -------------------------------------------------------------------------- |
+| `Loading`           | `LoadingProps`           | the fallback of `Suspense` and every module, and the router's pending view |
+| `AppErrorComponent` | `AppErrorComponentProps` | the card `ErrorBoundary`, every module and `ErrorComponent` show           |
+| `ErrorReference`    | `ErrorReferenceProps`    | the id to quote, on that card and in `toast.error`                         |
+| `LinkEmail`         | `LinkEmailProps`         | the layout of the auth emails                                              |
+
+The package's own are exported as `DefaultLoading`, `DefaultAppErrorComponent`,
+`DefaultErrorReference` and `DefaultLinkEmail`, so a replacement can wrap one
+rather than start over. It must not import the component it replaces
+(`Loading`, say), which would render itself. A swapped component's default is
+left out of the bundle.
+
 ## Optional features
 
 An application only needs what it uses. Each feature below is left out until

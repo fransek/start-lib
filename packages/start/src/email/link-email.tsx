@@ -1,15 +1,5 @@
-import {
-  Body,
-  Button,
-  Container,
-  Head,
-  Html,
-  pixelBasedPreset,
-  Preview,
-  Tailwind,
-  Text,
-} from "react-email";
-import { emailTheme } from "./theme";
+import type { ComponentType } from "react";
+import swapped from "virtual:@fransek/start/components/LinkEmail";
 
 export interface LinkEmailProps {
   lang: string;
@@ -21,37 +11,14 @@ export interface LinkEmailProps {
   footer: string;
 }
 
+const SwappedLinkEmail = swapped as ComponentType<LinkEmailProps>;
+
 /**
- * The layout of an email whose point is one link: a paragraph saying why, a
- * button, and small print. Styled with Tailwind classes, which `<Tailwind>`
- * inlines at render time, since most email clients drop stylesheets.
+ * The layout of an email whose point is one link — a paragraph saying why, a
+ * button, and small print — as the auth emails send it. The package's
+ * (`DefaultLinkEmail`) unless the application swaps it through the Vite
+ * plugin's `components.LinkEmail`.
  */
-export function LinkEmail({
-  lang,
-  preview,
-  intro,
-  action,
-  footer,
-}: LinkEmailProps) {
-  return (
-    <Html lang={lang}>
-      {/* Pixels rather than rem: several email clients ignore rem units. */}
-      <Tailwind config={{ presets: [pixelBasedPreset] }} theme={emailTheme}>
-        <Head />
-        <Preview>{preview}</Preview>
-        <Body className="bg-background text-foreground font-sans">
-          <Container className="border-border bg-card mx-auto my-8 max-w-[480px] rounded-[8px] border border-solid p-8">
-            <Text className="text-base leading-6">{intro}</Text>
-            <Button
-              href={action.href}
-              className="bg-primary text-on-primary rounded-[6px] px-5 py-3 font-semibold"
-            >
-              {action.label}
-            </Button>
-            <Text className="text-muted-fg mt-6 text-sm">{footer}</Text>
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
+export function LinkEmail(props: LinkEmailProps) {
+  return <SwappedLinkEmail {...props} />;
 }

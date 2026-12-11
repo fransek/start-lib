@@ -2,9 +2,13 @@
 export * from "./app-error-component";
 export * from "./context";
 export * from "./create-module";
+export * from "./default-app-error-component";
+export * from "./default-error-reference";
+export * from "./default-loading";
 export * from "./error-boundary";
 export * from "./error-component";
 export * from "./error-reference";
+export * from "./loading";
 export { default as Loading } from "./loading";
 export * from "./suspense";
 export * from "./types";

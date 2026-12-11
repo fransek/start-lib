@@ -6,7 +6,11 @@ import { defineConfig } from "vite";
 export default defineConfig({
   // Every optional feature on, so the example exercises all of the package.
   plugins: [
-    start({ auth: true, analytics: true }),
+    start({
+      auth: true,
+      analytics: true,
+      components: { Loading: "src/components/loading.tsx" },
+    }),
     tanstackStart(),
     viteReact(),
   ],

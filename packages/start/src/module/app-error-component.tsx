@@ -1,30 +1,21 @@
-import { Button } from "@fransek/ui/button";
-import { translations } from "../app/translations";
+import type { ComponentType } from "react";
+import swapped from "virtual:@fransek/start/components/AppErrorComponent";
 import type { AppError } from "../error/error";
-import { useTranslation } from "../i18n/hooks";
-import { ErrorReference } from "./error-reference";
 
 export interface AppErrorComponentProps {
   error: AppError;
   onRetry: () => void;
 }
 
-/** The fallback the error boundary and the router's error component share. */
-export function AppErrorComponent({ error, onRetry }: AppErrorComponentProps) {
-  const t = useTranslation(translations).shell;
+const SwappedAppErrorComponent =
+  swapped as ComponentType<AppErrorComponentProps>;
 
-  return (
-    <div className="flex w-full max-w-xl flex-col items-center gap-4 p-6">
-      <h2 className="heading-lg">{t.errorTitle}</h2>
-      <p className="body-sm text-body text-center">{error.displayMessage}</p>
-      <Button variant="outline" onClick={onRetry}>
-        {t.errorRetry}
-      </Button>
-      <div>
-        <p className="text-muted-fg text-center text-xs">
-          <ErrorReference error={error} />
-        </p>
-      </div>
-    </div>
-  );
+/**
+ * The fallback the error boundary, the module shell and the router's error
+ * component share. The package's card (`DefaultAppErrorComponent`) unless the
+ * application swaps it through the Vite plugin's
+ * `components.AppErrorComponent`.
+ */
+export function AppErrorComponent(props: AppErrorComponentProps) {
+  return <SwappedAppErrorComponent {...props} />;
 }

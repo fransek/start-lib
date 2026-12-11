@@ -28,3 +28,23 @@ declare module "virtual:@fransek/start/enabled-features" {
   export const auth: boolean;
   export const analytics: boolean;
 }
+
+// The swappable components: the application's when it names one in the
+// plugin's `components`, the package's `Default*` otherwise. Typed by the
+// wrapper that renders each, as the features are.
+declare module "virtual:@fransek/start/components/Loading" {
+  const Component: unknown;
+  export default Component;
+}
+declare module "virtual:@fransek/start/components/AppErrorComponent" {
+  const Component: unknown;
+  export default Component;
+}
+declare module "virtual:@fransek/start/components/ErrorReference" {
+  const Component: unknown;
+  export default Component;
+}
+declare module "virtual:@fransek/start/components/LinkEmail" {
+  const Component: unknown;
+  export default Component;
+}
