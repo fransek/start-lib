@@ -31,6 +31,13 @@ export interface StartPluginOptions {
    * where the app is built (the shell or a `.env` file), off otherwise.
    */
   analytics?: boolean;
+  /**
+   * The application's replacements for the package's own React components:
+   * a module whose default export is built with `defineComponents`. Default:
+   * `src/app.components.tsx`, or the package's own components when that file
+   * does not exist.
+   */
+  components?: string;
 }
 
 const PACKAGE = "@fransek/start";
@@ -40,9 +47,10 @@ const virtual = (name: string) => `virtual:${PACKAGE}/${name}`;
 const loaded = (id: string) => `\0${id}`;
 
 /**
- * Connects the package to the application: its config, translations and
- * database schema, each read by the package through a virtual module that
- * this resolves, and the optional features it turned on. A feature left off
+ * Connects the package to the application: its config, translations,
+ * database schema and replacement components, each read by the package
+ * through a virtual module that this resolves, and the optional features it
+ * turned on. A feature left off
  * is replaced by a stand-in that imports nothing, so its dependencies need
  * not be installed and never reach a bundle. Paths are relative to the Vite
  * root.
@@ -69,6 +77,10 @@ export function start(options: StartPluginOptions = {}): Plugin {
     [virtual("db-schema")]: {
       file: options.dbSchema ?? "src/db/schema.ts",
       fallback: options.dbSchema ? undefined : "export {};",
+    },
+    [virtual("components")]: {
+      file: options.components ?? "src/app.components.tsx",
+      fallback: options.components ? undefined : "export default {};",
     },
   };
 

@@ -1,17 +1,20 @@
-import { translations } from "../app/translations";
+import { components } from "../app/components";
 import type { AppError } from "../error/error";
-import { useTranslation } from "../i18n/hooks";
+import { DefaultErrorReference } from "./default-error-reference";
+
+export interface ErrorReferenceProps {
+  error: AppError;
+}
 
 /**
  * The id a user can quote back to find this failure in the logs. Shared by
- * every surface that shows an `AppError`, so a report reads the same wherever
- * it was taken from.
+ * every surface that shows an `AppError` (the error card, `toast.error`), so a
+ * report reads the same wherever it was taken from. The package's
+ * (`DefaultErrorReference`) unless the application replaces it in `src/app.components.tsx`.
  */
-export function ErrorReference({ error }: { error: AppError }) {
-  const t = useTranslation(translations).shell;
-
-  // The request id correlates the whole request, so it is the more useful of
-  // the two — but only a failure that came from a server carries one. A
-  // client-side error falls back to its own id.
-  return error.requestId ? t.requestId(error.requestId) : t.errorId(error.id);
+export function ErrorReference(props: ErrorReferenceProps) {
+  // Read at render rather than at import, so the application's file may
+  // import from a barrel that leads back here.
+  const Component = components.ErrorReference ?? DefaultErrorReference;
+  return <Component {...props} />;
 }

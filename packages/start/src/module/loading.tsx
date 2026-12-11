@@ -1,20 +1,18 @@
-import { Spinner } from "@fransek/ui/spinner";
-import { mergeProps } from "@fransek/ui/utils";
-import { translations } from "../app/translations";
-import { useTranslation } from "../i18n/hooks";
-import type { ComponentProps } from "./types";
+import { components } from "../app/components";
+import { DefaultLoading } from "./default-loading";
 
-/** The default suspense fallback for modules. */
-export default function Loading(props: ComponentProps<typeof Spinner>) {
-  const t = useTranslation(translations).shell;
+export interface LoadingProps {
+  className?: string;
+  "data-testid"?: string;
+}
 
-  return (
-    <Spinner
-      {...mergeProps(props, {
-        texts: t.loading,
-        loopTexts: false,
-        size: "lg",
-      })}
-    />
-  );
+/**
+ * The suspense fallback for modules, `Suspense` and the router's pending
+ * component. The package's spinner (`DefaultLoading`) unless the application replaces it in `src/app.components.tsx`.
+ */
+export default function Loading(props: LoadingProps) {
+  // Read at render rather than at import, so the application's file may
+  // import from a barrel that leads back here.
+  const Component = components.Loading ?? DefaultLoading;
+  return <Component {...props} />;
 }

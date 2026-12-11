@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -136,6 +136,24 @@ describe("start", () => {
 
     expect(await resolve("virtual:@fransek/start/translations")).toEqual({
       id: path.join(root, "strings.ts"),
+    });
+  });
+
+  it("replaces no components without src/app.components.tsx", async () => {
+    const { load } = setup();
+
+    expect(await load("virtual:@fransek/start/components")).toBe(
+      "export default {};",
+    );
+  });
+
+  it("resolves the application's components file where it exists", async () => {
+    mkdirSync(path.join(root, "src"));
+    writeFileSync(path.join(root, "src/app.components.tsx"), "");
+    const { resolve } = setup();
+
+    expect(await resolve("virtual:@fransek/start/components")).toEqual({
+      id: path.join(root, "src/app.components.tsx"),
     });
   });
 
