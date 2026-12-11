@@ -1,15 +1,5 @@
-import {
-  Body,
-  Button,
-  Container,
-  Head,
-  Html,
-  pixelBasedPreset,
-  Preview,
-  Tailwind,
-  Text,
-} from "react-email";
-import { emailTheme } from "./theme";
+import { components } from "../app/components";
+import { DefaultLinkEmail } from "./default-link-email";
 
 export interface LinkEmailProps {
   lang: string;
@@ -22,36 +12,13 @@ export interface LinkEmailProps {
 }
 
 /**
- * The layout of an email whose point is one link: a paragraph saying why, a
- * button, and small print. Styled with Tailwind classes, which `<Tailwind>`
- * inlines at render time, since most email clients drop stylesheets.
+ * The layout of an email whose point is one link — a paragraph saying why, a
+ * button, and small print — as the auth emails send it. The package's
+ * (`DefaultLinkEmail`) unless the application replaces it in `src/app.components.tsx`.
  */
-export function LinkEmail({
-  lang,
-  preview,
-  intro,
-  action,
-  footer,
-}: LinkEmailProps) {
-  return (
-    <Html lang={lang}>
-      {/* Pixels rather than rem: several email clients ignore rem units. */}
-      <Tailwind config={{ presets: [pixelBasedPreset] }} theme={emailTheme}>
-        <Head />
-        <Preview>{preview}</Preview>
-        <Body className="bg-background text-foreground font-sans">
-          <Container className="border-border bg-card mx-auto my-8 max-w-[480px] rounded-[8px] border border-solid p-8">
-            <Text className="text-base leading-6">{intro}</Text>
-            <Button
-              href={action.href}
-              className="bg-primary text-on-primary rounded-[6px] px-5 py-3 font-semibold"
-            >
-              {action.label}
-            </Button>
-            <Text className="text-muted-fg mt-6 text-sm">{footer}</Text>
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
+export function LinkEmail(props: LinkEmailProps) {
+  // Read at render rather than at import, so the application's file may
+  // import from a barrel that leads back here.
+  const Component = components.LinkEmail ?? DefaultLinkEmail;
+  return <Component {...props} />;
 }

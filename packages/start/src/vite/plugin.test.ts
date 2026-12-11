@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -23,6 +23,10 @@ type Hook = (this: unknown, ...args: unknown[]) => unknown;
 /** The plugin as Vite drives it, with `this.resolve` answering every file. */
 function setup(options?: StartPluginOptions) {
   const plugin = start(options);
+  const config = (plugin.config as Hook)(
+    { root },
+    { mode: "production", command: "build" },
+  ) as { optimizeDeps: { include: string[] } };
   (plugin.configResolved as Hook)({ root, envDir: root, mode: "production" });
   const context = { resolve: async (id: string) => ({ id }) };
   const resolve = async (id: string) =>
@@ -35,7 +39,7 @@ function setup(options?: StartPluginOptions) {
     if (typeof resolved !== "string") return undefined;
     return (plugin.load as Hook).call(context, resolved) as string;
   };
-  return { resolve, load };
+  return { resolve, load, prebundled: config.optimizeDeps.include };
 }
 
 describe("start", () => {
@@ -104,6 +108,23 @@ describe("start", () => {
     );
   });
 
+  it("pre-bundles what the package's browser code imports", () => {
+    expect(setup().prebundled).toContain("@fransek/start > @fransek/ui/button");
+    expect(setup().prebundled).not.toContain(
+      "@fransek/start > better-auth/react",
+    );
+    expect(setup().prebundled).not.toContain("@fransek/start > posthog-js");
+  });
+
+  it("pre-bundles a feature's browser dependencies once it is on", () => {
+    vi.stubEnv("POSTHOG_KEY", "phc_test");
+    writeFileSync(path.join(root, "schema.ts"), "export {};");
+    const { prebundled } = setup({ auth: true, dbSchema: "schema.ts" });
+
+    expect(prebundled).toContain("@fransek/start > better-auth/react");
+    expect(prebundled).toContain("@fransek/start > posthog-js");
+  });
+
   it("refuses auth without a schema", () => {
     expect(() => setup({ auth: true })).toThrow(
       /no schema at src\/db\/schema\.ts/,
@@ -136,6 +157,24 @@ describe("start", () => {
 
     expect(await resolve("virtual:@fransek/start/translations")).toEqual({
       id: path.join(root, "strings.ts"),
+    });
+  });
+
+  it("replaces no components without src/app.components.tsx", async () => {
+    const { load } = setup();
+
+    expect(await load("virtual:@fransek/start/components")).toBe(
+      "export default {};",
+    );
+  });
+
+  it("resolves the application's components file where it exists", async () => {
+    mkdirSync(path.join(root, "src"));
+    writeFileSync(path.join(root, "src/app.components.tsx"), "");
+    const { resolve } = setup();
+
+    expect(await resolve("virtual:@fransek/start/components")).toEqual({
+      id: path.join(root, "src/app.components.tsx"),
     });
   });
 

@@ -28,3 +28,7 @@ declare module "virtual:@fransek/start/enabled-features" {
   export const auth: boolean;
   export const analytics: boolean;
 }
+declare module "virtual:@fransek/start/components" {
+  const components: unknown;
+  export default components;
+}

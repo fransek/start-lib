@@ -1,8 +1,8 @@
 import { render } from "@react-email/render";
 import { describe, expect, it } from "vitest";
-import { LinkEmail } from "./link-email";
+import { DefaultLinkEmail } from "./default-link-email";
 
-const email = LinkEmail({
+const email = DefaultLinkEmail({
   lang: "en",
   preview: "Preview",
   intro: "Intro",
@@ -10,7 +10,7 @@ const email = LinkEmail({
   footer: "Footer",
 });
 
-describe("LinkEmail", () => {
+describe("DefaultLinkEmail", () => {
   // Email clients drop custom properties and most do not know oklch, so a
   // theme token that fails to resolve leaves its element unstyled in the inbox.
   it("resolves every theme token to a plain colour", async () => {

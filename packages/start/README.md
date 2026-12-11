@@ -67,6 +67,39 @@ types them.
    }
    ```
 
+## Swapping components
+
+The few components the package renders itself can be replaced with the
+application's own, in `src/app.components.tsx` (or the file the plugin's
+`components` option names). Each one given is rendered everywhere the package
+would have rendered its own:
+
+```tsx
+// src/app.components.tsx
+import { defineComponents } from "@fransek/start/app/components";
+import { Loading } from "./components/loading";
+import { ErrorCard } from "./components/error-card";
+
+export default defineComponents({
+  Loading,
+  AppErrorComponent: ErrorCard,
+});
+```
+
+| Component           | Props                    | Rendered as                                                                |
+| ------------------- | ------------------------ | -------------------------------------------------------------------------- |
+| `Loading`           | `LoadingProps`           | the fallback of `Suspense` and every module, and the router's pending view |
+| `AppErrorComponent` | `AppErrorComponentProps` | the card `ErrorBoundary`, every module and `ErrorComponent` show           |
+| `ErrorReference`    | `ErrorReferenceProps`    | the id to quote, on that card and in `toast.error`                         |
+| `LinkEmail`         | `LinkEmailProps`         | the layout of the auth emails                                              |
+
+The package's own are exported as `DefaultLoading`, `DefaultAppErrorComponent`,
+`DefaultErrorReference` and `DefaultLinkEmail`, so a replacement can wrap one
+rather than start over. It must not render the component it replaces
+(`Loading`, say), which would render itself. The file is loaded in the browser
+as well as on the server, so a `LinkEmail` replacement there brings react-email
+with it in development.
+
 ## Optional features
 
 An application only needs what it uses. Each feature below is left out until
