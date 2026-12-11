@@ -19,10 +19,11 @@ import type { AppConfig } from "../config/config";
  */
 export interface Register {}
 
-type Registered<TKey extends string, TFallback> = Register extends {
-  [K in TKey]: infer T;
-}
-  ? T
+// An indexed access, not a match against `{ [K in TKey]: infer T }`: that
+// resolves every registered type, so a repository typed by `dbSchema` behind
+// a controller that feeds `appType` made `AppType` reference itself.
+type Registered<TKey extends string, TFallback> = TKey extends keyof Register
+  ? Register[TKey]
   : TFallback;
 
 export type RegisteredConfig = Registered<"config", AppConfig<string>>;
