@@ -75,3 +75,30 @@ describe("trustedOrigins", () => {
     expect(trustedOrigins).toEqual(["http://localhost:3100"]);
   });
 });
+
+describe("authBaseURL", () => {
+  it("resolves any localhost port on a dev server without BETTER_AUTH_URL", async () => {
+    const { authBaseURL } = await load({ NODE_ENV: "development" });
+
+    expect(authBaseURL).toEqual({
+      allowedHosts: ["localhost:*", "127.0.0.1:*"],
+      protocol: "http",
+      fallback: "http://localhost:3000",
+    });
+  });
+
+  it("is the fixed base URL once BETTER_AUTH_URL is set", async () => {
+    const { authBaseURL } = await load({
+      NODE_ENV: "development",
+      BETTER_AUTH_URL: "http://localhost:3100",
+    });
+
+    expect(authBaseURL).toBe("http://localhost:3100");
+  });
+
+  it("is the fixed base URL outside development", async () => {
+    const { authBaseURL } = await load({ NODE_ENV: "production" });
+
+    expect(authBaseURL).toBe("http://localhost:3000");
+  });
+});
