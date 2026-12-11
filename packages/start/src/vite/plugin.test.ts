@@ -1,9 +1,22 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type * as neon from "./neon";
+import { createClaimableDatabase } from "./neon";
 import type { StartPluginOptions } from "./plugin";
 import { start } from "./plugin";
+
+vi.mock("./neon", async (importOriginal) => ({
+  ...(await importOriginal<typeof neon>()),
+  createClaimableDatabase: vi.fn(),
+}));
 
 let root: string;
 
@@ -182,5 +195,99 @@ describe("start", () => {
     const { resolve } = setup();
 
     expect(await resolve("react")).toBeNull();
+  });
+});
+
+describe("start's claimable database", () => {
+  const created = {
+    url: "postgresql://u:p@ep-1-pooler.aws.neon.tech/neondb",
+    claimUrl: "https://neon.new/database/abc",
+    expiresAt: new Date("2026-12-14T12:00:00Z"),
+  };
+
+  beforeEach(() => {
+    vi.stubEnv("CI", "");
+    vi.stubEnv("DATABASE_URL", undefined);
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.mocked(createClaimableDatabase).mockResolvedValue(created);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.mocked(createClaimableDatabase).mockReset();
+  });
+
+  type ConfigHook = (
+    config: { root?: string; envDir?: string },
+    env: { command: "serve" | "build"; mode: string },
+  ) => Promise<unknown>;
+
+  const serve = (
+    options: StartPluginOptions = {},
+    env: { command: "serve" | "build"; mode: string } = {
+      command: "serve",
+      mode: "development",
+    },
+  ) => (start(options).config as ConfigHook)({ root }, env);
+
+  it("creates one in development when the app has a schema", async () => {
+    mkdirSync(path.join(root, "src/db"), { recursive: true });
+    writeFileSync(path.join(root, "src/db/schema.ts"), "export {};");
+
+    await serve();
+
+    expect(createClaimableDatabase).toHaveBeenCalledOnce();
+    expect(readFileSync(path.join(root, ".env.local"), "utf8")).toContain(
+      `DATABASE_URL=${created.url}`,
+    );
+    expect(process.env.DATABASE_URL).toBe(created.url);
+  });
+
+  it("creates one when auth is on", async () => {
+    await serve({ auth: true });
+
+    expect(createClaimableDatabase).toHaveBeenCalledOnce();
+  });
+
+  it("creates none for an app without a database", async () => {
+    await serve();
+
+    expect(createClaimableDatabase).not.toHaveBeenCalled();
+  });
+
+  it("creates none when DATABASE_URL is set in a .env file", async () => {
+    writeFileSync(path.join(root, ".env"), "DATABASE_URL=postgres://x/y");
+
+    await serve({ auth: true });
+
+    expect(createClaimableDatabase).not.toHaveBeenCalled();
+  });
+
+  it("treats a blank DATABASE_URL as unset", async () => {
+    writeFileSync(path.join(root, ".env.local"), "DATABASE_URL=\n");
+
+    await serve({ auth: true });
+
+    expect(createClaimableDatabase).toHaveBeenCalledOnce();
+  });
+
+  it("creates none in a build, a test run, CI or when turned off", async () => {
+    await serve({ auth: true }, { command: "build", mode: "production" });
+    await serve({ auth: true }, { command: "serve", mode: "test" });
+    await serve({ auth: true, claimableDatabase: false });
+    vi.stubEnv("CI", "true");
+    await serve({ auth: true });
+
+    expect(createClaimableDatabase).not.toHaveBeenCalled();
+  });
+
+  it("still starts when creating one fails", async () => {
+    vi.mocked(createClaimableDatabase).mockRejectedValue(new Error("offline"));
+
+    await expect(serve({ auth: true })).resolves.toBeDefined();
+    expect(console.warn).toHaveBeenCalledWith(
+      expect.stringContaining("offline"),
+    );
   });
 });

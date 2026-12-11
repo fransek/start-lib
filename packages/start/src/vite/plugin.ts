@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
 import { loadEnv } from "vite";
+import { createClaimableDatabase, writeDatabaseUrl } from "./neon";
 
 export interface StartPluginOptions {
   /** The application's config, built with `defineConfig`. Default: `app.config.ts`. */
@@ -38,6 +39,15 @@ export interface StartPluginOptions {
    * does not exist.
    */
   components?: string;
+  /**
+   * In development, with `DATABASE_URL` unset, creates a claimable Neon
+   * database, writes its URL to `.env.local` and sets it for the dev server.
+   * Such a database needs no account, arrives empty and is deleted after 72
+   * hours unless claimed at the link logged with it. Default: on when the
+   * application uses a database, which is when auth is on or the schema file
+   * exists. Never in a build, a test run or CI.
+   */
+  claimableDatabase?: boolean;
 }
 
 const PACKAGE = "@fransek/start";
@@ -126,19 +136,19 @@ export function start(options: StartPluginOptions = {}): Plugin {
   return {
     name: PACKAGE,
     enforce: "pre",
-    config(config, { mode }) {
+    config(config, { command, mode }) {
+      const appRoot = path.resolve(config.root ?? process.cwd());
+      const envDir = config.envDir
+        ? path.resolve(appRoot, config.envDir)
+        : appRoot;
       // Read when the app is built, not when it runs: leaving PostHog out of
       // the bundle is only possible then. The key is fixed at build time
       // anyway, since Vite inlines `VITE_POSTHOG_KEY` into the client. Read
       // here rather than once the config is resolved, because which
       // dependencies to pre-bundle depends on it.
       if (options.analytics === undefined) {
-        const appRoot = path.resolve(config.root ?? process.cwd());
         // The shell's variables and the app's `.env` files, as Vite reads
         // them; a blank one counts as unset, as in the package's own env.
-        const envDir = config.envDir
-          ? path.resolve(appRoot, config.envDir)
-          : appRoot;
         const env = loadEnv(mode, envDir, "");
         analytics = Boolean(env.POSTHOG_KEY || env.VITE_POSTHOG_KEY);
         generated = generate();
@@ -148,7 +158,7 @@ export function start(options: StartPluginOptions = {}): Plugin {
         ...(auth ? clientDependencies.auth : []),
         ...(analytics ? clientDependencies.analytics : []),
       ];
-      return {
+      const resolved = {
         // The package imports the virtual modules above, which only this
         // plugin can resolve. Pre-bundling it (in the browser) or leaving it
         // for Node to load (on the server) would both bypass the plugin.
@@ -158,6 +168,21 @@ export function start(options: StartPluginOptions = {}): Plugin {
         },
         ssr: { noExternal: [PACKAGE] },
       };
+      const wantsDatabase =
+        command === "serve" &&
+        mode !== "test" &&
+        !process.env.CI &&
+        (options.claimableDatabase ??
+          (auth ||
+            existsSync(
+              path.resolve(appRoot, files[virtual("db-schema")].file),
+            ))) &&
+        !loadEnv(mode, envDir, "DATABASE_URL").DATABASE_URL;
+      // Only awaited when there is a database to create, so the hook stays
+      // synchronous otherwise.
+      return wantsDatabase
+        ? provisionDatabase(envDir).then(() => resolved)
+        : resolved;
     },
     configResolved(config) {
       root = config.root;
@@ -184,4 +209,38 @@ export function start(options: StartPluginOptions = {}): Plugin {
       return null;
     },
   };
+}
+
+// Two configs resolved at once (a restart racing the first start) would each
+// see DATABASE_URL unset and create a database. Once one exists it is in
+// `process.env`, which `loadEnv` reads, so nothing needs remembering after.
+let provisioning: Promise<void> | undefined;
+
+function provisionDatabase(envDir: string) {
+  provisioning ??= (async () => {
+    const file = path.join(envDir, ".env.local");
+    try {
+      const database = await createClaimableDatabase();
+      writeDatabaseUrl(file, database);
+      // The `.env` files were read into `process.env` before this ran, if at
+      // all, and the server reads `DATABASE_URL` from there.
+      process.env.DATABASE_URL = database.url;
+      console.info(
+        [
+          `${PACKAGE}: DATABASE_URL was unset, so a claimable Neon database was created and written to ${path.relative(process.cwd(), file) || file}.`,
+          `  It is empty: run your migrations (\`db:migrate\`) before using it.`,
+          `  It is deleted ${database.expiresAt.toUTCString()} unless claimed at ${database.claimUrl}`,
+        ].join("\n"),
+      );
+    } catch (error) {
+      // The dev server still starts; the database client says DATABASE_URL is
+      // missing when first used, as it would without this.
+      console.warn(
+        `${PACKAGE}: DATABASE_URL is unset and creating a claimable Neon database failed (${error instanceof Error ? error.message : String(error)}). Set DATABASE_URL in .env.local.`,
+      );
+    }
+  })().finally(() => {
+    provisioning = undefined;
+  });
+  return provisioning;
 }

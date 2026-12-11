@@ -118,6 +118,16 @@ installed until then.
 - **Database.** Write the schema in `src/db/schema.ts` and register it as
   `dbSchema: typeof import("./src/db/schema")`. `DATABASE_URL` is checked when
   `db` is first imported, or at boot with auth on.
+
+  In development the database needs no setup: when the dev server starts
+  with `DATABASE_URL` unset and the app has a schema (or auth on), the plugin
+  creates a claimable [Neon](https://neon.new) database, writes its URL to
+  `.env.local` and logs a link to claim it. It arrives empty, so run the
+  migrations next, and it is deleted after 72 hours unless claimed: claim it
+  in Neon to keep it, or point `DATABASE_URL` at a database of your own.
+  `start({ claimableDatabase: false })` turns this off; builds, test runs and
+  CI never create one.
+
 - **Auth.** With it off, every request is a signed-out visitor's: `getUser`
   answers `null`. With it on, the schema must hold the Better Auth tables
   (see [`examples/app/src/db/schema.ts`](../../examples/app/src/db/schema.ts)),
