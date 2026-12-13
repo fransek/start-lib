@@ -18,7 +18,7 @@ import { Link, useRouter } from "@tanstack/react-router";
 import type { SubmitEvent } from "react";
 import { useState } from "react";
 import client from "./lib/client";
-import { useAuthTranslations } from "./lib/translations";
+import { authErrorMessages, useAuthTranslations } from "./lib/translations";
 
 export const authModes = ["sign-in", "sign-up", "forgot-password"] as const;
 export type AuthMode = (typeof authModes)[number];
@@ -115,10 +115,11 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
             password,
             name: String(form.get("name")),
           }),
-          { description: t.signingUp },
+          { description: t.signingUp, messagesByCode: authErrorMessages },
         )
       : await processAuthRequest(authClient.signIn.email({ email, password }), {
           description: t.signingIn,
+          messagesByCode: authErrorMessages,
         });
     setPending(false);
 
