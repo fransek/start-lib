@@ -92,3 +92,18 @@ test("never redirects off the site after signing in", async ({ page }) => {
   await expect(page).toHaveURL("/");
   await expect(page.getByText(email)).toBeVisible();
 });
+
+// The suite's server is a production build without Resend, which has no way
+// to send a reset link; password-reset.spec.ts covers the reset itself.
+test("offers no password reset without email", async ({ page }) => {
+  await page.goto("/en/sign-in?mode=forgot-password");
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+  await expect(page.getByText("Forgot your password?")).toHaveCount(0);
+
+  const response = await page.request.post("/api/auth/request-password-reset", {
+    data: { email: "nobody@example.com", redirectTo: "/reset-password" },
+  });
+  expect(response.ok()).toBe(false);
+});

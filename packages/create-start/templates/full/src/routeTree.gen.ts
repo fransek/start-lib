@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as LocaleRouteRouteImport } from './routes/$locale/route'
 import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
 import { Route as LocaleAccountRouteImport } from './routes/$locale/account'
+import { Route as LocaleResetPasswordRouteImport } from './routes/$locale/reset-password'
 import { Route as LocaleSignInRouteImport } from './routes/$locale/sign-in'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 
@@ -30,6 +31,11 @@ const LocaleAccountRoute = LocaleAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => LocaleRouteRoute,
 } as any)
+const LocaleResetPasswordRoute = LocaleResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
 const LocaleSignInRoute = LocaleSignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
@@ -44,12 +50,14 @@ const ApiSplatRoute = ApiSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/$locale': typeof LocaleRouteRouteWithChildren
   '/$locale/account': typeof LocaleAccountRoute
+  '/$locale/reset-password': typeof LocaleResetPasswordRoute
   '/$locale/sign-in': typeof LocaleSignInRoute
   '/api/$': typeof ApiSplatRoute
   '/$locale/': typeof LocaleIndexRoute
 }
 export interface FileRoutesByTo {
   '/$locale/account': typeof LocaleAccountRoute
+  '/$locale/reset-password': typeof LocaleResetPasswordRoute
   '/$locale/sign-in': typeof LocaleSignInRoute
   '/api/$': typeof ApiSplatRoute
   '/$locale': typeof LocaleIndexRoute
@@ -58,6 +66,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/$locale': typeof LocaleRouteRouteWithChildren
   '/$locale/account': typeof LocaleAccountRoute
+  '/$locale/reset-password': typeof LocaleResetPasswordRoute
   '/$locale/sign-in': typeof LocaleSignInRoute
   '/api/$': typeof ApiSplatRoute
   '/$locale/': typeof LocaleIndexRoute
@@ -67,15 +76,22 @@ export interface FileRouteTypes {
   fullPaths:
     | '/$locale'
     | '/$locale/account'
+    | '/$locale/reset-password'
     | '/$locale/sign-in'
     | '/api/$'
     | '/$locale/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/$locale/account' | '/$locale/sign-in' | '/api/$' | '/$locale'
+  to:
+    | '/$locale/account'
+    | '/$locale/reset-password'
+    | '/$locale/sign-in'
+    | '/api/$'
+    | '/$locale'
   id:
     | '__root__'
     | '/$locale'
     | '/$locale/account'
+    | '/$locale/reset-password'
     | '/$locale/sign-in'
     | '/api/$'
     | '/$locale/'
@@ -109,6 +125,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleAccountRouteImport
       parentRoute: typeof LocaleRouteRoute
     }
+    '/$locale/reset-password': {
+      id: '/$locale/reset-password'
+      path: '/reset-password'
+      fullPath: '/$locale/reset-password'
+      preLoaderRoute: typeof LocaleResetPasswordRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
     '/$locale/sign-in': {
       id: '/$locale/sign-in'
       path: '/sign-in'
@@ -128,12 +151,14 @@ declare module '@tanstack/react-router' {
 
 interface LocaleRouteRouteChildren {
   LocaleAccountRoute: typeof LocaleAccountRoute
+  LocaleResetPasswordRoute: typeof LocaleResetPasswordRoute
   LocaleSignInRoute: typeof LocaleSignInRoute
   LocaleIndexRoute: typeof LocaleIndexRoute
 }
 
 const LocaleRouteRouteChildren: LocaleRouteRouteChildren = {
   LocaleAccountRoute: LocaleAccountRoute,
+  LocaleResetPasswordRoute: LocaleResetPasswordRoute,
   LocaleSignInRoute: LocaleSignInRoute,
   LocaleIndexRoute: LocaleIndexRoute,
 }

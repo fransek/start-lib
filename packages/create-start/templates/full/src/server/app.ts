@@ -8,6 +8,7 @@ import { trustedOrigins } from "@fransek/start/security/origins";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { csrf } from "hono/csrf";
+import { authController } from "../modules/auth/server/controller";
 import { todosController } from "../modules/todos/server/controller";
 
 export const app = new Hono().basePath("/api");
@@ -33,6 +34,8 @@ const routes = app
   .on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))
   // Who is signed in, which the root route loads for `useSession`.
   .route("/session", sessionController)
+  // Which optional sign-in paths the form may offer, such as a password reset.
+  .route("/auth-features", authController)
   .route("/todos", todosController);
 
 export type AppType = typeof routes;
