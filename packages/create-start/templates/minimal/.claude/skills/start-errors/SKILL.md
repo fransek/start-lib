@@ -131,7 +131,7 @@ exists.
      render `error.displayMessage`, or `error.getValidationErrorByPath("field")`
      for a field;
    - an outcome the screen would not otherwise show: `toast.error(error)` from
-     `@fransek/start/toast`, which also shows the id to quote.
+     `@fransek/start/toast`, which also offers the id to copy.
 
    Branch on the kind of failure with `error.isType(AppError.Type.AUTH)`,
    never on its message.

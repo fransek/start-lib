@@ -36,8 +36,10 @@ if (error) toast.error(error);
 - `toast.info(title, options?)`, `toast.success(...)` and
   `toast.warning(...)`: return the toast's id.
 - `toast.error(appError, options?)`: the error card in toast form: the
-  localized error title, the error's `displayMessage` and its reference to
-  quote. It is announced at once and stays up for 10 seconds.
+  localized error title, the error's `displayMessage` and a button that
+  copies its reference id. It is announced at once and stays up for 10
+  seconds, and for as long as the dialog that shows the id when copying fails
+  is open.
 - `toast.close(id?)`: dismisses one toast, or all of them.
 
 `options` are Base UI's toast options (`description`, `timeout`, `priority`,

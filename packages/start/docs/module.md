@@ -130,10 +130,10 @@ and the package's own otherwise:
 - `DefaultLoading(props: LoadingProps)`: the spinner.
 - `DefaultAppErrorComponent({ error, onRetry })`: a card with the error's
   `displayMessage`, a retry button and the reference.
-- `DefaultErrorReference({ error })`: "Request ID: …" for an error that came
-  from a server, "ID: …" for one that did not, with a "Copy ID" button under it
-  that copies the id to the clipboard and reads "Copied" for a moment once it
-  has.
+- `DefaultErrorReference({ error })`: a "Copy error reference ID" button that
+  copies the request id of an error that came from a server, or the error's
+  own id otherwise, and reads "Copied" for a moment once it has. The id is not
+  shown; if copying fails, a dialog shows it to select and copy by hand.
 - `DefaultNotFound(props: NotFoundProps)`: a heading, a message and a link
   to the home page in the current locale.
 

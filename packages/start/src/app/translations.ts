@@ -19,12 +19,14 @@ export interface LibTranslations {
     loading: string[];
     errorTitle: string;
     errorRetry: string;
-    errorId: (id: string) => string;
-    requestId: (id: string) => string;
-    /** The label of the button under the id that copies it. */
+    /** The label of the button that copies the error's reference id. */
     copyId: string;
     /** That button's label for a moment after it has copied the id. */
     idCopied: string;
+    /** The title of the dialog that shows the id when copying it fails. */
+    copyFailedTitle: string;
+    /** That dialog's message, above the id. */
+    copyFailedMessage: string;
     notFoundTitle: string;
     notFoundMessage: string;
     notFoundHome: string;

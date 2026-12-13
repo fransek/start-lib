@@ -144,8 +144,9 @@ export const translations = {
 `LibTranslations` is the shape of one locale's set:
 
 - `shell`: `loading` (shown in turn while a pending state lasts),
-  `errorTitle`, `errorRetry`, `errorId(id)` and `requestId(id)`, the copy
-  button's `copyId` and `idCopied`, and the not-found page's
+  `errorTitle`, `errorRetry`, the copy button's `copyId` and `idCopied`, the
+  `copyFailedTitle` and `copyFailedMessage` of the dialog that shows the id
+  when copying it fails, and the not-found page's
   `notFoundTitle`, `notFoundMessage` and `notFoundHome`.
 - `errors`: the default `displayMessage` per [error type](error.md#types),
   with `default` for every type left out. Keep them generic: they must not

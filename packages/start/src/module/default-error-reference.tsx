@@ -1,14 +1,19 @@
 import { Button } from "@fransek/ui/button";
+import { Dialog } from "@fransek/ui/dialog";
 import { useEffect, useState } from "react";
 import { translations } from "../app/translations";
 import { useTranslation } from "../i18n/hooks";
 import type { ErrorReferenceProps } from "./error-reference";
 
 /**
- * The package's own `ErrorReference`: the request id, or the error's own, with
- * a button that copies it.
+ * The package's own `ErrorReference`: a button that copies the request id, or
+ * the error's own. The id itself is not shown — text in a toast cannot be
+ * selected — unless copying fails, when a dialog shows it to copy by hand.
  */
-export function DefaultErrorReference({ error }: ErrorReferenceProps) {
+export function DefaultErrorReference({
+  error,
+  onKeepOpenChange,
+}: ErrorReferenceProps) {
   const t = useTranslation(translations).shell;
 
   // The request id correlates the whole request, so it is the more useful of
@@ -16,28 +21,14 @@ export function DefaultErrorReference({ error }: ErrorReferenceProps) {
   // client-side error falls back to its own id.
   const id = error.requestId ?? error.id;
 
-  return (
-    <>
-      <span className="block">
-        {error.requestId ? t.requestId(id) : t.errorId(id)}
-      </span>
-      <CopyButton value={id} label={t.copyId} copiedLabel={t.idCopied} />
-    </>
-  );
-}
-
-const COPIED_FOR_MS = 2000;
-
-function CopyButton({
-  value,
-  label,
-  copiedLabel,
-}: {
-  value: string;
-  label: string;
-  copiedLabel: string;
-}) {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  // In a toast the dialog is part of the toast's tree, and would close with it
+  // if the toast timed out while it was open.
+  const showCopyFailed = (open: boolean) => {
+    setCopyFailed(open);
+    onKeepOpenChange?.(open);
+  };
 
   useEffect(() => {
     if (!copied) return;
@@ -46,31 +37,41 @@ function CopyButton({
   }, [copied]);
 
   return (
-    <Button
-      size="sm"
-      variant="ghost"
-      compact
-      // Inline, so the surrounding text alignment places it: left in a toast,
-      // centred on the error card.
-      className="text-muted-fg hover:text-foreground -mx-1.5 mt-1 inline-flex gap-1"
-      data-copied={copied ? "" : undefined}
-      onClick={() => {
-        // `clipboard` is missing outside a secure context and `writeText` can
-        // be refused; the id stays on screen either way, so a failure only
-        // means not claiming it was copied.
-        Promise.resolve()
-          .then(() => navigator.clipboard.writeText(value))
-          .then(
-            () => setCopied(true),
-            () => {},
-          );
-      }}
-    >
-      {copied ? <CheckIcon /> : <CopyIcon />}
-      {copied ? copiedLabel : label}
-    </Button>
+    <>
+      <Button
+        size="sm"
+        variant="ghost"
+        // Inline, so the surrounding text alignment places it: left in a toast,
+        // centred on the error card.
+        className="text-muted-fg hover:text-foreground"
+        data-copied={copied ? "" : undefined}
+        onClick={() => {
+          // `clipboard` is missing outside a secure context and `writeText` can
+          // be refused; either way the id is shown for the user to copy.
+          Promise.resolve()
+            .then(() => navigator.clipboard.writeText(id))
+            .then(
+              () => setCopied(true),
+              () => showCopyFailed(true),
+            );
+        }}
+      >
+        {copied ? <CheckIcon /> : <CopyIcon />}
+        {copied ? t.idCopied : t.copyId}
+      </Button>
+      <Dialog open={copyFailed} onOpenChange={showCopyFailed}>
+        <Dialog.Title>{t.copyFailedTitle}</Dialog.Title>
+        <Dialog.Description>{t.copyFailedMessage}</Dialog.Description>
+        {/* One click selects the whole id, ready to copy. */}
+        <code className="bg-field mt-4 block rounded-lg border px-3 py-2 text-sm break-all select-all">
+          {id}
+        </code>
+      </Dialog>
+    </>
   );
 }
+
+const COPIED_FOR_MS = 5000;
 
 // Drawn inline rather than from lucide-react, which is only a peer of
 // @fransek/ui and would become one of this package too.
