@@ -1,25 +1,26 @@
 import { defineConfig, devices } from "@playwright/test";
-import { config } from "dotenv";
 
-// The server reads `DATABASE_URL` from its environment, and only the dev
-// server loads `.env` files into it.
-config({ path: [".env.local", ".env"], quiet: true });
-
-if (!process.env.DATABASE_URL) {
+const databaseUrl = process.env.E2E_DATABASE_URL;
+if (!databaseUrl) {
   throw new Error(
-    "DATABASE_URL is not set. Set it in .env.local, to a database with the migrations applied.",
+    "E2E_DATABASE_URL is not set. Run the suite with `pnpm test:e2e`, which starts the database and sets it.",
   );
 }
 
-const PORT = 3100;
+// Not 3100, so the suite runs beside `pnpm dev:local`. The dev server cannot
+// stand in for these: in development email goes to the console, which turns
+// on email verification, and most specs expect a server without email.
+const PORT = 3200;
 const BASE_URL = `http://localhost:${PORT}`;
 
 // A password reset needs email, which a production server without Resend
 // cannot send, so its spec runs against the same build in development mode,
 // where email goes to the console instead.
-const EMAIL_PORT = 3101;
+const EMAIL_PORT = 3201;
 const EMAIL_URL = `http://localhost:${EMAIL_PORT}`;
 const EMAIL_SPEC = /password-reset\.spec\.ts/;
+
+const env = { DATABASE_URL: databaseUrl };
 
 export default defineConfig({
   testDir: "./e2e",
@@ -45,31 +46,27 @@ export default defineConfig({
     },
   ],
   // Started one after the other, so the build is done before the second
-  // server serves it.
+  // server serves it. `local-env.sh` keeps `.env.local` from pointing the app
+  // at cloud services, and gives the build the secret production insists on.
   webServer: [
     {
       // The production build rather than `vite dev`: it is what ships, and the
       // dev server compiles each route on its first request, which would land
       // on whichever test happens to reach it first.
-      command: `vite build && vite preview --port ${PORT} --strictPort`,
+      command: `. scripts/local-env.sh && export PORT=${PORT} BETTER_AUTH_URL=${BASE_URL} && vite build && vite preview --port ${PORT} --strictPort`,
       url: BASE_URL,
       timeout: 180_000,
       reuseExistingServer: !process.env.CI,
-      // A production build insists on a secret, which nothing here needs to
-      // keep: the sessions it signs last as long as the run.
-      env: {
-        BETTER_AUTH_URL: BASE_URL,
-        BETTER_AUTH_SECRET: "e2e-only-secret-that-signs-nothing-real",
-      },
+      env,
     },
     {
       // Another preview of the same build, which Vite refuses without
       // `--bypass-lock`.
-      command: `vite preview --port ${EMAIL_PORT} --strictPort --bypass-lock`,
+      command: `. scripts/local-env.sh && PORT=${EMAIL_PORT} BETTER_AUTH_URL=${EMAIL_URL} NODE_ENV=development vite preview --port ${EMAIL_PORT} --strictPort --bypass-lock`,
       url: EMAIL_URL,
       timeout: 60_000,
       reuseExistingServer: !process.env.CI,
-      env: { NODE_ENV: "development", BETTER_AUTH_URL: EMAIL_URL },
+      env,
     },
   ],
 });

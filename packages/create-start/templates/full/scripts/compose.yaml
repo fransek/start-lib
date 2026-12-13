@@ -1,0 +1,23 @@
+# The local Postgres, for working offline and for the end-to-end suite. Started
+# and wiped by `scripts/local-db.sh`; nothing else should point at it.
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: local
+    ports:
+      # Not 5432, so it cannot collide with a Postgres already running locally.
+      - "54329:5432"
+    # Data in memory: it is a scratch database, and fsync on a throwaway volume
+    # is time spent for nothing.
+    tmpfs:
+      - /var/lib/postgresql/data
+    command: postgres -c fsync=off -c synchronous_commit=off -c full_page_writes=off
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d local"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
