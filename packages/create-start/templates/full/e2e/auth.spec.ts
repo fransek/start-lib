@@ -107,3 +107,14 @@ test("offers no password reset without email", async ({ page }) => {
   });
   expect(response.ok()).toBe(false);
 });
+
+test("says the credentials are wrong when sign-in fails", async ({ page }) => {
+  await page.goto("/en/sign-in");
+  await page.getByLabel("Email").fill(`e2e-${crypto.randomUUID()}@example.com`);
+  await page.getByLabel("Password").fill("not the password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+
+  await expect(page.getByRole("alert")).toContainText(
+    "Invalid email or password.",
+  );
+});
