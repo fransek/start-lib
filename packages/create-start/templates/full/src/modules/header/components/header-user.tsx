@@ -41,7 +41,7 @@ export function HeaderUser() {
       <Link
         to="/$locale/account"
         params={{ locale }}
-        className="body-sm text-muted-fg hover:text-foreground focus-visible:focus-outline hidden max-w-48 truncate rounded-md sm:block"
+        className="hidden max-w-48 truncate rounded-md body-sm text-muted-fg hover:text-foreground focus-visible:focus-outline sm:block"
       >
         {user.email}
       </Link>

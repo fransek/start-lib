@@ -59,6 +59,8 @@ left out until you add it, below.
   the message is a Conventional Commit.
 - **Tests.** Unit tests sit beside the code as `*.test.ts`; see
   `src/modules/greeting/server/service.test.ts` and `src/server/app.test.ts`.
+  Component tests render with Testing Library in happy-dom; see
+  `src/modules/header/components/theme-toggle.test.tsx`.
 
 ## Deploying to Vercel
 

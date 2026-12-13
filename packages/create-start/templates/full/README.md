@@ -93,11 +93,13 @@ console.
   staged files and Vitest runs the tests they affect; commitlint then checks
   the message is a Conventional Commit.
 - **Tests.** Unit tests sit beside the code as `*.test.ts`; see
-  `src/modules/todos/server/`. End-to-end tests are in `e2e/`, run by
-  Playwright against a production build, and the password reset against the
-  same build in development mode, where email goes to the console. They need
-  `DATABASE_URL` pointing at a database with the migrations applied, and a
-  browser: `pnpm exec playwright install chromium`.
+  `src/modules/todos/server/`. Component tests render with Testing Library in
+  happy-dom; see `src/modules/header/components/theme-toggle.test.tsx`.
+  End-to-end tests are in `e2e/`, run by Playwright against a production
+  build, and the password reset against the same build in development mode,
+  where email goes to the console. They need `DATABASE_URL` pointing at a
+  database with the migrations applied, and a browser:
+  `pnpm exec playwright install chromium`.
 
 ## Deploying to Vercel
 

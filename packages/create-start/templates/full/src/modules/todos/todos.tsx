@@ -46,10 +46,10 @@ function Todos({ data, ...props }: TodosProps) {
         })}
       >
         <p className="eyebrow text-primary-fg">{t.heroEyebrow}</p>
-        <h1 className="heading-2xl max-w-3xl text-5xl tracking-tight text-balance sm:text-6xl">
+        <h1 className="max-w-3xl heading-2xl text-5xl tracking-tight text-balance sm:text-6xl">
           {t.heroTitle}
         </h1>
-        <p className="body text-body max-w-xl text-balance">
+        <p className="max-w-xl body text-balance text-body">
           {t.heroDescription}
         </p>
         <Link
@@ -123,7 +123,7 @@ function Todos({ data, ...props }: TodosProps) {
               {todos.map((todo) => (
                 <li
                   key={todo.id}
-                  className="hover:bg-hover flex items-center gap-3 rounded-md px-2 py-1"
+                  className="flex items-center gap-3 rounded-md px-2 py-1 hover:bg-hover"
                 >
                   <Checkbox
                     aria-label={t.toggleLabel(todo.title)}
@@ -135,7 +135,7 @@ function Todos({ data, ...props }: TodosProps) {
                   />
                   <p
                     className={cn(
-                      "body-sm flex-1 wrap-anywhere",
+                      "flex-1 body-sm wrap-anywhere",
                       todo.completed && "text-muted-fg line-through",
                     )}
                   >

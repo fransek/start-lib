@@ -51,4 +51,8 @@ the commit message and so never passes through the hook.
   originates and pass it up unchanged.
 - **Tests sit beside the code** as `<file>.test.ts`. `vitest.config.ts`
   loads the package's Vite plugin, which any test that imports
-  `@fransek/start` needs.
+  `@fransek/start` needs. Tests run in Node; a component test opts into a
+  DOM with a `// @vitest-environment happy-dom` first line and renders with
+  Testing Library (see `theme-toggle.test.tsx`).
+- **The React Compiler memoizes components** (`vite.config.ts`), so don't
+  reach for `useMemo`, `useCallback` or `memo` for performance.

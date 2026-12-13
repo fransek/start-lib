@@ -119,8 +119,10 @@ export function createPromiseCache<T>(
   return cache;
 }
 
-export interface CachePromisesOptions<TArgs extends unknown[], T>
-  extends PromiseCacheOptions<T> {
+export interface CachePromisesOptions<
+  TArgs extends unknown[],
+  T,
+> extends PromiseCacheOptions<T> {
   /** The cache key for a call. Defaults to its arguments as JSON. */
   key?: (...args: TArgs) => string;
   /**

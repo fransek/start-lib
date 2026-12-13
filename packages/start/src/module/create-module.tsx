@@ -33,8 +33,10 @@ export interface ModuleConfig {
 }
 
 /** `ModuleConfig` for a module that owns a loader. */
-export interface ModuleConfigWithLoader<TArgs extends unknown[], TData>
-  extends ModuleConfig {
+export interface ModuleConfigWithLoader<
+  TArgs extends unknown[],
+  TData,
+> extends ModuleConfig {
   /**
    * The module's API client function for its initial data. Exposed as
    * `Module.loader`, for the route's loader to call, resolving to a

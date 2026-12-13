@@ -80,8 +80,7 @@ export function jsonResponse<
  */
 export function textResponse<
   TResult extends
-    | readonly [null, string]
-    | readonly [AppError<ErrorType>, null],
+    readonly [null, string] | readonly [AppError<ErrorType>, null],
   TSuccessStatusCode extends ContentfulStatusCode = 200,
 >(
   c: Context,
@@ -112,8 +111,7 @@ export function textResponse<
  */
 export function emptyResponse<
   TResult extends
-    | readonly [null, void | null]
-    | readonly [AppError<ErrorType>, null],
+    readonly [null, void | null] | readonly [AppError<ErrorType>, null],
   TSuccessStatusCode extends ContentlessStatusCode = 204,
 >(
   c: Context,
