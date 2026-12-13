@@ -62,6 +62,15 @@ const browser = await chromium.launch({
 
 try {
   await waitForServer(60_000);
+  // The first visit makes the dev server discover and optimize dependencies,
+  // after which it reloads the page; what that visit reports is not trusted.
+  // It gets a page of its own: navigating away from it would abort its
+  // long-lived requests (the devtools' event stream), and report those.
+  const warmup = await browser.newPage();
+  await warmup.goto(url, { waitUntil: "networkidle" });
+  await warmup.waitForTimeout(2000);
+  await warmup.close();
+
   const page = await browser.newPage();
   page.on("pageerror", (error) => errors.push(`Uncaught: ${error.message}`));
   page.on("console", (message) => {
@@ -72,12 +81,6 @@ try {
       `Request failed: ${request.url()} (${request.failure()?.errorText})`,
     ),
   );
-
-  // The first visit makes the dev server discover and optimize dependencies,
-  // after which it reloads the page; what that visit reports is not trusted.
-  await page.goto(url, { waitUntil: "networkidle" });
-  await page.waitForTimeout(2000);
-  errors.length = 0;
 
   const response = await page.goto(url, { waitUntil: "networkidle" });
   const status = response?.status() ?? 0;
