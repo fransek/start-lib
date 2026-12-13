@@ -24,6 +24,8 @@
     "check": "prettier --check packages/*/src packages/*/templates/*/src packages/*/templates/*/e2e examples/*/src examples/*/scripts",
     "prepare": "husky",
     "templates:build": "pnpm build && pnpm --filter \"./packages/create-start/templates/*\" build",
+    "templates:minimal:dev": "pnpm --filter create-start-minimal dev",
+    "templates:full:dev": "pnpm --filter create-start-full dev",
     "create-start:local": "bash packages/create-start/scripts/scaffold-local.sh"
   },
   "devDependencies": {
