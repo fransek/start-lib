@@ -69,15 +69,10 @@ export interface AppConfigInput<TLocale extends string> {
 }
 
 /** The application's config with every default filled in, as the package reads it. */
-export interface AppConfig<TLocale extends string>
-  extends Omit<
-    AppConfigInput<TLocale>,
-    | "name"
-    | "locales"
-    | "defaultLocale"
-    | "nonLocalizedPrefixes"
-    | "sitemapPaths"
-  > {
+export interface AppConfig<TLocale extends string> extends Omit<
+  AppConfigInput<TLocale>,
+  "name" | "locales" | "defaultLocale" | "nonLocalizedPrefixes" | "sitemapPaths"
+> {
   name: Record<TLocale, string>;
   locales: Record<TLocale, LocaleConfig>;
   defaultLocale: TLocale;

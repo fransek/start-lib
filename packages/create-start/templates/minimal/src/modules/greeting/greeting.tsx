@@ -51,7 +51,7 @@ function Greeting({ data, onGreet, ...props }: GreetingProps) {
           <Alert.Description>{error.displayMessage}</Alert.Description>
         </Alert>
       ) : (
-        <p className="body text-body max-w-xl text-balance">{t.description}</p>
+        <p className="max-w-xl body text-balance text-body">{t.description}</p>
       )}
       <form
         noValidate

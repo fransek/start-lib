@@ -1,8 +1,9 @@
 import { start } from "@fransek/start/vite";
+import babel from "@rolldown/plugin-babel";
 import { devtools } from "@tanstack/devtools-vite";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import viteReact from "@vitejs/plugin-react";
+import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig, loadEnv } from "vite";
 
@@ -25,6 +26,7 @@ export default defineConfig(({ mode }) => {
       tanstackStart(),
       nitro(),
       viteReact(),
+      babel({ presets: [reactCompilerPreset()] }),
     ],
   };
 });

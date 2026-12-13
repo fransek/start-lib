@@ -26,7 +26,7 @@ function Account({ user, ...props }: AccountProps) {
           </Card.Title>
           <Card.Description>{t.description}</Card.Description>
         </Card.Header>
-        <dl className="body-sm grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 body-sm">
           <dt className="text-muted-fg">{t.name}</dt>
           <dd className="truncate">{user.name}</dd>
           <dt className="text-muted-fg">{t.email}</dt>

@@ -44,9 +44,7 @@ function setup(options?: StartPluginOptions) {
   const context = { resolve: async (id: string) => ({ id }) };
   const resolve = async (id: string) =>
     (await (plugin.resolveId as Hook).call(context, id)) as
-      | string
-      | { id: string }
-      | null;
+      string | { id: string } | null;
   const load = async (id: string) => {
     const resolved = await resolve(id);
     if (typeof resolved !== "string") return undefined;

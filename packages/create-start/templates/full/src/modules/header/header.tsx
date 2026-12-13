@@ -25,9 +25,9 @@ function Header(props: ModuleProps<"header">) {
           to="/$locale"
           params={{ locale }}
           aria-label={t.home}
-          className="focus-visible:focus-outline flex items-center gap-2 rounded-md font-semibold tracking-tight"
+          className="flex items-center gap-2 rounded-md font-semibold tracking-tight focus-visible:focus-outline"
         >
-          <span className="bg-primary text-on-primary grid size-7 place-items-center rounded-md">
+          <span className="grid size-7 place-items-center rounded-md bg-primary text-on-primary">
             <Zap className="size-4" />
           </span>
           {config.shortName}

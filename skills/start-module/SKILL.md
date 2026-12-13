@@ -419,6 +419,11 @@ below it mocked: a service test mocks the repository and
 contract callers depend on: that the repository selects only rendered
 columns, that the service reports a missing row as `NOT_FOUND`.
 
+A view or component test renders with Testing Library under happy-dom, which
+the file opts into with `// @vitest-environment happy-dom` as its first line;
+mock `useParams` from `@tanstack/react-router` when nothing renders a router,
+since translations read the `$locale` param.
+
 ## Removing a module
 
 Delete `src/modules/<name>/` and its page, unmount its controller, remove its

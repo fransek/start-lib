@@ -28,10 +28,8 @@ export type ResponseErrorTypeOf<TResult> = TResult extends readonly [
 
 /** Any `Result` whose failure is an `AppError`. */
 export type AnyAppResult =
-  | readonly [null, unknown]
-  | readonly [AppError<ErrorType>, null];
+  readonly [null, unknown] | readonly [AppError<ErrorType>, null];
 
 /** Any `Result` whose failure is an `ErrorResponse`, as a loader returns. */
 export type AnyLoaderResult =
-  | readonly [null, unknown]
-  | readonly [ErrorResponse<ErrorType>, null];
+  readonly [null, unknown] | readonly [ErrorResponse<ErrorType>, null];

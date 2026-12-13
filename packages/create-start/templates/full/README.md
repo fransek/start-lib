@@ -114,7 +114,9 @@ use the same container, with a database of their own.
   staged files and Vitest runs the tests they affect; commitlint then checks
   the message is a Conventional Commit.
 - **Tests.** Unit tests sit beside the code as `*.test.ts`; see
-  `src/modules/todos/server/`. End-to-end tests are in `e2e/`, and
+  `src/modules/todos/server/`. Component tests render with Testing Library in
+  happy-dom; see `src/modules/header/components/theme-toggle.test.tsx`.
+  End-to-end tests are in `e2e/`, and
   `pnpm test:e2e` runs them against the local Postgres in Docker, in a
   database of their own that each run empties and migrates first, so they
   can run while `pnpm dev:local` is up. Playwright builds the app and serves

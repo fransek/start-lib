@@ -1,7 +1,8 @@
 import { start } from "@fransek/start/vite";
+import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import viteReact from "@vitejs/plugin-react";
+import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig, loadEnv } from "vite";
 
@@ -17,6 +18,13 @@ export default defineConfig(({ mode }) => {
   return {
     // Auth is off until turned on here, and analytics until a PostHog key is
     // set; see the README.
-    plugins: [start(), tailwindcss(), tanstackStart(), nitro(), viteReact()],
+    plugins: [
+      start(),
+      tailwindcss(),
+      tanstackStart(),
+      nitro(),
+      viteReact(),
+      babel({ presets: [reactCompilerPreset()] }),
+    ],
   };
 });

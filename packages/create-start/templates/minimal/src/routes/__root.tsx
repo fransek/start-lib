@@ -37,7 +37,7 @@ function RootDocument({ children }: { children: ReactNode }) {
         <ThemeHead />
         <HeadContent />
       </head>
-      <body className="bg-background text-foreground flex min-h-screen flex-col font-sans antialiased">
+      <body className="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
         <Header />
         <main className="flex flex-1 flex-col items-center px-4 py-16 sm:py-24">
           <ErrorBoundary
