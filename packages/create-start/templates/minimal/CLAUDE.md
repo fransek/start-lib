@@ -8,6 +8,10 @@ Start app is a [TanStack Start](https://tanstack.com/start) app built on
 `README.md` says where things are and how to turn on the package's optional
 features.
 
+The `start-architecture` skill in `.claude/skills/` is the authority on where
+code belongs: the module layers, what each may do, and which part of `src`
+may import which. Read it before adding or moving feature code.
+
 ## Commands
 
 ```bash
@@ -36,6 +40,11 @@ the commit message and so never passes through the hook.
 
 ## Conventions
 
+- **Modules never import other modules**, and the other directions between
+  `src` elements are enforced too: `eslint-plugin-boundaries` in
+  `eslint.config.js` fails `pnpm lint` on any import it does not allow. Share
+  through `src/shared`, `src/components` or `src/db` instead; pages and
+  `src/server/app.ts` may import modules.
 - **`src/routeTree.gen.ts` is generated** by the TanStack Start Vite plugin,
   on `dev` and `build`. Never edit it by hand; commit it when it changes.
 - **The API is Hono, under `/api`.** Controllers are mounted in
