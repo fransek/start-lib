@@ -1,10 +1,9 @@
 import type { ThemeMode } from "@fransek/start/config";
-import { followSystemTheme } from "@fransek/start/theme";
 import { ToggleGroup } from "@fransek/ui/toggle-group";
+import { Tooltip } from "@fransek/ui/tooltip";
 import { useStore } from "dharma-react/useStore";
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useEffect } from "react";
-import { headerStore, loadThemeMode, setThemeMode } from "../lib/store";
+import { headerStore, setThemeMode } from "../lib/store";
 import { useHeaderTranslations } from "../lib/translations";
 
 const OPTIONS = [
@@ -17,10 +16,6 @@ export function ThemeToggle() {
   const t = useHeaderTranslations();
   const mode = useStore(headerStore, (state) => state.themeMode);
 
-  useEffect(loadThemeMode, []);
-
-  useEffect(() => (mode === "auto" ? followSystemTheme() : undefined), [mode]);
-
   return (
     <ToggleGroup<ThemeMode>
       aria-label={t.themeLabel}
@@ -32,15 +27,23 @@ export function ThemeToggle() {
       }}
     >
       {OPTIONS.map(({ mode: option, labelKey, Icon }) => (
-        <ToggleGroup.Item
+        <Tooltip
           key={option}
-          value={option}
-          aria-label={t[labelKey]}
-          size="icon-sm"
-          variant={(state) => (state.pressed ? "secondary" : "ghost")}
+          // Above the mobile drawer (z-100), which renders the same toggle.
+          portalProps={{ className: "z-110" }}
+          trigger={
+            <ToggleGroup.Item
+              value={option}
+              aria-label={t[labelKey]}
+              size="icon-sm"
+              variant={(state) => (state.pressed ? "secondary" : "ghost")}
+            >
+              <Icon className="size-4" />
+            </ToggleGroup.Item>
+          }
         >
-          <Icon className="size-4" />
-        </ToggleGroup.Item>
+          {t[labelKey]}
+        </Tooltip>
       ))}
     </ToggleGroup>
   );

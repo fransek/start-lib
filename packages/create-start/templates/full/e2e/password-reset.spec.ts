@@ -75,7 +75,9 @@ test("resets a forgotten password from the emailed link", async ({ page }) => {
   // Exact, since the toast above also mentions a password.
   await page.getByLabel("Password", { exact: true }).fill("a-new-password");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText(email)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Account menu for E2E" }),
+  ).toBeVisible();
 });
 
 test("explains an expired reset link", async ({ page }) => {
