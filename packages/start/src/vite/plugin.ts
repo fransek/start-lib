@@ -65,6 +65,7 @@ const loaded = (id: string) => `\0${id}`;
 const clientDependencies = {
   core: [
     "@fransek/ui/button",
+    "@fransek/ui/dialog",
     "@fransek/ui/spinner",
     "@fransek/ui/toast",
     "@fransek/ui/utils",
