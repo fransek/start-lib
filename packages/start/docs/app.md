@@ -86,9 +86,9 @@ declare module "@fransek/start/app/register" {
 | `nonLocalizedPrefixes` | no       | Paths outside the localized page tree. Default: `["/api"]`. See [i18n](i18n.md).                 |
 | `sitemapPaths`         | no       | The pages `/sitemap.xml` lists, without a locale prefix. Default: `["/"]`. See [SEO](seo.md).    |
 
-The package does not serve a web app manifest. An application that wants one
-adds its own `site.webmanifest` route, which can read `name` and `shortName`
-from the config and keeps its colours and icons itself.
+The web app manifest is not configured here: `manifestHandler` in
+[SEO](seo.md#sitemap-robotstxt-and-the-web-app-manifest) reads `name` and
+`shortName` from the config and takes its icons and colours as arguments.
 
 The locales are inferred from the keys of `locales`, so every other per-locale
 value (a per-locale `name`, every translation set) has to cover exactly those.

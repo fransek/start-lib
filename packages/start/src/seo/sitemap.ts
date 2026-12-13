@@ -1,4 +1,6 @@
+import config from "../app/config";
 import { LOCALES } from "../i18n/config";
+import { getOrigin } from "./origin";
 import { localizedUrl } from "./seo";
 
 const escapeXml = (value: string) =>
@@ -29,4 +31,31 @@ export function buildSitemap(origin: string, paths: readonly string[]) {
 
 export function buildRobots(origin: string) {
   return `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`;
+}
+
+// `s-maxage`, not `max-age`: the CDN only caches on the former, and it is the
+// CDN that should answer crawlers. The body changes only on deploy.
+const CACHE_CONTROL = "public, s-maxage=3600";
+
+/**
+ * The `GET` handler for `src/routes/sitemap[.]xml.ts`: the config's
+ * `sitemapPaths` in every locale, at the origin the request was made to.
+ */
+export function sitemapHandler() {
+  return new Response(buildSitemap(getOrigin(), config.sitemapPaths), {
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": CACHE_CONTROL,
+    },
+  });
+}
+
+/** The `GET` handler for `src/routes/robots[.]txt.ts`. */
+export function robotsHandler() {
+  return new Response(buildRobots(getOrigin()), {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": CACHE_CONTROL,
+    },
+  });
 }

@@ -3,7 +3,7 @@
 `@fransek/start/seo`
 
 Head tags for each page, with a canonical URL and an `hreflang` alternate per
-locale, plus the sitemap and robots.txt.
+locale, plus the sitemap, robots.txt and web app manifest.
 
 ## Setup
 
@@ -67,38 +67,55 @@ export const Route = createFileRoute("/$locale/todos")({
 
 The URL comes from the route match, so it never carries search params.
 
-## Sitemap and robots.txt
+## Sitemap, robots.txt and the web app manifest
+
+Each is a server route of the application's own, which hands its `GET` to a
+handler from the package. Both templates ship the sitemap and robots.txt:
 
 ```ts
 // src/routes/sitemap[.]xml.ts
-import config from "@fransek/start/app/config";
-import { buildSitemap, getOrigin } from "@fransek/start/seo";
+import { sitemapHandler } from "@fransek/start/seo";
+import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/sitemap.xml")({
-  server: {
-    handlers: {
-      GET: () =>
-        new Response(buildSitemap(getOrigin(), config.sitemapPaths), {
-          headers: {
-            "Content-Type": "application/xml; charset=utf-8",
-            // The body only changes on deploy; let the CDN answer crawlers.
-            "Cache-Control": "public, s-maxage=3600",
-          },
-        }),
-    },
-  },
+  server: { handlers: { GET: sitemapHandler } },
 });
 ```
 
-- `buildSitemap(origin, paths)`: one entry per locale per path, each listing
-  every locale as an alternate, which Google requires to be reciprocal. List
-  the paths in the config's `sitemapPaths`, without a locale prefix. Leave out
-  what is `noindex` and what is unbounded (one page per user).
-- `buildRobots(origin)`: allows everything but `/api/`, and points at
-  `/sitemap.xml`. Serve it from `src/routes/robots[.]txt.ts` the same way, as
-  `text/plain`.
+- `sitemapHandler`: the config's `sitemapPaths`, one entry per locale per
+  path, at the origin the request was made to. List the paths without a locale
+  prefix, and leave out what is `noindex` and what is unbounded (one page per
+  user). The full template's `e2e/seo.spec.ts` requests every page it lists, so
+  a page removed without its entry fails there.
+- `robotsHandler`: allows everything but `/api/`, and points at
+  `/sitemap.xml`. Serve it from `src/routes/robots[.]txt.ts`.
+- `manifestHandler(options)`: the web app manifest, for
+  `src/routes/site[.]webmanifest.ts`. The name and short name come from the
+  config, in the default locale, since an installed app keeps one name. The
+  icons are the application's own files in `public/`, so it passes them:
 
-Both paths have a file extension, so the [locale middleware](i18n.md#how-urls-work)
+  ```ts
+  GET: manifestHandler({
+    icons: [
+      { src: "/web-app-manifest-192x192.png", sizes: "192x192" },
+      { src: "/web-app-manifest-512x512.png", sizes: "512x512" },
+      { src: "/web-app-manifest-512x512.png", sizes: "512x512", purpose: "maskable" },
+    ],
+  }),
+  ```
+
+  `themeColor` defaults to the config's `theme.browserColor` for its
+  `defaultMode` (light when that is `auto`), `backgroundColor` to `themeColor`
+  and `display` to `standalone`. Link it from the root route's head with
+  `{ rel: "manifest", href: "/site.webmanifest" }`. The templates ship no
+  manifest, because they ship no icons.
+
+All three answer with `Cache-Control: public, s-maxage=3600`, so the CDN
+answers crawlers and the body changes only on deploy. `buildSitemap(origin,
+paths)`, `buildRobots(origin)` and `buildManifest(options)` return the bodies,
+for an application that serves them differently.
+
+The paths have a file extension, so the [locale middleware](i18n.md#how-urls-work)
 leaves them alone without listing them in `nonLocalizedPrefixes`.
 
 ## Origins and URLs

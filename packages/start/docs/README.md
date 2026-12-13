@@ -41,14 +41,14 @@ tree-shake the same in a production build.
 
 ## Pages and the browser
 
-| Page                    | Area       | What it is for                                                       |
-| ----------------------- | ---------- | -------------------------------------------------------------------- |
-| [SEO](seo.md)           | `seo`      | Head tags, canonical and `hreflang` links, sitemap and robots.txt    |
-| [Security](security.md) | `security` | Security headers, the content security policy and its nonce, origins |
-| [Theme](theme.md)       | `theme`    | Light, dark and system modes without a flash on load                 |
-| [Toasts](toast.md)      | `toast`    | Non-blocking notices, including `AppError`s                          |
-| [Logging](log.md)       | `log`      | Structured console logging tied to the request                       |
-| [Utilities](utils.md)   | `utils`    | Promises React can read without suspending                           |
+| Page                    | Area       | What it is for                                                           |
+| ----------------------- | ---------- | ------------------------------------------------------------------------ |
+| [SEO](seo.md)           | `seo`      | Head tags, canonical and `hreflang` links, sitemap, robots.txt, manifest |
+| [Security](security.md) | `security` | Security headers, the content security policy and its nonce, origins     |
+| [Theme](theme.md)       | `theme`    | Light, dark and system modes without a flash on load                     |
+| [Toasts](toast.md)      | `toast`    | Non-blocking notices, including `AppError`s                              |
+| [Logging](log.md)       | `log`      | Structured console logging tied to the request                           |
+| [Utilities](utils.md)   | `utils`    | Promises React can read without suspending                               |
 
 ## Conventions the pages assume
 
