@@ -16,6 +16,8 @@ left out until you add it, below.
 
 ## Where things are
 
+- `docs/ARCHITECTURE.md` — how the app is structured: modules, their layers,
+  and which may import which. `pnpm lint` enforces the last part.
 - `start.config.ts` — the app's name and theme, and the `Register` that types
   the package against this app.
 - `src/modules/` — features, one folder each, from the view down to the

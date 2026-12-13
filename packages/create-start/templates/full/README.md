@@ -37,6 +37,8 @@ console.
 
 ## Where things are
 
+- `docs/ARCHITECTURE.md` — how the app is structured: modules, their layers,
+  and which may import which. `pnpm lint` enforces the last part.
 - `start.config.ts` — the app's name, locales and theme, and the `Register`
   that types the package against this app.
 - `start.translations.ts` — the strings the package shows a user, per locale.
