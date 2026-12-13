@@ -42,6 +42,26 @@ export const Route = createFileRoute("/api/$")({
 Register `AppType` as `appType` in [`Register`](app.md#register), so the RPC
 client knows the routes.
 
+The full template's app adds a health check, CORS and a body limit in front of
+its controllers, in this order:
+
+```ts
+const routes = app
+  .onError(errorHandler)
+  .notFound(notFoundHandler)
+  .route("/health", healthController) // before analytics: see Database
+  .use(analyticsMiddleware)
+  .use(cors({ origin: trustedOrigins, credentials: true }))
+  .use(csrf())
+  .use(limitBody()) // before Better Auth, so its endpoints are covered
+  .on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))
+  .route("/todos", todosController);
+```
+
+`healthController` is in [Database](db.md#health-check), `trustedOrigins`
+and `limitBody` in [Security](security.md#request-bodies). `cors` and `csrf`
+are Hono's own.
+
 ## Responses
 
 Server-only, from `@fransek/start/api/response`. Every route answers with one
