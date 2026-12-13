@@ -2,9 +2,10 @@ import { PostHogProvider } from "@fransek/start/analytics";
 import { getSession } from "@fransek/start/auth";
 import { useLocale } from "@fransek/start/i18n";
 import { ErrorBoundary, Suspense } from "@fransek/start/module";
-import { getOrigin } from "@fransek/start/seo";
+import { OpenGraphLocales, getOrigin } from "@fransek/start/seo";
 import { ThemeHead } from "@fransek/start/theme";
 import { ToastProvider } from "@fransek/start/toast";
+import { TanStackDevtools } from "@tanstack/react-devtools";
 import {
   HeadContent,
   Scripts,
@@ -12,6 +13,7 @@ import {
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
+import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import type { ReactNode } from "react";
 import Header from "../modules/header/header";
 import appCss from "../styles.css?url";
@@ -19,7 +21,12 @@ import appCss from "../styles.css?url";
 export const Route = createRootRoute({
   beforeLoad: () => ({ origin: getOrigin() }),
   // The signed-in user, which `useSession` reads on any page.
-  loader: () => getSession(),
+  //
+  // Blocking, because the root reloads only when invalidated (a sign-in or
+  // sign-out), and the router's default there is to render the new page with
+  // the old session while it asks again: a sign-in redirect would paint the
+  // next page as signed out first.
+  loader: { handler: () => getSession(), staleReloadMode: "blocking" },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -40,6 +47,7 @@ function RootDocument({ children }: { children: ReactNode }) {
       <head>
         <ThemeHead />
         <HeadContent />
+        <OpenGraphLocales locale={locale} />
       </head>
       <body className="bg-background text-foreground flex min-h-screen flex-col font-sans antialiased">
         <PostHogProvider>
@@ -53,6 +61,15 @@ function RootDocument({ children }: { children: ReactNode }) {
             </ErrorBoundary>
           </main>
           <ToastProvider />
+          <TanStackDevtools
+            config={{ position: "bottom-right" }}
+            plugins={[
+              {
+                name: "TanStack Router",
+                render: <TanStackRouterDevtoolsPanel />,
+              },
+            ]}
+          />
         </PostHogProvider>
         <Scripts />
       </body>
