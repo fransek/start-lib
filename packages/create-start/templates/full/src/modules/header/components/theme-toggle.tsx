@@ -1,13 +1,7 @@
 import type { ThemeMode } from "@fransek/start/config";
-import {
-  applyThemeMode,
-  followSystemTheme,
-  readStoredThemeMode,
-  writeStoredThemeMode,
-} from "@fransek/start/theme";
 import { ToggleGroup } from "@fransek/ui/toggle-group";
+import { Tooltip } from "@fransek/ui/tooltip";
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
 import { useHeaderTranslations } from "../lib/translations";
 
 const OPTIONS = [
@@ -16,19 +10,14 @@ const OPTIONS = [
   { mode: "auto", labelKey: "themeAuto", Icon: Monitor },
 ] as const;
 
-export function ThemeToggle() {
+export interface ThemeToggleProps {
+  /** Null until the stored mode is read on the client. */
+  mode: ThemeMode | null;
+  onModeChange: (mode: ThemeMode) => void;
+}
+
+export function ThemeToggle({ mode, onModeChange }: ThemeToggleProps) {
   const t = useHeaderTranslations();
-  // Unknown until mounted: the server cannot read the visitor's storage, and
-  // guessing would render a pressed item that hydration then contradicts.
-  const [mode, setMode] = useState<ThemeMode | null>(null);
-
-  useEffect(() => setMode(readStoredThemeMode()), []);
-
-  useEffect(() => {
-    if (!mode) return;
-    applyThemeMode(mode);
-    return mode === "auto" ? followSystemTheme() : undefined;
-  }, [mode]);
 
   return (
     <ToggleGroup<ThemeMode>
@@ -37,21 +26,27 @@ export function ThemeToggle() {
       // Pressing the active item would empty the group; a theme is always set.
       onValueChange={(value) => {
         const next = value.at(0);
-        if (!next) return;
-        writeStoredThemeMode(next);
-        setMode(next);
+        if (next) onModeChange(next);
       }}
     >
       {OPTIONS.map(({ mode: option, labelKey, Icon }) => (
-        <ToggleGroup.Item
+        <Tooltip
           key={option}
-          value={option}
-          aria-label={t[labelKey]}
-          size="icon-sm"
-          variant={(state) => (state.pressed ? "secondary" : "ghost")}
+          // Above the mobile drawer (z-100), which renders the same toggle.
+          portalProps={{ className: "z-110" }}
+          trigger={
+            <ToggleGroup.Item
+              value={option}
+              aria-label={t[labelKey]}
+              size="icon-sm"
+              variant={(state) => (state.pressed ? "secondary" : "ghost")}
+            >
+              <Icon className="size-4" />
+            </ToggleGroup.Item>
+          }
         >
-          <Icon className="size-4" />
-        </ToggleGroup.Item>
+          {t[labelKey]}
+        </Tooltip>
       ))}
     </ToggleGroup>
   );

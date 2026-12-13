@@ -12,19 +12,31 @@ test("signs up, keeps a todo, signs out and back in", async ({ page }) => {
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
 
-  await expect(page.getByText(email)).toBeVisible();
+  const accountMenu = page.getByRole("button", {
+    name: "Account menu for E2E",
+  });
+  await expect(accountMenu).toBeVisible();
   await page.getByLabel("New todo").fill("Write a test");
   await page.getByRole("button", { name: "Add" }).click();
   await expect(page.getByText("Write a test")).toBeVisible();
 
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await accountMenu.click();
+  await expect(page.getByRole("menu")).toContainText(email);
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("link", { name: "Account" })).toBeHidden();
   await page.getByRole("banner").getByRole("link", { name: "Sign in" }).click();
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
 
-  await expect(page.getByText(email)).toBeVisible();
+  await expect(accountMenu).toBeVisible();
   await expect(page.getByText("Write a test")).toBeVisible();
+
+  await nav.getByRole("link", { name: "Account" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Your account" }),
+  ).toBeVisible();
 });
 
 test("keeps the form's mode in the URL", async ({ page }) => {
@@ -90,7 +102,9 @@ test("never redirects off the site after signing in", async ({ page }) => {
   await page.getByRole("button", { name: "Create account" }).click();
 
   await expect(page).toHaveURL("/");
-  await expect(page.getByText(email)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Account menu for E2E" }),
+  ).toBeVisible();
 });
 
 // The suite's server is a production build without Resend, which has no way
