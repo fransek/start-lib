@@ -1,0 +1,50 @@
+version: 2
+updates:
+  # Covers pnpm too: Dependabot reads pnpm-lock.yaml under the npm ecosystem.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # pnpm refuses a version published less than a day ago (minimumReleaseAge),
+    # so a PR for one would fail its own install. A few days also gives a
+    # hijacked release time to be caught and unpublished.
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: build
+      include: scope
+    # Majors by hand: TypeScript waits for typescript-eslint to support the
+    # next one, and @types/node follows the Node major in .nvmrc, not npm.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # First, because a dependency joins the first group it matches: Start,
+      # the router and their plugins are released together and pin each
+      # other's versions, so one moving without the rest breaks the build.
+      tanstack:
+        patterns: ["@tanstack/*"]
+      # Two PRs a week at most: the routine bumps, and the majors apart from
+      # them so one breaking change cannot hold up 30 safe ones. A major that
+      # breaks the build can be split out with `@dependabot ignore <name> major version`.
+      # A group's cooldown is judged as a whole, so it can still pull in a
+      # version under a day old that pnpm rejects; `@dependabot recreate` the
+      # next day fixes that PR.
+      minor-and-patch:
+        update-types: [minor, patch]
+      major:
+        update-types: [major]
+
+  - package-ecosystem: github-actions
+    # The composite setup action's own `uses:` lines are not under workflows/.
+    directories: ["/", "/.github/actions/setup"]
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
