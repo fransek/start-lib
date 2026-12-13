@@ -1,6 +1,6 @@
-import type { ToastManagerAddOptions } from "@base-ui/react/toast";
 import type {
   ToastProviderProps as BaseToastProviderProps,
+  ToastAddOptions,
   ToastType,
 } from "@fransek/ui/toast";
 import {
@@ -13,7 +13,7 @@ import type { AppError } from "../error/error";
 import { getTranslation } from "../i18n/translation";
 import { ErrorReference } from "../module/error-reference";
 
-export type ToastOptions = Omit<ToastManagerAddOptions<object>, "type">;
+export type ToastOptions = Omit<ToastAddOptions<object>, "type">;
 
 // Module-level rather than from `useToast`, so a store can raise a toast from
 // an action without a component handing it a hook's return value. Toasts are

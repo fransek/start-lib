@@ -17,10 +17,12 @@ export function DefaultErrorReference({ error }: ErrorReferenceProps) {
   const id = error.requestId ?? error.id;
 
   return (
-    <span className="inline-flex items-center gap-1">
-      <span>{error.requestId ? t.requestId(id) : t.errorId(id)}</span>
+    <>
+      <span className="block">
+        {error.requestId ? t.requestId(id) : t.errorId(id)}
+      </span>
       <CopyButton value={id} label={t.copyId} copiedLabel={t.idCopied} />
-    </span>
+    </>
   );
 }
 
@@ -45,11 +47,12 @@ function CopyButton({
 
   return (
     <Button
-      size="icon-sm"
+      size="sm"
       variant="ghost"
-      className="text-muted-fg hover:text-foreground"
-      aria-label={copied ? copiedLabel : label}
-      title={copied ? copiedLabel : label}
+      compact
+      // Inline, so the surrounding text alignment places it: left in a toast,
+      // centred on the error card.
+      className="text-muted-fg hover:text-foreground -mx-1.5 mt-1 inline-flex gap-1"
       data-copied={copied ? "" : undefined}
       onClick={() => {
         // `clipboard` is missing outside a secure context and `writeText` can
@@ -64,6 +67,7 @@ function CopyButton({
       }}
     >
       {copied ? <CheckIcon /> : <CopyIcon />}
+      {copied ? copiedLabel : label}
     </Button>
   );
 }
@@ -72,7 +76,7 @@ function CopyButton({
 // @fransek/ui and would become one of this package too.
 const iconProps = {
   "aria-hidden": true,
-  className: "size-3.5",
+  className: "size-3",
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
