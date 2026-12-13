@@ -37,6 +37,7 @@ left out until you add it, below.
 | `dev`        | Vite dev server on port 3000     |
 | `build`      | Production build                 |
 | `preview`    | Serve the production build       |
+| `env:check`  | Validate the env for production  |
 | `typecheck`  | `tsc --noEmit`                   |
 | `lint`       | ESLint                           |
 | `format`     | Prettier, then `eslint --fix`    |
@@ -58,6 +59,22 @@ left out until you add it, below.
   the message is a Conventional Commit.
 - **Tests.** Unit tests sit beside the code as `*.test.ts`; see
   `src/modules/greeting/server/service.test.ts` and `src/server/app.test.ts`.
+
+## Deploying to Vercel
+
+The build goes through [Nitro](https://nitro.build), which detects Vercel
+and writes its output format, so there is no adapter to configure. Import the
+repository in Vercel and leave the Build Command setting at its default:
+`vercel.json` sets it to `pnpm env:check && pnpm build`.
+
+`env:check` validates the server's variables the way the server does when it
+starts, under production rules, so a missing or malformed one fails the
+deploy instead of every request once it is live. Nothing is required until a
+feature is added: auth, for one, then needs `DATABASE_URL` and
+`BETTER_AUTH_SECRET`. Once the app has a database, run `db:migrate` in the
+build command before `build`, and see the
+[full template](https://github.com/fransek/start-lib/tree/main/packages/create-start/templates/full#deploying-to-vercel)
+for setting one up with Neon.
 
 ## Adding features
 

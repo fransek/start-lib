@@ -3,5 +3,6 @@ dist
 .output
 .tanstack
 .nitro
+.vercel
 .env
 *.local

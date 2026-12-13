@@ -30,6 +30,7 @@ const SKIPPED = new Set([
   ".output",
   ".tanstack",
   ".nitro",
+  ".vercel",
   ".env",
   ".env.local",
   "test-results",
