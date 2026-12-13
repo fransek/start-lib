@@ -16,6 +16,9 @@ left out until you add it, below.
 
 ## Where things are
 
+- `.claude/skills/` — agent skills on building with the package.
+  `start-architecture` says how the app is structured: modules, their
+  layers, and which may import which, which `pnpm lint` enforces.
 - `start.config.ts` — the app's name and theme, and the `Register` that types
   the package against this app.
 - `src/modules/` — features, one folder each, from the view down to the
