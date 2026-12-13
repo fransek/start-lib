@@ -126,17 +126,16 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+    # Instead of the Docker database `pnpm test:e2e` starts locally: the suite
+    # migrates this one and runs against it.
     env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      E2E_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
       - name: Setup
         uses: ./.github/actions/setup
-
-      - name: Apply the migrations
-        run: pnpm db:migrate
 
       - name: Install Playwright browser
         run: pnpm exec playwright install --with-deps chromium

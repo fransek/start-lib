@@ -23,7 +23,9 @@ async function signUp(page: Page) {
  * it where the server keeps it instead.
  */
 async function latestResetToken(email: string) {
-  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  const client = new pg.Client({
+    connectionString: process.env.E2E_DATABASE_URL,
+  });
   await client.connect();
   try {
     const { rows } = await client.query<{ identifier: string }>(

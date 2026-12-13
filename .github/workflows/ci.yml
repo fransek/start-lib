@@ -192,6 +192,8 @@ jobs:
       - name: Run the app's migration check and end-to-end tests
         if: matrix.template == 'full'
         working-directory: ${{ env.APP_DIR }}
+        env:
+          E2E_DATABASE_URL: ${{ env.DATABASE_URL }}
         run: |
           pnpm db:check
           pnpm exec playwright install chromium

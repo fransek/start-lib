@@ -16,6 +16,7 @@ may import which. Read it before adding or moving feature code.
 
 ```bash
 pnpm dev              # vite dev server on :3000
+pnpm dev:local        # vite dev server on :3100 against a local Postgres in Docker, offline
 pnpm build            # production build (through Nitro; Vercel output on Vercel)
 pnpm env:check        # validate the server env under production rules (vercel.json runs it first)
 pnpm typecheck        # tsc --noEmit
@@ -23,10 +24,11 @@ pnpm lint             # eslint
 pnpm format           # prettier --write, then eslint --fix
 pnpm check            # prettier --check (what CI runs)
 pnpm test             # vitest run
-pnpm test:e2e         # Playwright against a production build (and a dev-mode one for email); needs DATABASE_URL
+pnpm test:e2e         # Playwright against a production build and a local Postgres in Docker (see README)
 pnpm db:generate      # write a migration after changing src/db/schema.ts
 pnpm db:migrate       # apply the migrations
 pnpm db:check         # migrations and journal agree (CI runs it)
+pnpm db:local:down    # stop the local Postgres and discard its data
 ```
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, `check`, the unit
