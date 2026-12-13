@@ -18,7 +18,7 @@ pnpm lint             # eslint
 pnpm format           # prettier --write, then eslint --fix
 pnpm check            # prettier --check (what CI runs)
 pnpm test             # vitest run
-pnpm test:e2e         # Playwright against a production build; needs DATABASE_URL
+pnpm test:e2e         # Playwright against a production build (and a dev-mode one for email); needs DATABASE_URL
 pnpm db:generate      # write a migration after changing src/db/schema.ts
 pnpm db:migrate       # apply the migrations
 pnpm db:check         # migrations and journal agree (CI runs it)

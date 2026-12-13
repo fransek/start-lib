@@ -42,8 +42,9 @@ console.
 - `start.translations.ts` — the strings the package shows a user, per locale.
 - `src/modules/` — features, one folder each, from the view down to the
   repository. `todos` is the example, with every layer and its tests: a
-  signed-in user's list, stored in Postgres. `auth` is the sign-in and
-  sign-up form, `account` the page only a signed-in user can open, and
+  signed-in user's list, stored in Postgres. `auth` is the sign-in,
+  sign-up and forgot-password form, `reset-password` the page the emailed
+  reset link opens, `account` the page only a signed-in user can open, and
   `header` and `getting-started` are modules with no API of their own.
 - `src/routes/$locale/` — pages, which start their modules' loaders and lay
   them out. Every page lives under a locale. `account.tsx` shows how a page
@@ -92,9 +93,10 @@ console.
   the message is a Conventional Commit.
 - **Tests.** Unit tests sit beside the code as `*.test.ts`; see
   `src/modules/todos/server/`. End-to-end tests are in `e2e/`, run by
-  Playwright against a production build. They need `DATABASE_URL` pointing
-  at a database with the migrations applied, and a browser:
-  `pnpm exec playwright install chromium`.
+  Playwright against a production build, and the password reset against the
+  same build in development mode, where email goes to the console. They need
+  `DATABASE_URL` pointing at a database with the migrations applied, and a
+  browser: `pnpm exec playwright install chromium`.
 
 ## The features
 

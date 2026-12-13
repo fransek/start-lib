@@ -1,3 +1,5 @@
+import type { LoaderData } from "@fransek/start/api";
+import { useDataOrThrow } from "@fransek/start/api";
 import {
   authClient,
   processAuthRequest,
@@ -12,15 +14,18 @@ import { Button, buttonStyles } from "@fransek/ui/button";
 import { Card } from "@fransek/ui/card";
 import { Input } from "@fransek/ui/input";
 import { cn, mergeProps } from "@fransek/ui/utils";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import type { SubmitEvent } from "react";
 import { useState } from "react";
+import client from "./lib/client";
 import { useAuthTranslations } from "./lib/translations";
 
-export const authModes = ["sign-in", "sign-up"] as const;
+export const authModes = ["sign-in", "sign-up", "forgot-password"] as const;
 export type AuthMode = (typeof authModes)[number];
 
 export interface AuthProps extends ModuleProps<"div"> {
+  /** Which optional paths the deployment offers, from `Auth.loader`. */
+  data: LoaderData<typeof client.getFeatures>;
   /** The form to show. The page keeps it in the URL, so each has its own link. */
   mode: AuthMode;
   /**
@@ -31,27 +36,79 @@ export interface AuthProps extends ModuleProps<"div"> {
 }
 
 /**
- * Sign in and sign up with email and password, through Better Auth's browser
- * client. A starting point: add providers or a password reset beside it.
+ * Sign in, sign up and ask for a password reset link, with email and password,
+ * through Better Auth's browser client. A starting point: add providers beside
+ * it.
  */
-function Auth({ mode, returnTo, ...props }: AuthProps) {
+function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
   const t = useAuthTranslations();
   const locale = useLocale();
+  const router = useRouter();
   const reloadSession = useReloadSession();
+  const features = useDataOrThrow(data);
+  // A link can ask for a reset that this deployment has no email to send.
+  const mode =
+    requestedMode === "forgot-password" && !features.passwordReset
+      ? "sign-in"
+      : requestedMode;
   const [pending, setPending] = useState(false);
   // Tagged with its mode rather than cleared on a switch: back and forward
   // change the mode without a click to clear it in.
   const [notice, setNotice] = useState<{ mode: AuthMode; text: string }>();
   const signingUp = mode === "sign-up";
+  const forgotPassword = mode === "forgot-password";
+  const copy = {
+    "sign-in": {
+      title: t.signInTitle,
+      description: t.signInDescription,
+      submit: t.signIn,
+    },
+    "sign-up": {
+      title: t.signUpTitle,
+      description: t.signUpDescription,
+      submit: t.signUp,
+    },
+    "forgot-password": {
+      title: t.forgotPasswordTitle,
+      description: t.forgotPasswordDescription,
+      submit: t.sendResetLink,
+    },
+  }[mode];
+  const linkStyles = cn(
+    buttonStyles({ variant: "link", size: "sm" }),
+    "self-center",
+  );
+
+  async function requestPasswordReset(email: string) {
+    // Where the emailed link leads, by way of Better Auth, which adds the
+    // token to it.
+    const redirectTo = router.buildLocation({
+      to: "/$locale/reset-password",
+      params: { locale },
+    }).href;
+
+    setPending(true);
+    // Succeeds whether or not the address has an account, so the form cannot
+    // be used to find out which addresses do.
+    const [error] = await processAuthRequest(
+      authClient.requestPasswordReset({ email, redirectTo }),
+      { description: t.requestingReset },
+    );
+    setPending(false);
+
+    if (error) return toast.error(error);
+    setNotice({ mode, text: t.resetLinkSent });
+  }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const email = String(form.get("email"));
+    if (forgotPassword) return requestPasswordReset(email);
     const password = String(form.get("password"));
 
     setPending(true);
-    const [error, data] = signingUp
+    const [error, session] = signingUp
       ? await processAuthRequest(
           authClient.signUp.email({
             email,
@@ -68,7 +125,7 @@ function Auth({ mode, returnTo, ...props }: AuthProps) {
     if (error) return toast.error(error);
     // Where email verification is on, signing up sends a link and signs no
     // one in until it is followed.
-    if (!data.token) return setNotice({ mode, text: t.checkEmail });
+    if (!session.token) return setNotice({ mode, text: t.checkEmail });
     await reloadSession(
       returnTo ? { href: returnTo } : { to: "/$locale", params: { locale } },
     );
@@ -79,11 +136,9 @@ function Auth({ mode, returnTo, ...props }: AuthProps) {
       <Card.Content className="gap-6 p-6">
         <Card.Header className="flex flex-col gap-1">
           <Card.Title render={<h1 />} className="heading-lg">
-            {signingUp ? t.signUpTitle : t.signInTitle}
+            {copy.title}
           </Card.Title>
-          <Card.Description>
-            {signingUp ? t.signUpDescription : t.signInDescription}
-          </Card.Description>
+          <Card.Description>{copy.description}</Card.Description>
         </Card.Header>
         {notice?.mode === mode && (
           <Alert variant="success" role="status">
@@ -104,38 +159,53 @@ function Auth({ mode, returnTo, ...props }: AuthProps) {
             autoComplete="email"
             required
           />
-          <Input
-            label={t.password}
-            name="password"
-            type="password"
-            autoComplete={signingUp ? "new-password" : "current-password"}
-            description={signingUp ? t.passwordHint : undefined}
-            minLength={8}
-            required
-          />
+          {!forgotPassword && (
+            <Input
+              label={t.password}
+              name="password"
+              type="password"
+              autoComplete={signingUp ? "new-password" : "current-password"}
+              description={signingUp ? t.passwordHint : undefined}
+              minLength={8}
+              required
+            />
+          )}
           <Button type="submit" disabled={pending} className="mt-2 w-full">
-            {signingUp ? t.signUp : t.signIn}
+            {copy.submit}
           </Button>
         </form>
         {/* The same page with another mode keeps the form mounted, so what was
             typed in the email field carries over. */}
-        <Link
-          to="/$locale/sign-in"
-          params={{ locale }}
-          search={{
-            mode: signingUp ? "sign-in" : "sign-up",
-            redirect: returnTo,
-          }}
-          className={cn(
-            buttonStyles({ variant: "link", size: "sm" }),
-            "self-center",
+        <div className="flex flex-col items-center">
+          <Link
+            to="/$locale/sign-in"
+            params={{ locale }}
+            search={{
+              mode: mode === "sign-in" ? "sign-up" : "sign-in",
+              redirect: returnTo,
+            }}
+            className={linkStyles}
+          >
+            {signingUp
+              ? t.toSignIn
+              : forgotPassword
+                ? t.backToSignIn
+                : t.toSignUp}
+          </Link>
+          {mode === "sign-in" && features.passwordReset && (
+            <Link
+              to="/$locale/sign-in"
+              params={{ locale }}
+              search={{ mode: "forgot-password", redirect: returnTo }}
+              className={linkStyles}
+            >
+              {t.toForgotPassword}
+            </Link>
           )}
-        >
-          {signingUp ? t.toSignIn : t.toSignUp}
-        </Link>
+        </div>
       </Card.Content>
     </Card>
   );
 }
 
-export default createModule(Auth);
+export default createModule(Auth, { loader: client.getFeatures });

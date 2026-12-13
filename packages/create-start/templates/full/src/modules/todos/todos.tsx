@@ -55,6 +55,7 @@ function Todos({ data, ...props }: TodosProps) {
         <Link
           to="/$locale/sign-in"
           params={{ locale }}
+          search={{ mode: "sign-up" }}
           className={buttonStyles({ size: "lg" })}
         >
           {t.signIn}

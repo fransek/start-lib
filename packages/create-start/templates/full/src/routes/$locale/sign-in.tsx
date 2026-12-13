@@ -31,6 +31,9 @@ export const Route = createFileRoute("/$locale/sign-in")({
     }
     return { returnTo };
   },
+  // Awaited, unlike most loaders: the form's links depend on it, and it is
+  // small enough that showing the form a moment later beats a spinner.
+  loader: async () => ({ features: await Auth.loader() }),
   head: (ctx) =>
     seo(ctx, {
       title: { en: "Sign in" },
@@ -43,5 +46,6 @@ export const Route = createFileRoute("/$locale/sign-in")({
 function SignIn() {
   const { mode } = Route.useSearch();
   const { returnTo } = Route.useRouteContext();
-  return <Auth mode={mode} returnTo={returnTo} />;
+  const { features } = Route.useLoaderData();
+  return <Auth data={features} mode={mode} returnTo={returnTo} />;
 }

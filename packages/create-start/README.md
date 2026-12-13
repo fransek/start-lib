@@ -24,7 +24,7 @@ workflow.
   run: auth, the database, analytics and i18n are all left out, and its
   README says how to add each one.
 - **`full`** has every feature on: a Postgres database through Drizzle, with
-  migrations; Better Auth, with a sign-in page; PostHog analytics, on once a
+  migrations; Better Auth, with sign-in and password reset pages; PostHog analytics, on once a
   key is set; email through Resend; Redis through Upstash; and a URL per
   locale. It needs `DATABASE_URL` to run. It adds Playwright end-to-end
   tests, and CI jobs that check the migrations and run those tests against
