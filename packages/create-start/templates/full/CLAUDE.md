@@ -8,9 +8,9 @@ Start app is a [TanStack Start](https://tanstack.com/start) app built on
 `README.md` says where things are and how to turn on the package's optional
 features.
 
-`docs/ARCHITECTURE.md` is the authority on where code belongs: the module
-layers, what each may do, and the checklist for adding a module. Read it
-before adding or moving feature code.
+The `start-architecture` skill in `.claude/skills/` is the authority on where
+code belongs: the module layers, what each may do, and which part of `src`
+may import which. Read it before adding or moving feature code.
 
 ## Commands
 

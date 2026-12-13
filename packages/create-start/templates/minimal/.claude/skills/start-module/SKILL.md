@@ -22,7 +22,8 @@ logic. Three properties follow, and are what the rules below protect:
 - **Failures are values.** Every layer returns a `Result` (see `start-errors`).
 
 The full template's `src/modules/todos` is a working module with every layer
-but the gateway, and its tests. Read `start-app` first for imports and the
+but the gateway, and its tests. `start-architecture` explains what each layer
+is responsible for and why. Read `start-app` first for imports and the
 API, and `start-features` if the module needs a database or auth that the app
 does not have yet.
 

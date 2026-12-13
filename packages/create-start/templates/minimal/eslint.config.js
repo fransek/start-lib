@@ -16,7 +16,7 @@ export default [
     },
   },
   {
-    // The layers of docs/ARCHITECTURE.md, enforced. Each element is matched
+    // The dependency rules of the start-architecture skill, enforced. Each element is matched
     // against the full path from the project root, and the first descriptor to
     // match wins, so `src` last catches the entry files the others leave over.
     // An element with no directory yet (`src/shared`, `src/components`) is
@@ -52,7 +52,7 @@ export default [
         {
           default: "disallow",
           message:
-            "{{from.type}} may not import {{to.type}} (see docs/ARCHITECTURE.md)",
+            "{{from.type}} may not import {{to.type}} (see the start-architecture skill)",
           // `db` has no policy, so it may import nothing of the app's: it
           // sits at the bottom, and everything above is typed against it.
           policies: [

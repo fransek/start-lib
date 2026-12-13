@@ -1,17 +1,21 @@
+---
+name: start-architecture
+description: >-
+  The architecture of an @fransek/start app: modules as vertical slices, what
+  each layer (view, content, state, API client, loader, controller, service,
+  repository, gateway) is responsible for, the page and API server around
+  them, and which parts of src may import which. Read before deciding where
+  new code belongs, moving feature code, or reviewing whether code is in the
+  right place.
+---
+
 # Architecture
 
-This document describes how the app is structured, what each layer is
-responsible for, and which rules hold across all of them. It is the reference
-for deciding where new code belongs and for reviewing whether existing code is
-in the right place.
-
-It holds no code. The foundations the layers are built on (the error model,
-the API seam, i18n, the module shell, the database client) come from
-[`@fransek/start`](https://github.com/fransek/start-lib/tree/main/packages/start),
-and its [docs](https://github.com/fransek/start-lib/tree/main/packages/start/docs)
-have the signatures and examples.
-
-![architecture](architecture.png)
+How the app is structured, what each layer is responsible for, and which
+rules hold across all of them. The foundations the layers are built on (the
+error model, the API seam, i18n, the module shell, the database client) come
+from `@fransek/start`; `start-app` covers using them, and `start-module` walks
+through building a module layer by layer.
 
 ## Overview
 
@@ -38,12 +42,7 @@ directory.
 rather than throwing across a boundary, so a failure keeps its meaning as it
 travels from a database driver to a rendered message.
 
-## Reading the diagram
-
-Each arrow points from a layer to the layer it calls. Everything inside the
-blue box belongs to a module; the page and the API server outside it are the
-application layer, which composes modules, and the database and external
-services below it are what the module's bottom layers talk to.
+## How a request reaches a module
 
 Two paths lead into a module's server side, and both go through the API:
 
@@ -53,10 +52,10 @@ Two paths lead into a module's server side, and both go through the API:
 - **Interaction** runs view → state → API client → API server → controller →
   service. Everything the user does after the first render takes this path.
 
-Both reach the service, which is drawn dashed because it is the one layer that
-may be skipped (see [Service](#service)). Below it, the repository talks to
-the database and the gateway to anything outside the app. The view also reads
-content, the module's localized strings, which calls nothing.
+Both reach the service, the one layer that may be skipped (see
+[Service](#service)). Below it, the repository talks to the database and the
+gateway to anything outside the app. The view also reads content, the
+module's localized strings, which calls nothing.
 
 ## Top-level elements
 
@@ -72,7 +71,8 @@ content, the module's localized strings, which calls nothing.
   caller belongs in that module.
 - **`src/components`**: presentational components used by more than one
   module, also created when first needed.
-- **`src/db`**: the table declaration, `schema.ts`.
+- **`src/db`**: the table declaration, `schema.ts`, once the app has a
+  database.
 - The files directly in `src` (`server.ts`, `start.ts`, `router.tsx`) are the
   entry points TanStack Start looks for.
 
@@ -90,7 +90,9 @@ package, `src/shared`, `src/components` and `src/db`. Between elements the
 directions are enforced rather than merely documented:
 `eslint-plugin-boundaries` in `eslint.config.js` denies every dependency it
 does not list, so a violation fails `pnpm lint`. That config is the
-authoritative list, with the reason for each allowance beside it. The rules
+authoritative list, with the reason for each allowance beside it. An app
+whose `eslint.config.js` predates it has no such check, and the rules hold
+all the same. The rules
 that shape the architecture:
 
 - **A module never imports another module.** Two modules that need the same
@@ -130,20 +132,21 @@ handed to Hono:
   rendering.
 - **Hono** (`src/server/app.ts`, reached through the catch-all
   `src/routes/api/$.ts`) owns everything from middleware to endpoint for
-  `/api/*`. Better Auth's endpoints are mounted there
-  too. A new server endpoint is a Hono route, never a
+  `/api/*`, Better Auth's endpoints included once auth
+  is on. A new server endpoint is a Hono route, never a
   TanStack server function or server route.
 
 **The request context is the single source of request data**: the request id
-and the values derived from the request, such as the locale, the origin and the signed-in
-user. Code reads
+and the values derived from the request, such as the locale, the origin and, with auth on,
+the signed-in user. Code reads
 them through the package's accessors, never by reading a header or cookie
 itself. Controllers read the same context, so `c.req` is only for what Hono
 owns: the validated body, params and query.
 
 ### Page
 
-A route under `src/routes/$locale/`. Responsible for arranging modules on a screen and
+A route under `src/routes/`, or `src/routes/$locale/` once the app has a URL
+per locale. Responsible for arranging modules on a screen and
 for starting the loaders of the modules it renders.
 
 A page starts each module's loader and hands the result to the module as its
@@ -166,8 +169,9 @@ call site in every locale.
 
 `src/server/app.ts`. A Hono app under `/api` that mounts each module's
 controller under its own path, and applies the concerns that are global by
-nature: error and not-found handling, CSRF protection,
-analytics, CORS, a body limit and the auth endpoints. Its route
+nature: error and not-found handling, CSRF protection, and,
+as features are turned on, analytics, CORS, a body limit and the auth
+endpoints. Its route
 type, `AppType`, is the contract the typed RPC client is built from, which is
 what makes a change to a controller surface as a type error at every call
 site.
@@ -175,7 +179,7 @@ site.
 **CSRF is this layer's job.** Every read and write the app makes reaches the
 server through it, so the protection is applied here once.
 
-**The actor comes from the session.** Every write, and every read of private
+With auth on, **the actor comes from the session.** Every write, and every read of private
 data, resolves its user there, through `@fransek/start/auth/session`: a route
 that took an owner from the payload or the path would let anyone act as
 anyone.
@@ -357,48 +361,6 @@ includes a detail its callers depend on, the test asserts it: that a
 repository selects only the columns the view renders, that a service reports
 a missing row as not-found rather than as a failure.
 
-## Adding a module
+## Adding or removing a module
 
-Inside the module directory:
-
-1. Create the module directory and its entry file, wrapping the view with
-   `createModule`.
-2. Put its strings in `lib/translations.ts` from the start.
-3. Add only the layers the feature needs, from the view down, stopping as
-   soon as the remaining ones would be empty.
-4. If it holds state beyond the view's own, make the store global unless one
-   of the two reasons for a per-instance store applies.
-5. If it fetches initial data, add a `GET` route to its controller and an API
-   client function calling it, hand that function to `createModule` as the
-   loader, and have the page start it without awaiting.
-6. Keep every import pointing at the module itself, the package,
-   `src/shared`, `src/components` or `src/db`, never at another module.
-
-These files outside it are the whole cost:
-
-7. **Its tables** in `src/db/schema.ts`, then `pnpm db:generate` and commit
-   the migration.
-8. **Its controller**, mounted in `src/server/app.ts`. Until it is, the
-   module's own client cannot see it.
-9. **Its page** under `src/routes/$locale/`, with a `seo` head and, where the feature
-   needs a session, a `beforeLoad` that redirects a signed-out visitor.
-10. **Its public pages** in `sitemapPaths` in `start.config.ts`, if crawlers
-    should find them.
-
-The route tree, `src/routeTree.gen.ts`, is generated: `pnpm dev` and
-`pnpm build` both write it, and CI fails if the committed one is stale.
-
-`src/modules/todos` is the reference to read first: every layer but the
-gateway, which nothing here needs, with its tests.
-
-## Removing a module
-
-1. Delete `src/modules/<name>/` and its page.
-2. Unmount its controller in `src/server/app.ts`.
-3. Remove its paths from `sitemapPaths` in `start.config.ts`.
-4. Remove its tables, if any, from `src/db/schema.ts` and generate a migration. Drop
-   the tables in a later deploy than the one that stops reading them.
-5. Delete whatever only it used, such as its end-to-end tests and anything
-   under `src/shared` or `src/components` with no importer left.
-
-Typecheck catches the page and the links into it; nothing catches the rest.
+The `start-module` skill has the steps, with a worked example of every layer.

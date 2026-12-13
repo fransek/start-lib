@@ -19,6 +19,8 @@ guessing at a signature.
 
 Related skills:
 
+- `start-architecture` — how the app is structured, and which code may import
+  which.
 - `start-module` — adding a feature: the module layers, page and endpoint.
 - `start-errors` — `Result`, `AppError`, and how a failure travels.
 - `start-features` — turning on the database, auth, analytics, email, Redis
