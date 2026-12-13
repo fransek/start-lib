@@ -106,6 +106,13 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
     const email = String(form.get("email"));
     if (forgotPassword) return requestPasswordReset(email);
     const password = String(form.get("password"));
+    // Where the verification link leads, by way of Better Auth, which checks
+    // it first. Sent with sign-in as well, since signing in to an unverified
+    // account mails a fresh link.
+    const callbackURL = router.buildLocation({
+      to: "/$locale/verify-email",
+      params: { locale },
+    }).href;
 
     setPending(true);
     const [error, session] = signingUp
@@ -114,13 +121,28 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
             email,
             password,
             name: String(form.get("name")),
+            callbackURL,
           }),
           { description: t.signingUp, messagesByCode: authErrorMessages },
         )
-      : await processAuthRequest(authClient.signIn.email({ email, password }), {
-          description: t.signingIn,
-          messagesByCode: authErrorMessages,
-        });
+      : await processAuthRequest(
+          authClient.signIn.email({
+            email,
+            password,
+            callbackURL,
+            fetchOptions: {
+              // A successful sign-in answers with `redirect: true` to the same
+              // callback, which Better Auth's redirect plugin would follow,
+              // sending a verified user to the verification page. This hook
+              // runs before the plugin's and shares its `data`, and the form
+              // navigates itself.
+              onSuccess: (context) => {
+                context.data.redirect = false;
+              },
+            },
+          }),
+          { description: t.signingIn, messagesByCode: authErrorMessages },
+        );
     setPending(false);
 
     if (error) return toast.error(error);

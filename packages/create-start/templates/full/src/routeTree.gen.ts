@@ -14,6 +14,7 @@ import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
 import { Route as LocaleAccountRouteImport } from './routes/$locale/account'
 import { Route as LocaleResetPasswordRouteImport } from './routes/$locale/reset-password'
 import { Route as LocaleSignInRouteImport } from './routes/$locale/sign-in'
+import { Route as LocaleVerifyEmailRouteImport } from './routes/$locale/verify-email'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 
 const LocaleRouteRoute = LocaleRouteRouteImport.update({
@@ -41,6 +42,11 @@ const LocaleSignInRoute = LocaleSignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => LocaleRouteRoute,
 } as any)
+const LocaleVerifyEmailRoute = LocaleVerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
 const ApiSplatRoute = ApiSplatRouteImport.update({
   id: '/api/$',
   path: '/api/$',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/$locale/account': typeof LocaleAccountRoute
   '/$locale/reset-password': typeof LocaleResetPasswordRoute
   '/$locale/sign-in': typeof LocaleSignInRoute
+  '/$locale/verify-email': typeof LocaleVerifyEmailRoute
   '/api/$': typeof ApiSplatRoute
   '/$locale/': typeof LocaleIndexRoute
 }
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/$locale/account': typeof LocaleAccountRoute
   '/$locale/reset-password': typeof LocaleResetPasswordRoute
   '/$locale/sign-in': typeof LocaleSignInRoute
+  '/$locale/verify-email': typeof LocaleVerifyEmailRoute
   '/api/$': typeof ApiSplatRoute
   '/$locale': typeof LocaleIndexRoute
 }
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/$locale/account': typeof LocaleAccountRoute
   '/$locale/reset-password': typeof LocaleResetPasswordRoute
   '/$locale/sign-in': typeof LocaleSignInRoute
+  '/$locale/verify-email': typeof LocaleVerifyEmailRoute
   '/api/$': typeof ApiSplatRoute
   '/$locale/': typeof LocaleIndexRoute
 }
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
     | '/$locale/account'
     | '/$locale/reset-password'
     | '/$locale/sign-in'
+    | '/$locale/verify-email'
     | '/api/$'
     | '/$locale/'
   fileRoutesByTo: FileRoutesByTo
@@ -85,6 +95,7 @@ export interface FileRouteTypes {
     | '/$locale/account'
     | '/$locale/reset-password'
     | '/$locale/sign-in'
+    | '/$locale/verify-email'
     | '/api/$'
     | '/$locale'
   id:
@@ -93,6 +104,7 @@ export interface FileRouteTypes {
     | '/$locale/account'
     | '/$locale/reset-password'
     | '/$locale/sign-in'
+    | '/$locale/verify-email'
     | '/api/$'
     | '/$locale/'
   fileRoutesById: FileRoutesById
@@ -139,6 +151,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleSignInRouteImport
       parentRoute: typeof LocaleRouteRoute
     }
+    '/$locale/verify-email': {
+      id: '/$locale/verify-email'
+      path: '/verify-email'
+      fullPath: '/$locale/verify-email'
+      preLoaderRoute: typeof LocaleVerifyEmailRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
     '/api/$': {
       id: '/api/$'
       path: '/api/$'
@@ -153,6 +172,7 @@ interface LocaleRouteRouteChildren {
   LocaleAccountRoute: typeof LocaleAccountRoute
   LocaleResetPasswordRoute: typeof LocaleResetPasswordRoute
   LocaleSignInRoute: typeof LocaleSignInRoute
+  LocaleVerifyEmailRoute: typeof LocaleVerifyEmailRoute
   LocaleIndexRoute: typeof LocaleIndexRoute
 }
 
@@ -160,6 +180,7 @@ const LocaleRouteRouteChildren: LocaleRouteRouteChildren = {
   LocaleAccountRoute: LocaleAccountRoute,
   LocaleResetPasswordRoute: LocaleResetPasswordRoute,
   LocaleSignInRoute: LocaleSignInRoute,
+  LocaleVerifyEmailRoute: LocaleVerifyEmailRoute,
   LocaleIndexRoute: LocaleIndexRoute,
 }
 
