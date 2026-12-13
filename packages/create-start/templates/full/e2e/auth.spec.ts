@@ -54,3 +54,41 @@ test("keeps the form's mode in the URL", async ({ page }) => {
     page.getByRole("heading", { name: "Welcome back" }),
   ).toBeVisible();
 });
+
+test("sends a signed-out visitor through sign-in and back", async ({
+  page,
+}) => {
+  const email = `e2e-${crypto.randomUUID()}@example.com`;
+
+  await page.goto("/en/account");
+  await expect(page).toHaveURL(/\/sign-in\?redirect=%2Fen%2Faccount$/);
+
+  // Switching to sign-up keeps the way back.
+  await page.getByRole("link", { name: "No account yet? Create one" }).click();
+  await page.getByLabel("Name").fill("E2E");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("correct horse battery staple");
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(
+    page.getByRole("heading", { name: "Your account" }),
+  ).toBeVisible();
+
+  // Signed in, the sign-in page sends the visitor straight on.
+  await page.goto("/en/sign-in?redirect=%2Fen%2Faccount");
+  await expect(page).toHaveURL(/\/account$/);
+});
+
+test("never redirects off the site after signing in", async ({ page }) => {
+  const email = `e2e-${crypto.randomUUID()}@example.com`;
+
+  await page.goto("/en/sign-in?mode=sign-up&redirect=%2F%2Fevil.example");
+  await page.getByLabel("Name").fill("E2E");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("correct horse battery staple");
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  await expect(page).toHaveURL("/");
+  await expect(page.getByText(email)).toBeVisible();
+});

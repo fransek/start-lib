@@ -322,20 +322,28 @@ from `@fransek/start/cache`.
 (the full template), otherwise under `src/routes/`. It starts the loader
 **without awaiting** it, so the module suspends on its own while the rest of
 the page renders, and gives the page its `seo` head. A page that needs a
-session redirects a signed-out visitor in `beforeLoad`.
+session calls `requireSession` in `beforeLoad`, which redirects a signed-out
+visitor to sign in with the page as `?redirect=`; the sign-in page reads it
+back through `returnPath`, which accepts only a path on this site.
 
 ```tsx
-import { getSession } from "@fransek/start/auth";
+import { requireSession } from "@fransek/start/auth";
 import { seo } from "@fransek/start/seo";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import Notes from "../../modules/notes/notes";
 
 export const Route = createFileRoute("/$locale/notes")({
-  beforeLoad: async ({ params }) => {
-    if (!(await getSession())) {
-      throw redirect({ to: "/$locale/sign-in", params });
-    }
-  },
+  // Signed out, the visitor signs in and is sent back here. The context's
+  // `user` is then the signed-in user, for `Route.useRouteContext()`.
+  beforeLoad: async ({ location, params }) => ({
+    user: await requireSession(location, (returnTo) =>
+      redirect({
+        to: "/$locale/sign-in",
+        params,
+        search: { redirect: returnTo },
+      }),
+    ),
+  }),
   loader: () => ({ notes: Notes.loader() }),
   head: (ctx) =>
     seo(ctx, {

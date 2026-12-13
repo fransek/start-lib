@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LocaleRouteRouteImport } from './routes/$locale/route'
 import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
+import { Route as LocaleAccountRouteImport } from './routes/$locale/account'
 import { Route as LocaleSignInRouteImport } from './routes/$locale/sign-in'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 
@@ -22,6 +23,11 @@ const LocaleRouteRoute = LocaleRouteRouteImport.update({
 const LocaleIndexRoute = LocaleIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
+const LocaleAccountRoute = LocaleAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => LocaleRouteRoute,
 } as any)
 const LocaleSignInRoute = LocaleSignInRouteImport.update({
@@ -37,11 +43,13 @@ const ApiSplatRoute = ApiSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/$locale': typeof LocaleRouteRouteWithChildren
+  '/$locale/account': typeof LocaleAccountRoute
   '/$locale/sign-in': typeof LocaleSignInRoute
   '/api/$': typeof ApiSplatRoute
   '/$locale/': typeof LocaleIndexRoute
 }
 export interface FileRoutesByTo {
+  '/$locale/account': typeof LocaleAccountRoute
   '/$locale/sign-in': typeof LocaleSignInRoute
   '/api/$': typeof ApiSplatRoute
   '/$locale': typeof LocaleIndexRoute
@@ -49,16 +57,28 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/$locale': typeof LocaleRouteRouteWithChildren
+  '/$locale/account': typeof LocaleAccountRoute
   '/$locale/sign-in': typeof LocaleSignInRoute
   '/api/$': typeof ApiSplatRoute
   '/$locale/': typeof LocaleIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/$locale' | '/$locale/sign-in' | '/api/$' | '/$locale/'
+  fullPaths:
+    | '/$locale'
+    | '/$locale/account'
+    | '/$locale/sign-in'
+    | '/api/$'
+    | '/$locale/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/$locale/sign-in' | '/api/$' | '/$locale'
-  id: '__root__' | '/$locale' | '/$locale/sign-in' | '/api/$' | '/$locale/'
+  to: '/$locale/account' | '/$locale/sign-in' | '/api/$' | '/$locale'
+  id:
+    | '__root__'
+    | '/$locale'
+    | '/$locale/account'
+    | '/$locale/sign-in'
+    | '/api/$'
+    | '/$locale/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -82,6 +102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleIndexRouteImport
       parentRoute: typeof LocaleRouteRoute
     }
+    '/$locale/account': {
+      id: '/$locale/account'
+      path: '/account'
+      fullPath: '/$locale/account'
+      preLoaderRoute: typeof LocaleAccountRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
     '/$locale/sign-in': {
       id: '/$locale/sign-in'
       path: '/sign-in'
@@ -100,11 +127,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface LocaleRouteRouteChildren {
+  LocaleAccountRoute: typeof LocaleAccountRoute
   LocaleSignInRoute: typeof LocaleSignInRoute
   LocaleIndexRoute: typeof LocaleIndexRoute
 }
 
 const LocaleRouteRouteChildren: LocaleRouteRouteChildren = {
+  LocaleAccountRoute: LocaleAccountRoute,
   LocaleSignInRoute: LocaleSignInRoute,
   LocaleIndexRoute: LocaleIndexRoute,
 }

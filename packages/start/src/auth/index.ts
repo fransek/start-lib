@@ -3,6 +3,7 @@
 export * from "./client";
 export * from "./constants";
 export * from "./loader";
+export * from "./redirect";
 export * from "./request";
 export * from "./secondary-storage";
 export * from "./use-reload-session";

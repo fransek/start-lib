@@ -43,10 +43,11 @@ console.
 - `src/modules/` — features, one folder each, from the view down to the
   repository. `todos` is the example, with every layer and its tests: a
   signed-in user's list, stored in Postgres. `auth` is the sign-in and
-  sign-up form, and `header` and `getting-started` are modules with no API
-  of their own.
+  sign-up form, `account` the page only a signed-in user can open, and
+  `header` and `getting-started` are modules with no API of their own.
 - `src/routes/$locale/` — pages, which start their modules' loaders and lay
-  them out. Every page lives under a locale.
+  them out. Every page lives under a locale. `account.tsx` shows how a page
+  requires a session: a signed-out visitor signs in and comes back to it.
 - `src/server/app.ts` — the Hono API, served under `/api`, with Better Auth's
   endpoints mounted. Mount a module's controller here so the typed RPC client
   can see it.
