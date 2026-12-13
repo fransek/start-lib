@@ -19,7 +19,6 @@ export const templates: readonly Template[] = [
       "Every feature on: Postgres, auth, analytics, email, Redis, i18n",
     setup: [
       "cp .env.example .env.local   # then set DATABASE_URL",
-      "pnpm db:generate",
       "pnpm db:migrate",
     ],
   },

@@ -64,6 +64,10 @@ jobs:
         if: always()
         run: pnpm --filter @fransek/start barrels:check
 
+      - name: Full template's migrations up to date
+        if: always()
+        run: pnpm --filter @fransek/create-start migrations:check
+
   build:
     name: Build package and example app
     runs-on: ubuntu-latest
@@ -170,9 +174,7 @@ jobs:
       - name: Create the database tables
         if: matrix.template == 'full'
         working-directory: ${{ env.APP_DIR }}
-        run: |
-          pnpm db:generate
-          pnpm db:migrate
+        run: pnpm db:migrate
 
       - name: Load the app in the browser
         run: pnpm --filter @fransek/create-start smoke-test "$APP_DIR"
