@@ -46,11 +46,13 @@ const SERVER_ONLY = new Set([
   "auth/session.ts",
   "auth/throttle.ts",
   "db/db.ts",
+  "db/health.ts",
   "email/email.ts",
   "env/server.ts",
   "error/handlers.ts",
   "redis/redis.ts",
   "request/create.ts",
+  "security/body-limit.ts",
   "security/headers.ts",
   "security/origins.ts",
 ]);

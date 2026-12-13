@@ -3,7 +3,7 @@
 `@fransek/start/security`
 
 Security headers on every response, a nonce-based content security policy on
-every document, and the origins the app trusts.
+every document, the origins the app trusts, and a limit on request bodies.
 
 ## Setup
 
@@ -80,6 +80,29 @@ From `@fransek/start/security/origins`, server-only:
   `127.0.0.1` port, so `vite dev --port 3302` signs in without setting the
   variable; everywhere else it is `baseURL`.
 - `trustedOrigins`: every origin the app may be reached on, which
-  [Better Auth](auth.md) checks requests against.
+  [Better Auth](auth.md) checks requests against. Give it to Hono's `cors`
+  too, `cors({ origin: trustedOrigins, credentials: true })`, so a
+  cross-origin preflight gets a refusal and there is one place to widen it for
+  a client hosted elsewhere.
 
 Off Vercel, set `BETTER_AUTH_URL` to the app's public origin.
+
+## Request bodies
+
+`limitBody({ maxSize? })`, from `@fransek/start/security/body-limit`
+(server-only), is Hono middleware that answers a body over `maxSize` bytes
+(default 64 KB) with a `PAYLOAD_TOO_LARGE` [error](error.md) and status 413.
+Mount it before Better Auth's handler, so its endpoints are covered too:
+
+```ts
+import { limitBody } from "@fransek/start/security/body-limit";
+
+app
+  .use(limitBody())
+  .on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw));
+```
+
+Use it rather than Hono's `bodyLimit`, which turns a request without a body,
+such as a `DELETE`, into a 500 on the Node server: `limitBody` skips requests
+that declare no body (no `content-length` or `transfer-encoding`), and
+HTTP/1.1 has no other way to send one.

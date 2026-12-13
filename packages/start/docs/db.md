@@ -86,3 +86,27 @@ export function getTodos(ownerId: string) {
 
 On Vercel, the pool is attached with `attachDatabasePool`, so a suspended
 instance closes its connections instead of leaving them open on the database.
+
+## Health check
+
+`healthController`, a Hono app for uptime monitors and post-deploy checks:
+`GET` answers 200 `{ status: "ok", database: "ok" }` when `select 1`
+succeeds, and 503 `{ status: "error", database: "unreachable" }` with the
+error's id in `x-error-id` when it does not. Both carry
+`Cache-Control: no-store`, and neither reports versions or error details,
+since anyone can call it.
+
+```ts
+import { healthController } from "@fransek/start/db";
+
+const routes = app
+  .onError(errorHandler)
+  .notFound(notFoundHandler)
+  .route("/health", healthController)
+  .use(analyticsMiddleware);
+```
+
+Mount it before `analyticsMiddleware`, which Hono runs only for routes
+registered after it: a monitor polling every minute would otherwise be most
+of the `api_request` events. A failed check still reports itself, through the
+`DATABASE` error it raises.
