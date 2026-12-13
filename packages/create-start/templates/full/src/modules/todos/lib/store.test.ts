@@ -1,3 +1,4 @@
+import { createFieldState } from "@fransek/form";
 import { AppError } from "@fransek/start/error";
 import { toast } from "@fransek/start/toast";
 import { Result } from "evercatch";
@@ -27,7 +28,7 @@ beforeEach(() => {
 describe("createTodo", () => {
   const storeWithDraft = (input = "  Hello  ") => {
     const store = createTodosStore([older]);
-    store.actions.setInput(input);
+    store.actions.setInput(createFieldState(input));
     return store;
   };
 
@@ -39,21 +40,10 @@ describe("createTodo", () => {
     await store.actions.createTodo();
 
     expect(client.createTodo).toHaveBeenCalledWith("Hello");
-    expect(store.get()).toMatchObject({
+    expect(store.get()).toEqual({
       todos: [created, older],
-      input: "",
-      inputError: undefined,
-      isPending: false,
+      input: createFieldState(""),
     });
-  });
-
-  it("rejects an empty draft without asking the server", async () => {
-    const store = storeWithDraft("   ");
-
-    await store.actions.createTodo();
-
-    expect(client.createTodo).not.toHaveBeenCalled();
-    expect(store.get().inputError).toBeTruthy();
   });
 
   it("shows a field the server rejected under the input", async () => {
@@ -65,11 +55,11 @@ describe("createTodo", () => {
 
     await store.actions.createTodo();
 
-    expect(store.get()).toMatchObject({
-      todos: [older],
-      input: "  Hello  ",
-      inputError: "Too long",
-      isPending: false,
+    expect(store.get().todos).toEqual([older]);
+    expect(store.get().input).toMatchObject({
+      value: "  Hello  ",
+      errorMessage: "Too long",
+      isValid: false,
     });
     expect(toast.error).not.toHaveBeenCalled();
   });
@@ -81,11 +71,8 @@ describe("createTodo", () => {
     await store.actions.createTodo();
 
     expect(toast.error).toHaveBeenCalledWith(failure);
-    expect(store.get()).toMatchObject({
-      todos: [older],
-      input: "  Hello  ",
-      isPending: false,
-    });
+    expect(store.get().todos).toEqual([older]);
+    expect(store.get().input.value).toBe("  Hello  ");
   });
 });
 

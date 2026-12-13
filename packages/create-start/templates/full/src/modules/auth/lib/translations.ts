@@ -25,6 +25,11 @@ const en = {
   resetLinkSent: "If an account uses that address, a reset link is on its way.",
   toForgotPassword: "Forgot your password?",
   backToSignIn: "Back to sign in",
+  nameRequired: "Enter your name",
+  emailRequired: "Enter your email address",
+  emailInvalid: "Enter a valid email address",
+  passwordRequired: "Enter your password",
+  passwordTooShort: "Use at least 8 characters",
 };
 
 export const translations = { en };

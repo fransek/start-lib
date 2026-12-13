@@ -378,19 +378,23 @@ from loader data or the module renders more than once with separate state.
 ```ts
 // src/modules/notes/lib/store.ts
 import type { AppError } from "@fransek/start/error";
+import type { FieldState } from "@fransek/form";
+import { createFieldState } from "@fransek/form";
 import { createStore } from "dharma-core/createStore";
 import client from "./client";
 
 export const notesStore = createStore({
-  initialState: { draft: "", isPending: false, error: null as AppError | null },
+  initialState: {
+    draft: createFieldState(""),
+    error: null as AppError | null,
+  },
   // Global state outlives the view: start the next visit clean.
   onDetach: ({ reset }) => reset(),
   actions: ({ get, set }) => ({
-    setDraft: (draft: string) => set({ draft }),
+    setDraft: (draft: FieldState<string>) => set({ draft }),
     save: async () => {
-      set({ isPending: true, error: null });
-      const [error] = await client.createNote(get().draft);
-      set({ isPending: false, error, ...(error ? {} : { draft: "" }) });
+      const [error] = await client.createNote(get().draft.value);
+      set(error ? { error } : { error: null, draft: createFieldState("") });
     },
   }),
 });
@@ -398,8 +402,8 @@ export const notesStore = createStore({
 export const { setDraft, save } = notesStore.actions;
 ```
 
-The view reads it with `const { draft, isPending } = useStore(notesStore)`,
-or a selector (`useStore(notesStore, (s) => s.isPending)`) to re-render on
+The view reads it with `const { draft, error } = useStore(notesStore)`,
+or a selector (`useStore(notesStore, (s) => s.error)`) to re-render on
 less. A store built from loader data is created per load instead:
 `useMemo(() => createNotesStore(notes), [notes])`, so a reload replaces it
 (the todos module in the full template does this). Test a store directly in
@@ -415,6 +419,59 @@ Two modules that must react to each other talk through an event bus in
 `src/shared/<subject>/` (`createEventBus`, `useEvent` from
 `@fransek/start/event`), never by importing each other. Check first that they
 are really two modules.
+
+## Forms
+
+Forms with fields to validate use `@fransek/form`: `<Form>` runs every
+field's validators on submit and calls `onSubmit` only when all pass, and
+`<Field>` hands its input the value, handlers, error and a `focusRef` for the
+first invalid field. Validate with the same zod schema the endpoint uses,
+through `zodValidator` from `@fransek/form/zod`. Each field's `FieldState`
+lives where the rest of the form's state does: in the store when there is
+one, otherwise `useState(createFieldState(""))`. A field the server rejects
+goes back into its state with `setErrorMessage(state, message)`.
+
+```tsx
+import { Field, Form, FormState } from "@fransek/form";
+import { zodValidator } from "@fransek/form/zod";
+import { createNoteSchema } from "../server/schemas";
+import { notesStore, save, setDraft } from "./lib/store";
+
+// In the view:
+const draft = useStore(notesStore, (s) => s.draft);
+
+<Form noValidate onSubmit={save}>
+  <Field
+    state={draft}
+    onChange={setDraft}
+    validation={{ onSubmit: zodValidator(createNoteSchema.shape.text) }}
+  >
+    {(field) => (
+      <Input
+        label={t.inputLabel}
+        value={field.value}
+        onValueChange={field.handleChange}
+        onBlur={field.handleBlur}
+        ref={field.focusRef}
+        errorMessage={field.errorMessage}
+        invalid={!!field.errorMessage}
+      />
+    )}
+  </Field>
+  <FormState>
+    {({ isSubmitting }) => (
+      <Button type="submit" disabled={isSubmitting}>
+        {t.add}
+      </Button>
+    )}
+  </FormState>
+</Form>;
+```
+
+`noValidate` leaves the messages to the schema, in the app's language, rather
+than the browser's. `<FormState>` knows when an async `onSubmit` is in flight,
+so the store needs no pending flag of its own. The full template's `auth`,
+`reset-password` and `todos` modules are worked examples.
 
 ## Checklist
 

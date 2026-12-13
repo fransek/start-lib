@@ -1,22 +1,21 @@
+import type { FieldState } from "@fransek/form";
+import { createFieldState, setErrorMessage } from "@fransek/form";
 import type { AppError } from "@fransek/start/error";
 import { toast } from "@fransek/start/toast";
 import { createStore } from "dharma-core/createStore";
 import type { InferOk } from "evercatch";
 import { useMemo } from "react";
-import { createTodoSchema } from "../server/schemas";
 import client from "./client";
 
 export type Todo = InferOk<typeof client.getTodos>[number];
 
 export type TodosState = {
   todos: Todo[];
-  input: string;
-  inputError: string | undefined;
-  isPending: boolean;
+  input: FieldState<string>;
 };
 
 function initializeState(todos: Todo[]): TodosState {
-  return { todos, input: "", inputError: undefined, isPending: false };
+  return { todos, input: createFieldState("") };
 }
 
 /** Built from loader data, which does not exist until the module renders. */
@@ -35,27 +34,27 @@ export const createTodosStore = (todos: Todo[]) =>
 
       /** Inline for a field the server rejected, a toast for anything else. */
       const showError = (error: AppError) => {
-        const inputError = error.getValidationErrorByPath("title");
-        if (inputError) set({ inputError });
+        const message = error.getValidationErrorByPath("title");
+        if (message) set({ input: setErrorMessage(get().input, message) });
         else toast.error(error);
       };
 
       return {
-        setInput: (input: string) => set({ input }),
-        /** Waits for the server: a new todo has no id to render or change by. */
+        setInput: (input: FieldState<string>) => set({ input }),
+        /**
+         * Waits for the server: a new todo has no id to render or change by.
+         * The form has validated the draft by the time this runs.
+         */
         createTodo: async () => {
-          const parsed = createTodoSchema.shape.title.safeParse(get().input);
-          if (!parsed.success) {
-            set({ inputError: parsed.error.issues[0]?.message });
-            return;
-          }
-
-          set({ isPending: true, inputError: undefined });
-          const [error, todo] = await client.createTodo(parsed.data);
-          set({ isPending: false });
+          const [error, todo] = await client.createTodo(
+            get().input.value.trim(),
+          );
 
           if (error) return showError(error);
-          set((state) => ({ todos: [todo, ...state.todos], input: "" }));
+          set((state) => ({
+            todos: [todo, ...state.todos],
+            input: createFieldState(""),
+          }));
         },
         /** Ticks the box before the server has answered. */
         toggleTodo: async (todo: Todo) => {

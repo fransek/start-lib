@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@fransek/form": "^0.13.0",
     "@fransek/start": "workspace:*",
     "@fransek/ui": "^0.24.0",
     "@hono/zod-validator": "^0.9.1",

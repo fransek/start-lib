@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("signs up, keeps a todo, signs out and back in", async ({ page }) => {
+// Also covers the todos: Better Auth allows three sign-ups in ten seconds and
+// the suite already makes three, so a spec of their own would go flaky.
+test("signs up, keeps todos, signs out and back in", async ({ page }) => {
   // Unique per run, since the database keeps the accounts.
   const email = `e2e-${crypto.randomUUID()}@example.com`;
   const password = "correct horse battery staple";
@@ -16,9 +18,23 @@ test("signs up, keeps a todo, signs out and back in", async ({ page }) => {
     name: "Account menu for E2E",
   });
   await expect(accountMenu).toBeVisible();
-  await page.getByLabel("New todo").fill("Write a test");
-  await page.getByRole("button", { name: "Add" }).click();
-  await expect(page.getByText("Write a test")).toBeVisible();
+  for (const title of ["Write a test", "Delete me"]) {
+    await page.getByLabel("New todo").fill(title);
+    await page.getByRole("button", { name: "Add" }).click();
+    await expect(page.getByText(title)).toBeVisible();
+  }
+  await expect(page.getByLabel("New todo")).toHaveValue("");
+
+  // Each change waits for its request: they show before the server answers.
+  await Promise.all([
+    page.waitForResponse((res) => res.request().method() === "PATCH"),
+    page.getByRole("checkbox", { name: 'Mark "Write a test" as done' }).click(),
+  ]);
+  await Promise.all([
+    page.waitForResponse((res) => res.request().method() === "DELETE"),
+    page.getByRole("button", { name: 'Delete "Delete me"' }).click(),
+  ]);
+  await expect(page.getByText("Delete me")).toHaveCount(0);
 
   await accountMenu.click();
   await expect(page.getByRole("menu")).toContainText(email);
@@ -31,7 +47,11 @@ test("signs up, keeps a todo, signs out and back in", async ({ page }) => {
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(accountMenu).toBeVisible();
-  await expect(page.getByText("Write a test")).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: 'Mark "Write a test" as done' }),
+  ).toBeChecked();
+  await expect(page.getByText("Delete me")).toHaveCount(0);
+  await expect(page.getByText("0 items left")).toBeVisible();
 
   await nav.getByRole("link", { name: "Account" }).click();
   await expect(
@@ -131,4 +151,18 @@ test("says the credentials are wrong when sign-in fails", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText(
     "Invalid email or password.",
   );
+});
+
+test("explains what is missing before asking the server", async ({ page }) => {
+  await page.goto("/en/sign-in?mode=sign-up");
+  await page.getByLabel("Email").fill("not an address");
+  // Enter rather than a click: the blur that a click starts with shows the
+  // password's error, which pushes the button out from under the pointer.
+  await page.getByLabel("Password").fill("short");
+  await page.getByLabel("Password").press("Enter");
+
+  await expect(page.getByText("Enter your name")).toBeVisible();
+  await expect(page.getByText("Enter a valid email address")).toBeVisible();
+  await expect(page.getByText("Use at least 8 characters")).toBeVisible();
+  await expect(page.getByLabel("Name")).toBeFocused();
 });

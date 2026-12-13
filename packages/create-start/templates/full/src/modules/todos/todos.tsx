@@ -1,3 +1,5 @@
+import { Field, Form, FormState } from "@fransek/form";
+import { zodValidator } from "@fransek/form/zod";
 import type { LoaderData } from "@fransek/start/api";
 import { useDataOrThrow } from "@fransek/start/api";
 import { useSession } from "@fransek/start/auth";
@@ -13,11 +15,10 @@ import { cn, mergeProps } from "@fransek/ui/utils";
 import { Link } from "@tanstack/react-router";
 import { useStore } from "dharma-react/useStore";
 import { ListTodo, Trash2 } from "lucide-react";
-import type { SubmitEvent } from "react";
 import client from "./lib/client";
 import { useTodosStore } from "./lib/store";
 import { useTodosTranslations } from "./lib/translations";
-import { MAX_TODO_LENGTH } from "./server/schemas";
+import { createTodoSchema, MAX_TODO_LENGTH } from "./server/schemas";
 
 export interface TodosProps extends ModuleProps<"div"> {
   data: LoaderData<typeof client.getTodos>;
@@ -28,7 +29,7 @@ function Todos({ data, ...props }: TodosProps) {
   const locale = useLocale();
   const user = useSession();
   const store = useTodosStore(useDataOrThrow(data));
-  const { todos, input, inputError, isPending } = useStore(store);
+  const { todos, input } = useStore(store);
   const remaining = todos.filter((todo) => !todo.completed).length;
 
   // The session rather than the list: an empty list is also a new account, and
@@ -59,11 +60,6 @@ function Todos({ data, ...props }: TodosProps) {
     );
   }
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    void store.actions.createTodo();
-  }
-
   return (
     <Card {...mergeProps(props, { className: "w-full max-w-xl" })}>
       <Card.Content className="gap-6 p-6">
@@ -73,23 +69,41 @@ function Todos({ data, ...props }: TodosProps) {
           </Card.Title>
           <Card.Description>{t.description}</Card.Description>
         </Card.Header>
-        <form noValidate onSubmit={handleSubmit}>
-          <Input
-            aria-label={t.inputLabel}
-            placeholder={t.inputPlaceholder}
-            value={input}
-            onValueChange={store.actions.setInput}
-            maxLength={MAX_TODO_LENGTH}
-            errorMessage={inputError}
-            invalid={!!inputError}
-            fieldProps={{ className: "w-full" }}
-            rightSlot={
-              <Button type="submit" disabled={isPending}>
-                {t.addButton}
-              </Button>
-            }
-          />
-        </form>
+        <Form noValidate onSubmit={store.actions.createTodo}>
+          <Field
+            state={input}
+            onChange={store.actions.setInput}
+            // On submit only: an empty field is where everyone starts, and
+            // flagging it after a clear would nag.
+            validation={{
+              onSubmit: zodValidator(createTodoSchema.shape.title),
+            }}
+          >
+            {(field) => (
+              <Input
+                aria-label={t.inputLabel}
+                placeholder={t.inputPlaceholder}
+                value={field.value}
+                onValueChange={field.handleChange}
+                onBlur={field.handleBlur}
+                ref={field.focusRef}
+                maxLength={MAX_TODO_LENGTH}
+                errorMessage={field.errorMessage}
+                invalid={!!field.errorMessage}
+                fieldProps={{ className: "w-full" }}
+                rightSlot={
+                  <FormState>
+                    {({ isSubmitting }) => (
+                      <Button type="submit" disabled={isSubmitting}>
+                        {t.addButton}
+                      </Button>
+                    )}
+                  </FormState>
+                }
+              />
+            )}
+          </Field>
+        </Form>
         {todos.length > 0 ? (
           <div className="flex flex-col gap-3">
             <ul className="-mx-2 flex flex-col">
