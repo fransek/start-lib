@@ -368,12 +368,43 @@ Pages hold no feature logic and no module strings.
 
 The view's own React state is enough for a simple form, as above. When an
 interaction becomes a sequence (validate, update optimistically, call the
-client, roll back), move it to `lib/store.ts` with whatever store library the
-app uses; the templates ship none. The store is the only layer besides the
-loader that calls the API client, it exposes state and actions rather than
-requests, and it holds failures as values. Make it **global** (one instance
-at module level) unless it is built from loader data or the module renders
-more than once with separate state.
+client, roll back), move it to `lib/store.ts`, a `createStore` from
+`dharma-core` that the view reads with `useStore` from `dharma-react`. The
+store is the only layer besides the loader that calls the API client, it
+exposes state and actions rather than requests, and it holds failures as
+values. Make it **global** (one instance at module level) unless it is built
+from loader data or the module renders more than once with separate state.
+
+```ts
+// src/modules/notes/lib/store.ts
+import type { AppError } from "@fransek/start/error";
+import { createStore } from "dharma-core/createStore";
+import client from "./client";
+
+export const notesStore = createStore({
+  initialState: { draft: "", isPending: false, error: null as AppError | null },
+  // Global state outlives the view: start the next visit clean.
+  onDetach: ({ reset }) => reset(),
+  actions: ({ get, set }) => ({
+    setDraft: (draft: string) => set({ draft }),
+    save: async () => {
+      set({ isPending: true, error: null });
+      const [error] = await client.createNote(get().draft);
+      set({ isPending: false, error, ...(error ? {} : { draft: "" }) });
+    },
+  }),
+});
+
+export const { setDraft, save } = notesStore.actions;
+```
+
+The view reads it with `const { draft, isPending } = useStore(notesStore)`,
+or a selector (`useStore(notesStore, (s) => s.isPending)`) to re-render on
+less. A store built from loader data is created per load instead:
+`useMemo(() => createNotesStore(notes), [notes])`, so a reload replaces it
+(the todos module in the full template does this). Test a store directly in
+`lib/store.test.ts`, mocking `./client`, and call `store.reset()` after each
+test of a global one.
 
 To refresh after a write, either update the store from the response, or
 reload the route's loaders with `router.invalidate()`. A view that offers a

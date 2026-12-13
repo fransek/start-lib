@@ -2,6 +2,7 @@
 import type * as ReactRouter from "@tanstack/react-router";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { headerStore } from "../lib/store";
 import { ThemeToggle } from "./theme-toggle";
 
 // Translations follow the `$locale` route param, and there is no router here.
@@ -13,6 +14,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  headerStore.reset();
 });
 
 describe("ThemeToggle", () => {

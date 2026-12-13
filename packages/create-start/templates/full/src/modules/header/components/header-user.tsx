@@ -1,10 +1,11 @@
-import { signOut, useReloadSession, useSession } from "@fransek/start/auth";
+import { useReloadSession, useSession } from "@fransek/start/auth";
 import { useLocale } from "@fransek/start/i18n";
 import { toast } from "@fransek/start/toast";
 import { Button, buttonStyles } from "@fransek/ui/button";
 import { Link } from "@tanstack/react-router";
+import { useStore } from "dharma-react/useStore";
 import { LogOut } from "lucide-react";
-import { useState } from "react";
+import { headerStore, signOut } from "../lib/store";
 import { useHeaderTranslations } from "../lib/translations";
 
 export function HeaderUser() {
@@ -12,7 +13,7 @@ export function HeaderUser() {
   const locale = useLocale();
   const user = useSession();
   const reloadSession = useReloadSession();
-  const [signingOut, setSigningOut] = useState(false);
+  const signingOut = useStore(headerStore, (state) => state.signingOut);
 
   if (!user) {
     return (
@@ -27,9 +28,7 @@ export function HeaderUser() {
   }
 
   async function handleSignOut() {
-    setSigningOut(true);
-    const [error] = await signOut();
-    setSigningOut(false);
+    const error = await signOut();
     // A toast rather than a throw: the header is in the root shell and never
     // unmounts, so an error card here could not be navigated away from.
     if (error) return toast.error(error);
