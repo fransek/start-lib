@@ -96,6 +96,9 @@ describe("the full template", () => {
     await expect(read("drizzle.config.ts")).resolves.toContain(
       "./src/db/schema.ts",
     );
+    await expect(read("drizzle/meta/_journal.json")).resolves.toContain(
+      "0000_init",
+    );
     const readme = await read("README.md");
     expect(readme).toContain("pnpm db:migrate");
   });
