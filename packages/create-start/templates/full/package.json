@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev --port 3000",
+    "dev:local": "bash scripts/local-server.sh",
     "build": "vite build",
     "preview": "vite preview",
     "env:check": "fransek-start check-env",
@@ -13,10 +14,11 @@
     "check": "prettier --check src e2e",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "bash scripts/e2e.sh",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
+    "db:local:down": "bash scripts/local-db.sh down",
     "db:check": "drizzle-kit check",
     "prepare": "husky"
   },

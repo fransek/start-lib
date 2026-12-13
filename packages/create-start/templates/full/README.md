@@ -35,6 +35,22 @@ Then create an account from the home page and add a todo. Without Resend
 set up, emails such as a password reset are written to the dev server's
 console.
 
+### Offline, against a local Postgres
+
+With Docker running, you can use a local Postgres instead of Neon:
+
+```bash
+pnpm dev:local          # dev server on :3100 against the local Postgres
+pnpm db:local:down      # stop the database and discard its data
+```
+
+`pnpm dev:local` starts the database and applies the migrations itself, and
+needs no network once the Postgres image is pulled: it ignores
+`DATABASE_URL` and the PostHog, Resend and Redis variables in `.env.local`, so
+nothing reaches a cloud service, and email goes to the console. The database
+keeps its data between runs until `pnpm db:local:down`. The end-to-end tests
+use the same container, with a database of their own.
+
 ## Where things are
 
 - `start.config.ts` — the app's name, locales and theme, and the `Register`
@@ -60,23 +76,25 @@ console.
 
 ## Scripts
 
-| Script        | What it does                                           |
-| ------------- | ------------------------------------------------------ |
-| `dev`         | Vite dev server on port 3000                           |
-| `build`       | Production build                                       |
-| `preview`     | Serve the production build                             |
-| `env:check`   | Validate the environment under production rules        |
-| `typecheck`   | `tsc --noEmit`                                         |
-| `lint`        | ESLint                                                 |
-| `format`      | Prettier, then `eslint --fix`                          |
-| `check`       | Check the formatting, as CI does                       |
-| `test`        | Vitest, once                                           |
-| `test:watch`  | Vitest, rerunning on change                            |
-| `test:e2e`    | Playwright, against a production build                 |
-| `db:generate` | Write a migration for changes to the schema            |
-| `db:migrate`  | Apply the migrations to the database                   |
-| `db:check`    | Check the migrations agree with each other, as CI does |
-| `db:studio`   | Browse the database in Drizzle Studio                  |
+| Script          | What it does                                           |
+| --------------- | ------------------------------------------------------ |
+| `dev`           | Vite dev server on port 3000                           |
+| `dev:local`     | Dev server on port 3100 against Postgres in Docker     |
+| `build`         | Production build                                       |
+| `preview`       | Serve the production build                             |
+| `env:check`     | Validate the environment under production rules        |
+| `typecheck`     | `tsc --noEmit`                                         |
+| `lint`          | ESLint                                                 |
+| `format`        | Prettier, then `eslint --fix`                          |
+| `check`         | Check the formatting, as CI does                       |
+| `test`          | Vitest, once                                           |
+| `test:watch`    | Vitest, rerunning on change                            |
+| `test:e2e`      | Playwright, against Postgres in Docker                 |
+| `db:generate`   | Write a migration for changes to the schema            |
+| `db:migrate`    | Apply the migrations to the database                   |
+| `db:check`      | Check the migrations agree with each other, as CI does |
+| `db:studio`     | Browse the database in Drizzle Studio                  |
+| `db:local:down` | Stop the local Postgres and discard its data           |
 
 ## Checks
 
@@ -93,11 +111,16 @@ console.
   staged files and Vitest runs the tests they affect; commitlint then checks
   the message is a Conventional Commit.
 - **Tests.** Unit tests sit beside the code as `*.test.ts`; see
-  `src/modules/todos/server/`. End-to-end tests are in `e2e/`, run by
-  Playwright against a production build, and the password reset against the
-  same build in development mode, where email goes to the console. They need
-  `DATABASE_URL` pointing at a database with the migrations applied, and a
-  browser: `pnpm exec playwright install chromium`.
+  `src/modules/todos/server/`. End-to-end tests are in `e2e/`, and
+  `pnpm test:e2e` runs them against the local Postgres in Docker, in a
+  database of their own that each run empties and migrates first, so they
+  can run while `pnpm dev:local` is up. Playwright builds the app and serves
+  it on port 3200, and the password reset against the same build in
+  development mode on 3201, where email goes to the console. Set
+  `E2E_DATABASE_URL` to use a database you manage instead of Docker, as CI
+  does; it is then migrated but not wiped. Arguments pass through to
+  Playwright (`pnpm test:e2e e2e/auth.spec.ts`). The tests need a browser:
+  `pnpm exec playwright install chromium`.
 
 ## Deploying to Vercel
 
