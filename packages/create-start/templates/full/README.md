@@ -108,11 +108,12 @@ and writes its output format, so there is no adapter to configure.
    connect a database. Turn on a database branch per preview deployment, so
    previews never run against production data. The integration sets
    `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for each environment.
-3. Set `BETTER_AUTH_SECRET` for Production and Preview (`openssl rand -base64
-32`, a different one each), and any of the optional variables in
+3. Set `BETTER_AUTH_SECRET` for Production and Preview, a different one
+   each (`openssl rand -base64 32` makes one), and any of the optional variables in
    `.env.example`. Leave `BETTER_AUTH_URL` unset: auth reads the deployment's
    URL from Vercel.
-4. Commit the migrations `db:generate` wrote, and deploy.
+4. Deploy. The first build creates the tables from the migrations in
+   `drizzle/`; commit any you add with `db:generate` before deploying them.
 
 `vercel.json` builds with `pnpm env:check && pnpm db:migrate && pnpm build`:
 
