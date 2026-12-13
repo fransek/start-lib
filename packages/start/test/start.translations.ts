@@ -14,6 +14,8 @@ const en = {
     errorRetry: "Try again",
     errorId: (id: string) => `ID: ${id}`,
     requestId: (id: string) => `Request ID: ${id}`,
+    copyId: "Copy ID",
+    idCopied: "Copied",
     notFoundTitle: "Page not found",
     notFoundMessage: "The page you are looking for does not exist.",
     notFoundHome: "Go to the home page",

@@ -131,7 +131,8 @@ and the package's own otherwise:
 - `DefaultAppErrorComponent({ error, onRetry })`: a card with the error's
   `displayMessage`, a retry button and the reference.
 - `DefaultErrorReference({ error })`: "Request ID: …" for an error that came
-  from a server, "ID: …" for one that did not.
+  from a server, "ID: …" for one that did not, with a button that copies the
+  id to the clipboard and shows a check for a moment once it has.
 - `DefaultNotFound(props: NotFoundProps)`: a heading, a message and a link
   to the home page in the current locale.
 

@@ -21,6 +21,10 @@ export interface LibTranslations {
     errorRetry: string;
     errorId: (id: string) => string;
     requestId: (id: string) => string;
+    /** The accessible name of the button beside the id that copies it. */
+    copyId: string;
+    /** That button's name for a moment after it has copied the id. */
+    idCopied: string;
     notFoundTitle: string;
     notFoundMessage: string;
     notFoundHome: string;
