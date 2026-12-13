@@ -46,7 +46,8 @@
     "test": "vitest --run",
     "lint": "eslint",
     "scaffold:local": "bash scripts/scaffold-local.sh",
-    "smoke-test": "node --experimental-strip-types scripts/smoke-test.ts"
+    "smoke-test": "node --experimental-strip-types scripts/smoke-test.ts",
+    "migrations:check": "bash scripts/check-migrations.sh"
   },
   "publishConfig": {
     "provenance": true

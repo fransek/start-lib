@@ -50,6 +50,7 @@ describe("--template", () => {
     const next = output.join("\n");
     expect(next).toContain("cp .env.example .env.local");
     expect(next).toContain("pnpm db:migrate");
+    expect(next).not.toContain("db:generate");
   });
 
   it("refuses a template that does not exist", async () => {

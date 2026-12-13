@@ -21,10 +21,10 @@ email, Redis and a URL per locale.
    > link the dev server logs, to keep it, or set `DATABASE_URL` in
    > `.env.local` to a Postgres database of your own.
 
-2. The database arrives empty. Create the tables:
+2. The database arrives empty. Create the tables from the migrations in
+   `drizzle/`:
 
    ```bash
-   pnpm db:generate
    pnpm db:migrate
    ```
 
