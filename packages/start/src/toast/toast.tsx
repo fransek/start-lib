@@ -1,6 +1,6 @@
-import type { ToastManagerAddOptions } from "@base-ui/react/toast";
 import type {
   ToastProviderProps as BaseToastProviderProps,
+  ToastAddOptions,
   ToastType,
 } from "@fransek/ui/toast";
 import {
@@ -13,7 +13,7 @@ import type { AppError } from "../error/error";
 import { getTranslation } from "../i18n/translation";
 import { ErrorReference } from "../module/error-reference";
 
-export type ToastOptions = Omit<ToastManagerAddOptions<object>, "type">;
+export type ToastOptions = Omit<ToastAddOptions<object>, "type">;
 
 // Module-level rather than from `useToast`, so a store can raise a toast from
 // an action without a component handing it a hook's return value. Toasts are
@@ -47,22 +47,35 @@ export const toast = {
    * The error boundary's fallback in toast form: its title, the error's
    * localized message, and the id to quote when reporting it.
    */
-  error: (error: AppError, options?: ToastOptions) =>
-    add("danger", getTranslation(translations).shell.errorTitle, {
-      // Announced at once rather than after whatever is being read, and left up
-      // longer than a success, since the id is there to be copied.
-      priority: "high",
-      timeout: 10_000,
-      ...options,
-      description: (
-        <>
-          <span className="block">{error.displayMessage}</span>
-          <span className="text-muted-fg block text-xs">
-            <ErrorReference error={error} />
-          </span>
-        </>
-      ),
-    }),
+  error: (error: AppError, options?: ToastOptions) => {
+    // Left up longer than a success, since the id is there to be copied.
+    const timeout = options?.timeout ?? 10_000;
+    const id: string = add(
+      "danger",
+      getTranslation(translations).shell.errorTitle,
+      {
+        // Announced at once rather than after whatever is being read.
+        priority: "high",
+        ...options,
+        timeout,
+        description: (
+          <>
+            <span className="block">{error.displayMessage}</span>
+            <span className="text-muted-fg block text-xs">
+              <ErrorReference
+                error={error}
+                // A timeout of 0 stops the timer; the original restarts it.
+                onKeepOpenChange={(keepOpen) =>
+                  manager.update(id, { timeout: keepOpen ? 0 : timeout })
+                }
+              />
+            </span>
+          </>
+        ),
+      },
+    );
+    return id;
+  },
   /** Dismisses one toast by id, or every toast when given none. */
   close: (id?: string) => manager.close(id),
 };

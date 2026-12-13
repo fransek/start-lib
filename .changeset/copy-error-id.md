@@ -1,0 +1,5 @@
+---
+"@fransek/start": minor
+---
+
+Replace the error id with a button that copies it. `DefaultErrorReference`, shown on the error card and in `toast.error`, no longer shows the id, which could not be selected inside a toast. It is now a "Copy error reference ID" button that copies the request id (or the error's own) to the clipboard and reads "Copied" for a moment once it has. If copying fails (no clipboard outside a secure context, or the write is refused), a dialog shows the id to select and copy by hand, and `toast.error` keeps its toast up while that dialog is open, through `ErrorReferenceProps`' new optional `onKeepOpenChange`. `ToastOptions` now derives from `ToastAddOptions` in `@fransek/ui/toast`, so it takes that package's own toast options too. **Breaking:** `LibTranslations["shell"]` drops `errorId` and `requestId` and gains `copyId` and `idCopied` (the button's label before and after copying) and `copyFailedTitle` and `copyFailedMessage` (the dialog's); an application that spells out its translations rather than spreading `englishTranslations` must update them.

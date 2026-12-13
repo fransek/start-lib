@@ -4,6 +4,13 @@ import { DefaultErrorReference } from "./default-error-reference";
 
 export interface ErrorReferenceProps {
   error: AppError;
+  /**
+   * Called with `true` while the reference needs the surface it sits on to
+   * stay up — the package's own while its copy-failed dialog is open, which
+   * would close with a toast that timed out under it — and `false` once it no
+   * longer does. `toast.error` passes it to hold its toast open.
+   */
+  onKeepOpenChange?: (keepOpen: boolean) => void;
 }
 
 /**

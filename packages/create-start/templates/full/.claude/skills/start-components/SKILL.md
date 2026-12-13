@@ -84,8 +84,9 @@ the file for the first time.
 - **Keep the behaviour the props carry.** `AppErrorComponent` must offer
   `onRetry`, which is the module's retry (it reloads the route), and should
   show `error.displayMessage`, never `error.message`. `ErrorReference` is
-  what a user quotes in a bug report; keep `error.id` visible and
-  copyable. `Loading` must accept `className` and `data-testid`.
+  what a user quotes in a bug report; keep the id (`error.requestId ??
+  error.id`) copyable, and call `onKeepOpenChange(true)` while anything it
+  opens over the page is up (then `false`), so a toast does not close under it. `Loading` must accept `className` and `data-testid`.
 - **The file loads in the browser as well as on the server.** Keep it free
   of server-only imports. A `LinkEmail` replacement brings react-email into
   the browser bundle in development; put it in its own file and accept that,
