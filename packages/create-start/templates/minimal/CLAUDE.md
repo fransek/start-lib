@@ -12,7 +12,8 @@ features.
 
 ```bash
 pnpm dev              # vite dev server on :3000
-pnpm build            # production build
+pnpm build            # production build (through Nitro; Vercel output on Vercel)
+pnpm env:check        # validate the server env under production rules (vercel.json runs it first)
 pnpm typecheck        # tsc --noEmit
 pnpm lint             # eslint
 pnpm format           # prettier --write, then eslint --fix

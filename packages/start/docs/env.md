@@ -43,13 +43,33 @@ if (serverEnv.RESEND_API_KEY) { ... }
 `NODE_ENV`. In client code `process.env` is empty, so never import it there.
 
 `parseServerEnv(source, features?)` parses another source the same way, for
-tests and for a check script that runs before a deploy:
+tests:
 
 ```ts
 import { parseServerEnv } from "@fransek/start/env/server";
 
 parseServerEnv({ ...process.env, NODE_ENV: "production" }, { auth: true });
 ```
+
+## Checking before a deploy
+
+```bash
+fransek-start check-env
+```
+
+The package's command line validates the environment it runs in the way the
+built server will when it starts: under production rules, against the
+features the app's Vite config turns on. It resolves `vite.config.ts` for
+those, so run it from the app's root, with the `start()` plugin in its
+config. It exits non-zero with every problem listed, so a deploy that runs it
+first fails on a missing or malformed variable instead of serving every
+request an error. The templates run it as `pnpm env:check`, first in the
+build command in `vercel.json`.
+
+A Vercel preview runs with `NODE_ENV=production` too, so a variable scoped to
+Production only fails a preview's check. Without `DATABASE_URL` on a preview,
+the usual cause is Neon's Vercel integration not creating a database branch
+for it, and the message says so.
 
 ## `clientEnv`
 

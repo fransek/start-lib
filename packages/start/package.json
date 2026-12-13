@@ -20,7 +20,11 @@
   "bugs": {
     "url": "https://github.com/fransek/start-lib/issues"
   },
+  "bin": {
+    "fransek-start": "./bin/fransek-start.mjs"
+  },
   "files": [
+    "bin",
     "dist"
   ],
   "exports": {

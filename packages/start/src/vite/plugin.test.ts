@@ -52,7 +52,12 @@ function setup(options?: StartPluginOptions) {
     if (typeof resolved !== "string") return undefined;
     return (plugin.load as Hook).call(context, resolved) as string;
   };
-  return { resolve, load, prebundled: config.optimizeDeps.include };
+  return {
+    resolve,
+    load,
+    prebundled: config.optimizeDeps.include,
+    api: plugin.api!,
+  };
 }
 
 describe("start", () => {
@@ -109,6 +114,15 @@ describe("start", () => {
 
     expect(await load("virtual:@fransek/start/enabled-features")).toContain(
       "export const analytics = true;",
+    );
+  });
+
+  it("tells other tools which features are on", () => {
+    vi.stubEnv("POSTHOG_KEY", "phc_test");
+    writeFileSync(path.join(root, "schema.ts"), "export {};");
+
+    expect(setup({ auth: true, dbSchema: "schema.ts" }).api.features()).toEqual(
+      { auth: true, analytics: true },
     );
   });
 

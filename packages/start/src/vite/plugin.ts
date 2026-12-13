@@ -50,6 +50,17 @@ export interface StartPluginOptions {
   claimableDatabase?: boolean;
 }
 
+/** What the plugin tells other tools, through its `api`. */
+export interface StartPluginApi {
+  /**
+   * The optional features the application turned on, as the build sees
+   * them. Settled once the config is resolved: analytics may depend on the
+   * environment. `fransek-start check-env` reads it to validate the
+   * environment the way the built server will.
+   */
+  features: () => { auth: boolean; analytics: boolean };
+}
+
 const PACKAGE = "@fransek/start";
 const virtual = (name: string) => `virtual:${PACKAGE}/${name}`;
 // Rollup's convention for a module no file backs, so no other plugin tries to
@@ -85,7 +96,9 @@ const clientDependencies = {
  * Add it before `tanstackStart()`. The files' types are registered
  * separately, through `Register` in `@fransek/start/app/register`.
  */
-export function start(options: StartPluginOptions = {}): Plugin {
+export function start(
+  options: StartPluginOptions = {},
+): Plugin<StartPluginApi> {
   const auth = options.auth ?? false;
   // Settled in `configResolved`, once the environment can be read.
   let analytics = options.analytics ?? false;
@@ -143,6 +156,9 @@ export function start(options: StartPluginOptions = {}): Plugin {
   return {
     name: PACKAGE,
     enforce: "pre",
+    api: {
+      features: () => ({ auth, analytics }),
+    },
     config(config, { command, mode }) {
       const appRoot = path.resolve(config.root ?? process.cwd());
       const envDir = config.envDir

@@ -64,6 +64,7 @@ console.
 | `dev`         | Vite dev server on port 3000                           |
 | `build`       | Production build                                       |
 | `preview`     | Serve the production build                             |
+| `env:check`   | Validate the environment under production rules        |
 | `typecheck`   | `tsc --noEmit`                                         |
 | `lint`        | ESLint                                                 |
 | `format`      | Prettier, then `eslint --fix`                          |
@@ -72,7 +73,7 @@ console.
 | `test:watch`  | Vitest, rerunning on change                            |
 | `test:e2e`    | Playwright, against a production build                 |
 | `db:generate` | Write a migration for changes to the schema            |
-| `db:migrate`  | Apply the migrations to `DATABASE_URL`                 |
+| `db:migrate`  | Apply the migrations to the database                   |
 | `db:check`    | Check the migrations agree with each other, as CI does |
 | `db:studio`   | Browse the database in Drizzle Studio                  |
 
@@ -95,6 +96,55 @@ console.
   Playwright against a production build. They need `DATABASE_URL` pointing
   at a database with the migrations applied, and a browser:
   `pnpm exec playwright install chromium`.
+
+## Deploying to Vercel
+
+The build goes through [Nitro](https://nitro.build), which detects Vercel
+and writes its output format, so there is no adapter to configure.
+
+1. Import the repository in Vercel. Leave the Build Command setting at its
+   default: `vercel.json` sets it.
+2. Add the [Neon integration](https://vercel.com/marketplace/neon) and
+   connect a database. Turn on a database branch per preview deployment, so
+   previews never run against production data. The integration sets
+   `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for each environment.
+3. Set `BETTER_AUTH_SECRET` for Production and Preview (`openssl rand -base64
+32`, a different one each), and any of the optional variables in
+   `.env.example`. Leave `BETTER_AUTH_URL` unset: auth reads the deployment's
+   URL from Vercel.
+4. Commit the migrations `db:generate` wrote, and deploy.
+
+`vercel.json` builds with `pnpm env:check && pnpm db:migrate && pnpm build`:
+
+1. **Check the environment.** `env:check` validates the server's variables
+   the way the server does when it starts, under production rules, which
+   previews run with too. A missing or malformed variable fails the deploy
+   with every problem listed, instead of failing every request once it is
+   live, so a variable scoped to Production only fails preview builds.
+2. **Migrate.** `db:migrate` applies the migrations in `drizzle/` to that
+   deployment's database, over the unpooled connection: a preview migrates
+   its own Neon branch, production migrates production.
+3. **Build.** If either step before it fails, the build never starts and the
+   current deployment keeps serving.
+
+Migrations run while the previous deployment is still serving, so a
+migration has to be one the previous code can run against: add columns and
+tables in one deploy, and drop the old ones in a later one. `pnpm build` on
+its own never touches a database, so CI and local builds are safe anywhere.
+
+### Previews fail with `DATABASE_URL` missing
+
+When Neon cannot create a preview's database branch, the preview gets no
+`DATABASE_URL` and its build stops at the first step. The usual reason is the
+Neon project's branch limit: 10 on the free plan, and archived branches
+count. Every open pull request with a preview holds one. Delete the
+`preview/...` branches of closed pull requests in the Neon console, then
+redeploy. To stop them piling up, turn on **Automatically delete obsolete
+Neon branches** in Neon's Vercel integration settings (with **Automatically
+delete head branches** in the GitHub repository), or, for an integration
+installed from the Vercel Marketplace, delete the branch when a pull request
+closes with Neon's
+[`delete-branch-action`](https://neon.com/docs/guides/vercel-branch-cleanup#github-action-on-pr-close-recommended).
 
 ## The features
 
