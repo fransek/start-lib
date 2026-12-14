@@ -88,6 +88,7 @@ severity, and whether it is reported:
 | `AUTH`                 | 401    | No session where one is required (`requireUser` returns it)   |
 | `FORBIDDEN`            | 403    | Signed in, but not allowed                                    |
 | `NOT_FOUND`            | 404    | A row or resource that does not exist, or is not the caller's |
+| `CONFLICT`             | 409    | A duplicate or stale write (`runQuery` on a unique violation) |
 | `PAYLOAD_TOO_LARGE`    | 413    | A body over the limit                                         |
 | `UNPROCESSABLE_ENTITY` | 422    | Well-formed input the rules reject                            |
 | `RATE_LIMITED`         | 429    | Too many requests                                             |
@@ -96,6 +97,7 @@ severity, and whether it is reported:
 | `DATABASE`             | 500    | A query failed (`runQuery` creates these)                     |
 | `UNKNOWN`              | 500    | Nothing better fits                                           |
 | `EXTERNAL`             | 502    | A third-party service failed                                  |
+| `UNAVAILABLE`          | 503    | A dependency that is down or in maintenance                   |
 | `NETWORK`              | 503    | A request that never completed (`invokeRPC` creates these)    |
 | `TIMEOUT`              | 504    | Something took too long                                       |
 

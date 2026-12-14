@@ -37,7 +37,8 @@ function requireDatabaseUrl() {
 attachDatabasePool(db.$client);
 
 /**
- * Runs a query and turns a driver failure into a `DATABASE` error. Every
+ * Runs a query and turns a driver failure into a `DATABASE` error, or a
+ * `CONFLICT` one when the query breaks a unique constraint. Every
  * repository needs this; one that forgets it lets a driver exception escape as
  * an unhandled rejection.
  *
@@ -54,11 +55,24 @@ export async function runQuery<TResult>(
     // (a post's text, an email address) and would go to the logs and PostHog.
     // The driver's own error says what went wrong; the SQL says where.
     if (e instanceof DrizzleQueryError) {
-      return AppError.from(e.cause, AppError.Type.DATABASE, {
+      return AppError.from(e.cause, errorTypeOf(e.cause), {
         description,
         context: { ...context, query: e.query },
       });
     }
-    return AppError.from(e, AppError.Type.DATABASE, { description, context });
+    return AppError.from(e, errorTypeOf(e), { description, context });
   });
+}
+
+/** Postgres's SQLSTATE for a row that would break a unique constraint. */
+const UNIQUE_VIOLATION = "23505";
+
+// A duplicate is the caller asking for something already taken, not the
+// database failing, so it is served as a 409 and kept out of analytics.
+function errorTypeOf(cause: unknown) {
+  return cause instanceof Error &&
+    "code" in cause &&
+    cause.code === UNIQUE_VIOLATION
+    ? AppError.Type.CONFLICT
+    : AppError.Type.DATABASE;
 }

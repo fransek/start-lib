@@ -47,6 +47,8 @@ export const ERROR_TYPE = {
   UNPROCESSABLE_ENTITY: "UNPROCESSABLE_ENTITY",
   PAYLOAD_TOO_LARGE: "PAYLOAD_TOO_LARGE",
   RATE_LIMITED: "RATE_LIMITED",
+  CONFLICT: "CONFLICT",
+  UNAVAILABLE: "UNAVAILABLE",
 } as const;
 
 /**
@@ -59,6 +61,7 @@ export const ERROR_TYPE_STATUS_CODE_MAP = {
   AUTH: 401,
   FORBIDDEN: 403,
   NOT_FOUND: 404,
+  CONFLICT: 409,
   PAYLOAD_TOO_LARGE: 413,
   UNPROCESSABLE_ENTITY: 422,
   RATE_LIMITED: 429,
@@ -67,6 +70,9 @@ export const ERROR_TYPE_STATUS_CODE_MAP = {
   UNKNOWN: 500,
   DATABASE: 500,
   EXTERNAL: 502,
+  // Before `NETWORK`, so a bare 503 from in front of the app reads as the
+  // outage it is rather than as the visitor's connection.
+  UNAVAILABLE: 503,
   NETWORK: 503,
   TIMEOUT: 504,
 } as const satisfies Record<ErrorType, ContentfulStatusCode>;
@@ -85,6 +91,7 @@ export const ERROR_TYPE_DEFAULT_SEVERITY = {
   PAYLOAD_TOO_LARGE: ERROR_SEVERITY.WARNING,
   UNPROCESSABLE_ENTITY: ERROR_SEVERITY.WARNING,
   RATE_LIMITED: ERROR_SEVERITY.WARNING,
+  CONFLICT: ERROR_SEVERITY.WARNING,
   NETWORK: ERROR_SEVERITY.WARNING,
   CLIENT: ERROR_SEVERITY.ERROR,
   SERVICE: ERROR_SEVERITY.ERROR,
@@ -93,16 +100,18 @@ export const ERROR_TYPE_DEFAULT_SEVERITY = {
   DATABASE: ERROR_SEVERITY.ERROR,
   EXTERNAL: ERROR_SEVERITY.ERROR,
   TIMEOUT: ERROR_SEVERITY.ERROR,
+  UNAVAILABLE: ERROR_SEVERITY.ERROR,
 } as const satisfies Record<ErrorType, ErrorSeverity>;
 
 /**
  * Whether an error of each type is sent to analytics unless its call site says
  * otherwise. Off for the types a caller causes by asking for something it may
- * not have: a signed-out visitor, a typo in a form, a stale link. Those are the
- * app working, and each one an exception in PostHog would bury the ones that
- * are not. They are still logged, and the `api_request` event still carries
- * their status. `NETWORK` stays on although it is mostly the visitor's own
- * connection, because it is also how an outage in front of the app shows up.
+ * not have: a signed-out visitor, a typo in a form, a stale link, a name
+ * someone else took first. Those are the app working, and each one an
+ * exception in PostHog would bury the ones that are not. They are still
+ * logged, and the `api_request` event still carries their status. `NETWORK`
+ * stays on although it is mostly the visitor's own connection, because it is
+ * also how an outage in front of the app shows up.
  */
 export const ERROR_TYPE_DEFAULT_CAPTURE = {
   VALIDATION: false,
@@ -112,6 +121,7 @@ export const ERROR_TYPE_DEFAULT_CAPTURE = {
   PAYLOAD_TOO_LARGE: false,
   UNPROCESSABLE_ENTITY: false,
   RATE_LIMITED: false,
+  CONFLICT: false,
   NETWORK: true,
   CLIENT: true,
   SERVICE: true,
@@ -120,4 +130,5 @@ export const ERROR_TYPE_DEFAULT_CAPTURE = {
   DATABASE: true,
   EXTERNAL: true,
   TIMEOUT: true,
+  UNAVAILABLE: true,
 } as const satisfies Record<ErrorType, boolean>;

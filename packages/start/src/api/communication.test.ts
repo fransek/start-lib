@@ -49,9 +49,11 @@ describe("mapErrorTypeToStatus", () => {
     expect(mapErrorTypeToStatus(AppError.Type.VALIDATION)).toBe(400);
     expect(mapErrorTypeToStatus(AppError.Type.AUTH)).toBe(401);
     expect(mapErrorTypeToStatus(AppError.Type.NOT_FOUND)).toBe(404);
+    expect(mapErrorTypeToStatus(AppError.Type.CONFLICT)).toBe(409);
     expect(mapErrorTypeToStatus(AppError.Type.UNPROCESSABLE_ENTITY)).toBe(422);
     expect(mapErrorTypeToStatus(AppError.Type.DATABASE)).toBe(500);
     expect(mapErrorTypeToStatus(AppError.Type.EXTERNAL)).toBe(502);
+    expect(mapErrorTypeToStatus(AppError.Type.UNAVAILABLE)).toBe(503);
     expect(mapErrorTypeToStatus(AppError.Type.TIMEOUT)).toBe(504);
   });
 
@@ -65,12 +67,14 @@ describe("mapStatusToErrorType", () => {
     expect(mapStatusToErrorType(401)).toBe(AppError.Type.AUTH);
     expect(mapStatusToErrorType(403)).toBe(AppError.Type.FORBIDDEN);
     expect(mapStatusToErrorType(404)).toBe(AppError.Type.NOT_FOUND);
+    expect(mapStatusToErrorType(409)).toBe(AppError.Type.CONFLICT);
     expect(mapStatusToErrorType(502)).toBe(AppError.Type.EXTERNAL);
   });
 
   it("picks the first declared type when several share a status", () => {
     expect(mapStatusToErrorType(400)).toBe(AppError.Type.VALIDATION);
     expect(mapStatusToErrorType(500)).toBe(AppError.Type.SERVICE);
+    expect(mapStatusToErrorType(503)).toBe(AppError.Type.UNAVAILABLE);
   });
 
   it("falls back to UNKNOWN for a status the app does not produce", () => {
