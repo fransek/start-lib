@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("serves robots.txt and the sitemap", async ({ request, baseURL }) => {
   const robots = await request.get("/robots.txt");
@@ -26,4 +26,18 @@ test("serves the web app manifest and its icons", async ({ request }) => {
   for (const src of ["/favicon.svg", ...manifest.icons.map((i) => i.src)]) {
     expect((await request.get(src)).status(), src).toBe(200);
   }
+});
+
+test("canonicalizes a page reached by client-side navigation to its own origin", async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto("/");
+  await page.getByRole("banner").getByRole("link", { name: "Sign in" }).click();
+  await expect(page).toHaveURL("/sign-in");
+
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    `${baseURL}/sign-in`,
+  );
 });

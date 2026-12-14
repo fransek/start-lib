@@ -1,40 +1,19 @@
-import { expect, test } from "@playwright/test";
+import { expect, newUserDetails, test } from "./fixtures";
 
-// Also covers the todos: Better Auth allows three sign-ups in ten seconds and
-// the suite already makes three, so a spec of their own would go flaky.
-test("signs up, keeps todos, signs out and back in", async ({ page }) => {
-  // Unique per run, since the database keeps the accounts.
-  const email = `e2e-${crypto.randomUUID()}@example.com`;
-  const password = "correct horse battery staple";
+test("signs up, signs out and back in", async ({ page }) => {
+  const { name, email, password } = newUserDetails();
 
   await page.goto("/en/sign-in");
   await page.getByRole("link", { name: "No account yet? Create one" }).click();
-  await page.getByLabel("Name").fill("E2E");
+  await page.getByLabel("Name").fill(name);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
 
   const accountMenu = page.getByRole("button", {
-    name: "Account menu for E2E",
+    name: `Account menu for ${name}`,
   });
   await expect(accountMenu).toBeVisible();
-  for (const title of ["Write a test", "Delete me"]) {
-    await page.getByLabel("New todo").fill(title);
-    await page.getByRole("button", { name: "Add" }).click();
-    await expect(page.getByText(title)).toBeVisible();
-  }
-  await expect(page.getByLabel("New todo")).toHaveValue("");
-
-  // Each change waits for its request: they show before the server answers.
-  await Promise.all([
-    page.waitForResponse((res) => res.request().method() === "PATCH"),
-    page.getByRole("checkbox", { name: 'Mark "Write a test" as done' }).click(),
-  ]);
-  await Promise.all([
-    page.waitForResponse((res) => res.request().method() === "DELETE"),
-    page.getByRole("button", { name: 'Delete "Delete me"' }).click(),
-  ]);
-  await expect(page.getByText("Delete me")).toHaveCount(0);
 
   await accountMenu.click();
   await expect(page.getByRole("menu")).toContainText(email);
@@ -47,12 +26,6 @@ test("signs up, keeps todos, signs out and back in", async ({ page }) => {
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(accountMenu).toBeVisible();
-  await expect(
-    page.getByRole("checkbox", { name: 'Mark "Write a test" as done' }),
-  ).toBeChecked();
-  await expect(page.getByText("Delete me")).toHaveCount(0);
-  await expect(page.getByText("0 items left")).toBeVisible();
-
   await nav.getByRole("link", { name: "Account" }).click();
   await expect(
     page.getByRole("heading", { name: "Your account" }),

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("invites a visitor to create an account", async ({ page }) => {
   await page.goto("/");
@@ -11,11 +11,12 @@ test("invites a visitor to create an account", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("names the site on a page that sets no title, and its locale", async ({
+test("answers an unknown page with 404, named after the site", async ({
   page,
 }) => {
-  await page.goto("/no-such-page");
+  const response = await page.goto("/no-such-page");
 
+  expect(response?.status()).toBe(404);
   await expect(page).toHaveTitle("Start app");
   await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute(
     "content",
