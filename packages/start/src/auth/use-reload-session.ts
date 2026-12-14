@@ -2,6 +2,7 @@ import type { NavigateOptions } from "@tanstack/react-router";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { clearPromiseCaches } from "../cache/cache";
+import { setSessionChanged } from "./session-changed";
 
 /**
  * Brings every view up to date after the browser's session has changed: the
@@ -10,7 +11,10 @@ import { clearPromiseCaches } from "../cache/cache";
  * and `useSession` reads the root loader's copy.
  *
  * Pass `navigateTo` to leave the page first — a sign-out does, since the page
- * being left may need the session that has just ended.
+ * being left may need the session that has just ended. The root route reloads
+ * the session as part of that navigation if its `shouldReload` is
+ * `shouldReloadSession`; otherwise the next page renders once with the old
+ * session first.
  */
 export function useReloadSession() {
   const router = useRouter();
@@ -23,7 +27,17 @@ export function useReloadSession() {
       // empty list, until the user's own todos arrived.
       clearPromiseCaches();
       router.clearCache();
-      if (navigateTo) await router.navigate(navigateTo);
+      if (navigateTo) {
+        setSessionChanged(true);
+        try {
+          await router.navigate(navigateTo);
+        } finally {
+          setSessionChanged(false);
+        }
+      }
+      // Still needed after a navigation: a parent the next page shares with
+      // the one left stays mounted with what it loaded for the old session.
+      // The caches the navigation filled make this cheap.
       await router.invalidate();
     },
     [router],

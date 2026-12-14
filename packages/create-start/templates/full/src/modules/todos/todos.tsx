@@ -25,40 +25,49 @@ export interface TodosProps extends ModuleProps<"div"> {
 }
 
 function Todos({ data, ...props }: TodosProps) {
+  const user = useSession();
+
+  // The session rather than the list: an empty list is also a new account.
+  // Checked before the list is read, which suspends: a signed-out visitor has
+  // no todos to wait for, and would see a loading state where the hero goes.
+  if (!user) return <Welcome {...props} />;
+  return <TodoList data={data} {...props} />;
+}
+
+function Welcome(props: ModuleProps<"div">) {
   const t = useTodosTranslations();
   const locale = useLocale();
-  const user = useSession();
+
+  return (
+    <section
+      {...mergeProps(props, {
+        className: "flex w-full flex-col items-center gap-6 text-center",
+      })}
+    >
+      <p className="eyebrow text-primary-fg">{t.heroEyebrow}</p>
+      <h1 className="max-w-3xl heading-2xl text-5xl tracking-tight text-balance sm:text-6xl">
+        {t.heroTitle}
+      </h1>
+      <p className="max-w-xl body text-balance text-body">
+        {t.heroDescription}
+      </p>
+      <Link
+        to="/$locale/sign-in"
+        params={{ locale }}
+        search={{ mode: "sign-up" }}
+        className={buttonStyles({ size: "lg" })}
+      >
+        {t.signIn}
+      </Link>
+    </section>
+  );
+}
+
+function TodoList({ data, ...props }: TodosProps) {
+  const t = useTodosTranslations();
   const store = useTodosStore(useDataOrThrow(data));
   const { todos, input } = useStore(store);
   const remaining = todos.filter((todo) => !todo.completed).length;
-
-  // The session rather than the list: an empty list is also a new account, and
-  // after a sign-out the old todos are on screen until the route has reloaded.
-  if (!user) {
-    return (
-      <section
-        {...mergeProps(props, {
-          className: "flex w-full flex-col items-center gap-6 text-center",
-        })}
-      >
-        <p className="eyebrow text-primary-fg">{t.heroEyebrow}</p>
-        <h1 className="max-w-3xl heading-2xl text-5xl tracking-tight text-balance sm:text-6xl">
-          {t.heroTitle}
-        </h1>
-        <p className="max-w-xl body text-balance text-body">
-          {t.heroDescription}
-        </p>
-        <Link
-          to="/$locale/sign-in"
-          params={{ locale }}
-          search={{ mode: "sign-up" }}
-          className={buttonStyles({ size: "lg" })}
-        >
-          {t.signIn}
-        </Link>
-      </section>
-    );
-  }
 
   return (
     <Card {...mergeProps(props, { className: "w-full max-w-xl" })}>

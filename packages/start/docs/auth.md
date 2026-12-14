@@ -37,13 +37,19 @@ answers `null`. To turn it on:
 
    ```ts
    // src/routes/__root.tsx
-   import { getSession } from "@fransek/start/auth";
+   import { getSession, shouldReloadSession } from "@fransek/start/auth";
 
    export const Route = createRootRoute({
-     loader: () => getSession(),
+     loader: { handler: () => getSession(), staleReloadMode: "blocking" },
+     shouldReload: shouldReloadSession,
      // …
    });
    ```
+
+   `shouldReload` has the root ask again while a sign-in or sign-out
+   navigates, so the next page renders with the new session rather than once
+   with the old one first; `staleReloadMode: "blocking"` keeps the router from
+   painting that page before the answer is in.
 
 6. Set `BETTER_AUTH_SECRET` (32 characters or more) in production. With auth
    on, `DATABASE_URL` is checked at boot.
@@ -104,6 +110,8 @@ function Account() {
   signed in. It empties the [promise caches](cache.md) and the router's cache,
   optionally navigates (`reloadSession({ to: "/$locale", params })`), and
   reloads the routes. Changing the cookie alone tells the router nothing.
+- `shouldReloadSession()`: the root route's `shouldReload`, true while
+  `useReloadSession` navigates.
 - `signOut()`: signs out and, once that succeeded, drops the analytics
   identity.
 - `authClient`: Better Auth's browser client, for sign-in, sign-up and the

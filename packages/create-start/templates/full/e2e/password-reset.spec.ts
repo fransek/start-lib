@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "@playwright/test";
 import pg from "pg";
+import { expect, test } from "./fixtures";
 
 const password = "correct horse battery staple";
 
