@@ -1,8 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
-// Signed in, the header's links are covered by auth.spec.ts: a sign-up here
-// would be the suite's fourth, past Better Auth's limit of three in ten
-// seconds.
+// Signed in, the header's links are covered by auth.spec.ts.
 
 test("names the app in the footer", async ({ page }) => {
   await page.goto("/");

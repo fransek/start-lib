@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("leads the verification link to its own page", async ({ page }) => {
   const email = `e2e-${crypto.randomUUID()}@example.com`;
