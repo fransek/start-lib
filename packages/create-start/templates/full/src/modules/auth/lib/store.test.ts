@@ -58,8 +58,10 @@ describe("submit", () => {
 
     await submit("sign-in", links);
     const [{ fetchOptions }] = vi.mocked(authClient.signIn.email).mock.calls[0];
+    const onSuccess = fetchOptions?.onSuccess as
+      ((context: { data: { redirect: boolean } }) => void) | undefined;
     const context = { data: { redirect: true } };
-    fetchOptions!.onSuccess!(context as never);
+    onSuccess?.(context);
     expect(context.data.redirect).toBe(false);
   });
 
