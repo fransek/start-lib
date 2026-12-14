@@ -73,16 +73,16 @@ declare module "@fransek/start/app/register" {
 
 `defineConfig` types the config and fills in its defaults. The fields:
 
-| Field                  | Required | What it is                                                                                       |
-| ---------------------- | -------- | ------------------------------------------------------------------------------------------------ |
-| `name`                 | yes      | The site's name, the title suffix and fallback title. One string, or one per locale.             |
-| `shortName`            | yes      | The short form, for a header wordmark.                                                           |
-| `theme.defaultMode`    | yes      | `"light"`, `"dark"` or `"auto"`, until the visitor picks. See [Theme](theme.md).                 |
-| `theme.browserColor`   | yes      | `{ light, dark }`: the `theme-color` the browser paints its own UI in, per scheme.               |
-| `ogImage`              | no       | The image a shared link shows: a path under `public/` or an absolute URL. See [SEO](seo.md).     |
-| `locales`              | no       | `{ [locale]: { label, ogLocale } }`. Default: `{ en: { label: "English", ogLocale: "en_US" } }`. |
-| `defaultLocale`        | no       | Default: the first of `locales`.                                                                 |
-| `nonLocalizedPrefixes` | no       | Paths outside the localized page tree. Default: `["/api"]`. See [i18n](i18n.md).                 |
+| Field                  | Required | What it is                                                                                         |
+| ---------------------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `name`                 | yes      | The site's name, the title suffix and fallback title. One string, or one per locale.               |
+| `shortName`            | yes      | The short form, for a header wordmark.                                                             |
+| `theme.defaultMode`    | yes      | `"light"`, `"dark"` or `"auto"`, until the visitor picks. See [Theme](theme.md).                   |
+| `theme.browserColor`   | yes      | `{ light, dark }`: the `theme-color` the browser paints its own UI in, per scheme.                 |
+| `ogImage`              | no       | The image a shared link shows: a path under `public/` or an absolute URL. See [SEO](seo.md).       |
+| `locales`              | no       | `{ [locale]: { label, ogLocale } }`. Default: `{ en: { label: "English", ogLocale: "en_US" } }`.   |
+| `defaultLocale`        | no       | Default: the first of `locales`.                                                                   |
+| `nonLocalizedPrefixes` | no       | Paths outside the localized page tree besides `/api`, which is always exempt. See [i18n](i18n.md). |
 
 The web app manifest is not configured here: `manifestHandler` in
 [SEO](seo.md#sitemap-robotstxt-and-the-web-app-manifest) reads `name` and
