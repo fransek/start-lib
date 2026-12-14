@@ -6,5 +6,6 @@ export * from "./loader";
 export * from "./redirect";
 export * from "./request";
 export * from "./secondary-storage";
+export * from "./session-changed";
 export * from "./use-reload-session";
 export * from "./use-session";
