@@ -125,7 +125,7 @@ function Account() {
   const [error, data] = await processAuthRequest(
     authClient.signIn.email({ email, password }),
     {
-      description: "Signing in",
+      operation: "Signing in",
       messagesByCode: {
         INVALID_EMAIL_OR_PASSWORD: {
           en: "Wrong email or password",

@@ -63,7 +63,7 @@ describe("validatePayload", () => {
     expect(thrownError()).toBeInstanceOf(AppError);
     expect(thrownError().type).toBe(AppError.Type.VALIDATION);
     expect(thrownError().message).toBe("Invalid request payload");
-    expect(thrownError().description).toBe("Validating request payload");
+    expect(thrownError().operation).toBe("Validating request payload");
     expect(thrownError().context).toEqual({ target: "json" });
   });
 

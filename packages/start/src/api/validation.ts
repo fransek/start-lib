@@ -34,7 +34,7 @@ export const validatePayload = <
 
     throw new AppError("Invalid request payload", AppError.Type.VALIDATION, {
       validationErrors: mapValidationErrors(result.error.issues),
-      description: "Validating request payload",
+      operation: "Validating request payload",
       context: { target },
     });
   });

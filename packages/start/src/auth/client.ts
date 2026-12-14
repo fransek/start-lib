@@ -15,7 +15,7 @@ export const authClient = createAuthClient();
  */
 export async function signOut() {
   const result = await processAuthRequest(authClient.signOut(), {
-    description: "Signing out",
+    operation: "Signing out",
   });
 
   const [error] = result;

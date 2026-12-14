@@ -38,7 +38,7 @@ return Result.ok(user.name);
     stripe.charges.create(input),
     (e) =>
       AppError.from(e, AppError.Type.EXTERNAL, {
-        description: "Charging card",
+        operation: "Charging card",
       }),
   );
   ```
@@ -61,7 +61,7 @@ through untouched.
 
 ```ts
 new AppError("Note not found", AppError.Type.NOT_FOUND, {
-  description: "Updating note", // what was being attempted
+  operation: "Updating note", // what was being attempted; English, never shown
   context: { id, userId }, // for the logs; never sent to the client
 });
 ```

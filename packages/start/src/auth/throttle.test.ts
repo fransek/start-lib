@@ -55,7 +55,7 @@ describe("allowOncePer", () => {
 
     await expect(allowOncePer("a", 60)).resolves.toBe(true);
     expect(captureAppError).toHaveBeenCalledWith(
-      expect.objectContaining({ description: "Throttling" }),
+      expect.objectContaining({ operation: "Throttling" }),
       undefined,
     );
   });

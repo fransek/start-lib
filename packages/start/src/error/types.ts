@@ -8,8 +8,13 @@ import type {
 
 /** Everything an `AppError` accepts beyond its message and type. */
 export type AppErrorOptions = ErrorOptions & {
-  /** What was being attempted. */
-  description?: string;
+  /**
+   * What was being attempted, such as `"Signing in"`. It goes to the logs and
+   * analytics and is never shown to a user, so keep it a fixed English string:
+   * a translated one would file the same failure under a different name per
+   * visitor language.
+   */
+  operation?: string;
   /** Default: the type's entry in `ERROR_TYPE_DEFAULT_SEVERITY`. */
   severity?: ErrorSeverity;
   /** Overrides the localized default for the error's type. */

@@ -19,14 +19,14 @@ type Transport = (
   message: EmailMessage,
 ) => Promise<Result<void | null, AppError>>;
 
-const description = "Sending email";
+const operation = "Sending email";
 
 const production = serverEnv.NODE_ENV === "production";
 
 const plainText = (message: EmailMessage) =>
   ResultAsync.from(render(message.react, { plainText: true }), (e) =>
     AppError.from(e, AppError.Type.TECHNICAL, {
-      description: "Rendering plain text email",
+      operation: "Rendering plain text email",
     }),
   );
 
@@ -46,7 +46,7 @@ function resendTransport(apiKey: string, from: string): Transport {
       }),
       (e) =>
         AppError.from(e, AppError.Type.NETWORK, {
-          description,
+          operation,
           // NETWORK defaults to WARNING for the visitor's own connection; the
           // server failing to reach Resend means a mail went unsent.
           severity: AppError.Severity.ERROR,
@@ -58,7 +58,7 @@ function resendTransport(apiKey: string, from: string): Transport {
     if (res.error) {
       return Result.err(
         new AppError(res.error.message, AppError.Type.EXTERNAL, {
-          description,
+          operation,
           // The recipient is left out: an address is personal data, and the
           // error's name says what went wrong.
           context: { name: res.error.name },
@@ -90,7 +90,7 @@ const consoleTransport: Transport = async (message) => {
 const unconfigured: Transport = async () =>
   Result.err(
     new AppError("Email is not configured", AppError.Type.TECHNICAL, {
-      description,
+      operation,
     }),
   );
 

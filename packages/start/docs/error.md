@@ -18,7 +18,7 @@ function findUser(id: string) {
   if (!user) {
     return Result.err(
       new AppError("User not found", AppError.Type.NOT_FOUND, {
-        description: "Loading the profile page",
+        operation: "Loading the profile page",
         context: { id },
       }),
     );
@@ -36,18 +36,18 @@ for the types where the failure is the app's rather than the caller's, sent to
 where the failure happens (a repository, a gateway, an API client) and pass it
 up unchanged.
 
-| Property           | What it is                                                                 |
-| ------------------ | -------------------------------------------------------------------------- |
-| `type`             | What kind of failure: decides the HTTP status and default message          |
-| `severity`         | `INFO`, `WARNING`, `ERROR` or `CRITICAL`; picks the log level              |
-| `displayMessage`   | Localized, safe to show a user                                             |
-| `description`      | What was being attempted                                                   |
-| `context`          | Anything that helps debugging. Logged and captured, never sent to a client |
-| `validationErrors` | `{ path, message }[]`, for field-level form errors                         |
-| `id`               | A UUID, the id a user quotes to find this failure in the logs              |
-| `requestId`        | The request it happened in, on the server                                  |
+| Property           | What it is                                                                    |
+| ------------------ | ----------------------------------------------------------------------------- |
+| `type`             | What kind of failure: decides the HTTP status and default message             |
+| `severity`         | `INFO`, `WARNING`, `ERROR` or `CRITICAL`; picks the log level                 |
+| `displayMessage`   | Localized, safe to show a user                                                |
+| `operation`        | What was being attempted. Logged and captured, never shown, so not translated |
+| `context`          | Anything that helps debugging. Logged and captured, never sent to a client    |
+| `validationErrors` | `{ path, message }[]`, for field-level form errors                            |
+| `id`               | A UUID, the id a user quotes to find this failure in the logs                 |
+| `requestId`        | The request it happened in, on the server                                     |
 
-`AppErrorOptions` sets `description`, `severity`, `displayMessage`,
+`AppErrorOptions` sets `operation`, `severity`, `displayMessage`,
 `validationErrors`, `context`, `cause`, `id` and `requestId`, and two
 switches: `disableLogging`, and `capture` to override whether it goes to
 analytics.
@@ -73,7 +73,7 @@ const [error, data] = await ResultAsync.from(
   stripe.charges.create(charge),
   (e) =>
     AppError.from(e, AppError.Type.EXTERNAL, {
-      description: "Charging the card",
+      operation: "Charging the card",
     }),
 );
 ```

@@ -78,7 +78,7 @@ export function getTodos(ownerId: string) {
 
 - `db`: the Drizzle client (`NodePgDatabase<DbSchema>`), with its `pg` pool
   as `db.$client`. Importing it from client code fails the build.
-- `runQuery(description, query, context?)`: awaits the query and returns a
+- `runQuery(operation, query, context?)`: awaits the query and returns a
   `Result`, with any driver failure as a `DATABASE` error carrying the SQL,
   except a broken unique constraint, which is a `CONFLICT` (409, not captured).
   The bound parameters are left out of the error, since they are user content.

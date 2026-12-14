@@ -31,7 +31,7 @@ function parseLoaderResult<TData, TError extends ErrorType>(
   if (error) {
     return Result.err(
       AppError.parseResponse("Loader error", error, {
-        description: "Unwrapping loader data",
+        operation: "Unwrapping loader data",
       }),
     );
   }

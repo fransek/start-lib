@@ -37,7 +37,7 @@ export function distinctIdFromRequest(request: Request) {
     // Reported as it is built.
     (e) =>
       AppError.from(e, AppError.Type.SERVICE, {
-        description: "Parsing PostHog cookie",
+        operation: "Parsing PostHog cookie",
         severity: AppError.Severity.WARNING,
         context: { cookie },
         disableDistinctId: true,

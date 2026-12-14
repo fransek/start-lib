@@ -47,7 +47,7 @@ export async function allowOncePer(
     redis.set(KEY_PREFIX + key, "", { nx: true, ex: seconds }),
     (e) =>
       AppError.from(e, AppError.Type.EXTERNAL, {
-        description: "Throttling",
+        operation: "Throttling",
         // Degraded, not failed: the caller goes ahead regardless.
         severity: AppError.Severity.WARNING,
       }),

@@ -18,7 +18,7 @@ export const errorHandler = (err: Error | HTTPResponseError, c: Context) => {
     err,
     isHTTPException ? mapStatusToErrorType(err.status) : AppError.Type.SERVICE,
     {
-      description: "Processing request",
+      operation: "Processing request",
       severity: isHTTPException ? undefined : AppError.Severity.CRITICAL,
       context: { method: c.req.method, path: c.req.path },
     },
@@ -36,7 +36,7 @@ export const errorHandler = (err: Error | HTTPResponseError, c: Context) => {
 
 export const notFoundHandler = (c: Context) => {
   const appError = new AppError("Not Found", AppError.Type.NOT_FOUND, {
-    description: "Routing request",
+    operation: "Routing request",
     context: { method: c.req.method, path: c.req.path },
     // Routine, and the `api_request` event already carries the status and id.
     disableLogging: true,
@@ -52,7 +52,7 @@ export const payloadTooLargeHandler = (c: Context) => {
     "Request body too large",
     AppError.Type.PAYLOAD_TOO_LARGE,
     {
-      description: "Reading request body",
+      operation: "Reading request body",
       context: { method: c.req.method, path: c.req.path },
     },
   );

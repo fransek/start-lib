@@ -152,7 +152,7 @@ async function createNote(text: string) {
   if (!note) {
     return Result.err(
       new AppError("Insert returned no rows", AppError.Type.DATABASE, {
-        description: "Creating note",
+        operation: "Creating note",
         context: { userId: user.id },
       }),
     );

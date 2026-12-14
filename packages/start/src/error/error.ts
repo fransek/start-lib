@@ -28,14 +28,14 @@ import type {
  *
  * @example
  * throw new AppError('User lookup failed', AppError.Type.DATABASE, {
- *   description: 'Loading the profile page',
+ *   operation: 'Loading the profile page',
  *   context: { userId },
  * })
  */
 export class AppError<T extends ErrorType = ErrorType> extends Error {
   public readonly name: "AppError";
-  /** What was being attempted when this failed. */
-  public readonly description?: string;
+  /** What was being attempted when this failed. For logs; never translated. */
+  public readonly operation?: string;
   public readonly severity: ErrorSeverity;
   public readonly type: T;
   public readonly validationErrors?: ValidationError[];
@@ -54,7 +54,7 @@ export class AppError<T extends ErrorType = ErrorType> extends Error {
     super(message, options);
     this.name = "AppError";
     this.type = type;
-    this.description = options.description;
+    this.operation = options.operation;
     this.severity = options.severity || ERROR_TYPE_DEFAULT_SEVERITY[type];
     this.displayMessage =
       options.displayMessage || AppError.getDisplayMessage(type);
@@ -77,7 +77,7 @@ export class AppError<T extends ErrorType = ErrorType> extends Error {
         id: this.id,
         type: this.type,
         severity: this.severity,
-        description: this.description,
+        operation: this.operation,
         context: this.context,
         stack: this.stack,
         cause: this.cause,

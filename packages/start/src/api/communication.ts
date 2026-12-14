@@ -34,7 +34,7 @@ async function handleRequest<TRes extends ApiResponse>(
 ) {
   return await ResultAsync.from(req, (e) =>
     AppError.from(e, AppError.Type.NETWORK, {
-      description: "Processing request",
+      operation: "Processing request",
       ...errorOptions,
     }),
   );
@@ -47,7 +47,7 @@ async function processJsonResponse<TRes extends ApiResponse>(
 ) {
   const [parseError, data] = await ResultAsync.from(res.json(), (e) =>
     AppError.from(e, AppError.Type.CLIENT, {
-      description: "Parsing response body",
+      operation: "Parsing response body",
       ...errorOptions,
     }),
   );
@@ -62,7 +62,7 @@ async function processTextResponse<TRes extends ApiResponse>(
 ) {
   const [parseError, data] = await ResultAsync.from(res.text(), (e) =>
     AppError.from(e, AppError.Type.CLIENT, {
-      description: "Parsing response body",
+      operation: "Parsing response body",
       ...errorOptions,
     }),
   );
@@ -93,7 +93,7 @@ async function processErrorResponse<TRes extends ApiResponse>(
 
   return Result.err(
     new AppError(message, mapStatusToErrorType(res.status), {
-      description: "Processing error response",
+      operation: "Processing error response",
       // Whatever the status says: the app did not answer, so even a 404 here
       // is something in front of it misbehaving rather than a caller's mistake.
       capture: true,
@@ -149,7 +149,7 @@ async function processResponse<TRes extends ApiResponse>(
           `Unsupported content type: ${mediaType ?? "none"}`,
           AppError.Type.CLIENT,
           {
-            description: "Processing response",
+            operation: "Processing response",
             ...errorOptions,
           },
         ),
