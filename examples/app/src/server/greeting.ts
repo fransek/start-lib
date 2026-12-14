@@ -1,4 +1,4 @@
-import { jsonResponse } from "@fransek/start/api/response";
+import { response } from "@fransek/start/api/response";
 import { validatePayload } from "@fransek/start/api/validation";
 import { AppError } from "@fransek/start/error/error";
 import { Result } from "evercatch";
@@ -22,5 +22,5 @@ function greet(name: string): Result<{ greeting: string }, AppError> {
 export const greetingController = new Hono().get(
   "/",
   validatePayload("query", querySchema),
-  (c) => jsonResponse(c, greet(c.req.valid("query").name)),
+  (c) => response.json(c, greet(c.req.valid("query").name)),
 );

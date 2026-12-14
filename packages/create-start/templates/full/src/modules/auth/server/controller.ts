@@ -1,11 +1,11 @@
-import { jsonResponse } from "@fransek/start/api/response";
+import { response } from "@fransek/start/api/response";
 import { authFeatures } from "@fransek/start/auth/auth";
 import type { AppError } from "@fransek/start/error";
 import type { Result } from "evercatch";
 import { Hono } from "hono";
 
 // Typed rather than built with `Result.ok`, whose error half is `never`, which
-// `jsonResponse` cannot serialize a type for.
+// `response.json` cannot serialize a type for.
 const features: Result<typeof authFeatures, AppError> = [null, authFeatures];
 
 /**
@@ -14,5 +14,5 @@ const features: Result<typeof authFeatures, AppError> = [null, authFeatures];
  * rather than reading a build-time flag.
  */
 export const authController = new Hono().get("/", (c) =>
-  jsonResponse(c, features),
+  response.json(c, features),
 );

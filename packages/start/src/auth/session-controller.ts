@@ -1,6 +1,6 @@
 import type { Result } from "evercatch";
 import { Hono } from "hono";
-import { jsonResponse } from "../api/response";
+import { response } from "../api/response";
 import type { AppError } from "../error/error";
 import type { SessionUser } from "./session";
 import { getUser } from "./session";
@@ -20,7 +20,7 @@ export const sessionController = new Hono().get("/", async (c) => {
     null,
     error ? null : user,
   ];
-  return jsonResponse(c, session);
+  return response.json(c, session);
 });
 
 // Never called: it only names the type the browser's session client is built

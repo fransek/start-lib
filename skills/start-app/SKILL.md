@@ -52,7 +52,7 @@ Import from an area's barrel, or from the file that declares the thing:
 ```ts
 import { AppError } from "@fransek/start/error";
 import { createModule } from "@fransek/start/module";
-import { jsonResponse } from "@fransek/start/api/response";
+import { response } from "@fransek/start/api/response";
 ```
 
 A barrel leaves out its area's **server-only** files, because the dev server
@@ -63,7 +63,7 @@ ones an app reaches for most:
 
 | Server-only import                          | For                                             |
 | ------------------------------------------- | ----------------------------------------------- |
-| `@fransek/start/api/response`               | `jsonResponse`, `textResponse`, `emptyResponse` |
+| `@fransek/start/api/response`               | `response` (`.json`, `.text`, `.empty`)         |
 | `@fransek/start/error/handlers`             | `errorHandler`, `notFoundHandler`               |
 | `@fransek/start/auth/session`               | `getUser`, `requireUser`                        |
 | `@fransek/start/auth/auth`                  | Better Auth's `auth` (its `handler`)            |
