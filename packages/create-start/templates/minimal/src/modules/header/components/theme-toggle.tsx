@@ -1,13 +1,10 @@
 import type { ThemeMode } from "@fransek/start/config";
-import {
-  applyThemeMode,
-  followSystemTheme,
-  readStoredThemeMode,
-  writeStoredThemeMode,
-} from "@fransek/start/theme";
+import { followSystemTheme } from "@fransek/start/theme";
 import { ToggleGroup } from "@fransek/ui/toggle-group";
+import { useStore } from "dharma-react/useStore";
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { headerStore, loadThemeMode, setThemeMode } from "../lib/store";
 import { useHeaderTranslations } from "../lib/translations";
 
 const OPTIONS = [
@@ -18,17 +15,11 @@ const OPTIONS = [
 
 export function ThemeToggle() {
   const t = useHeaderTranslations();
-  // Unknown until mounted: the server cannot read the visitor's storage, and
-  // guessing would render a pressed item that hydration then contradicts.
-  const [mode, setMode] = useState<ThemeMode | null>(null);
+  const mode = useStore(headerStore, (state) => state.themeMode);
 
-  useEffect(() => setMode(readStoredThemeMode()), []);
+  useEffect(loadThemeMode, []);
 
-  useEffect(() => {
-    if (!mode) return;
-    applyThemeMode(mode);
-    return mode === "auto" ? followSystemTheme() : undefined;
-  }, [mode]);
+  useEffect(() => (mode === "auto" ? followSystemTheme() : undefined), [mode]);
 
   return (
     <ToggleGroup<ThemeMode>
@@ -37,9 +28,7 @@ export function ThemeToggle() {
       // Pressing the active item would empty the group; a theme is always set.
       onValueChange={(value) => {
         const next = value.at(0);
-        if (!next) return;
-        writeStoredThemeMode(next);
-        setMode(next);
+        if (next) setThemeMode(next);
       }}
     >
       {OPTIONS.map(({ mode: option, labelKey, Icon }) => (

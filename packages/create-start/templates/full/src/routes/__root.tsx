@@ -15,6 +15,7 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import type { ReactNode } from "react";
+import Footer from "../modules/footer/footer";
 import Header from "../modules/header/header";
 import appCss from "../styles.css?url";
 
@@ -60,6 +61,7 @@ function RootDocument({ children }: { children: ReactNode }) {
               <Suspense>{children}</Suspense>
             </ErrorBoundary>
           </main>
+          <Footer />
           <ToastProvider />
           <TanStackDevtools
             config={{ position: "bottom-right" }}

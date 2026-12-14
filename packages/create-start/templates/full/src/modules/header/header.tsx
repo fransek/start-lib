@@ -1,17 +1,18 @@
-import config from "@fransek/start/app/config";
-import { useLocale } from "@fransek/start/i18n";
 import type { ModuleProps } from "@fransek/start/module";
 import { createModule } from "@fransek/start/module";
+import { TooltipProvider } from "@fransek/ui/tooltip";
 import { mergeProps } from "@fransek/ui/utils";
-import { Link } from "@tanstack/react-router";
-import { Zap } from "lucide-react";
 import { HeaderUser } from "./components/header-user";
+import { Links } from "./components/links";
+import { Logo } from "./components/logo";
+import { MobileMenu } from "./components/mobile-menu";
 import { ThemeToggle } from "./components/theme-toggle";
 import { useHeaderTranslations } from "./lib/translations";
+import { useThemeMode } from "./lib/use-theme-mode";
 
 function Header(props: ModuleProps<"header">) {
   const t = useHeaderTranslations();
-  const locale = useLocale();
+  useThemeMode();
 
   return (
     <header
@@ -20,23 +21,25 @@ function Header(props: ModuleProps<"header">) {
           "bg-background/80 sticky top-0 z-50 border-b px-4 backdrop-blur",
       })}
     >
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-4">
-        <Link
-          to="/$locale"
-          params={{ locale }}
-          aria-label={t.home}
-          className="flex items-center gap-2 rounded-md font-semibold tracking-tight focus-visible:focus-outline"
-        >
-          <span className="grid size-7 place-items-center rounded-md bg-primary text-on-primary">
-            <Zap className="size-4" />
-          </span>
-          {config.shortName}
-        </Link>
-        <div className="ml-auto flex items-center gap-3">
-          <ThemeToggle />
-          <HeaderUser />
+      {/* One provider, so the tooltips' delay carries from item to item. */}
+      <TooltipProvider>
+        <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-4">
+          <MobileMenu />
+          <Logo />
+          <nav
+            aria-label={t.navigation}
+            className="ml-4 hidden items-center gap-6 sm:flex"
+          >
+            <Links />
+          </nav>
+          <div className="ml-auto flex items-center gap-3">
+            <div className="hidden sm:block">
+              <ThemeToggle />
+            </div>
+            <HeaderUser />
+          </div>
         </div>
-      </div>
+      </TooltipProvider>
     </header>
   );
 }

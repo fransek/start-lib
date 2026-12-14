@@ -1,23 +1,22 @@
+import { Field, Form, FormState } from "@fransek/form";
+import { zodValidator } from "@fransek/form/zod";
 import type { LoaderData } from "@fransek/start/api";
 import { useDataOrThrow } from "@fransek/start/api";
 import { useSession } from "@fransek/start/auth";
-import type { AppError } from "@fransek/start/error";
 import { useLocale } from "@fransek/start/i18n";
 import type { ModuleProps } from "@fransek/start/module";
 import { createModule } from "@fransek/start/module";
-import { toast } from "@fransek/start/toast";
 import { Button, buttonStyles } from "@fransek/ui/button";
 import { Card } from "@fransek/ui/card";
 import { Checkbox } from "@fransek/ui/checkbox";
 import { EmptyState } from "@fransek/ui/empty-state";
 import { Input } from "@fransek/ui/input";
 import { cn, mergeProps } from "@fransek/ui/utils";
-import { Link, useRouter } from "@tanstack/react-router";
-import type { Result } from "evercatch";
+import { Link } from "@tanstack/react-router";
+import { useStore } from "dharma-react/useStore";
 import { ListTodo, Trash2 } from "lucide-react";
-import type { SubmitEvent } from "react";
-import { useState } from "react";
 import client from "./lib/client";
+import { useTodosStore } from "./lib/store";
 import { useTodosTranslations } from "./lib/translations";
 import { createTodoSchema, MAX_TODO_LENGTH } from "./server/schemas";
 
@@ -29,11 +28,8 @@ function Todos({ data, ...props }: TodosProps) {
   const t = useTodosTranslations();
   const locale = useLocale();
   const user = useSession();
-  const router = useRouter();
-  const todos = useDataOrThrow(data);
-  const [title, setTitle] = useState("");
-  const [inputError, setInputError] = useState<string>();
-  const [pending, setPending] = useState(false);
+  const store = useTodosStore(useDataOrThrow(data));
+  const { todos, input } = useStore(store);
   const remaining = todos.filter((todo) => !todo.completed).length;
 
   // The session rather than the list: an empty list is also a new account, and
@@ -64,33 +60,6 @@ function Todos({ data, ...props }: TodosProps) {
     );
   }
 
-  /** Runs a write, then reloads the route so the list shows what was saved. */
-  async function mutate(request: Promise<Result<unknown, AppError>>) {
-    setPending(true);
-    const [error] = await request;
-    if (error) {
-      setPending(false);
-      // Inline for a field the server rejected, a toast for anything else.
-      const fieldError = error.getValidationErrorByPath("title");
-      if (fieldError) setInputError(fieldError);
-      else toast.error(error);
-      return false;
-    }
-    await router.invalidate();
-    setPending(false);
-    return true;
-  }
-
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const parsed = createTodoSchema.shape.title.safeParse(title);
-    if (!parsed.success) {
-      return setInputError(parsed.error.issues[0]?.message);
-    }
-    setInputError(undefined);
-    if (await mutate(client.createTodo(parsed.data))) setTitle("");
-  }
-
   return (
     <Card {...mergeProps(props, { className: "w-full max-w-xl" })}>
       <Card.Content className="gap-6 p-6">
@@ -100,23 +69,41 @@ function Todos({ data, ...props }: TodosProps) {
           </Card.Title>
           <Card.Description>{t.description}</Card.Description>
         </Card.Header>
-        <form noValidate onSubmit={(event) => void handleSubmit(event)}>
-          <Input
-            aria-label={t.inputLabel}
-            placeholder={t.inputPlaceholder}
-            value={title}
-            onValueChange={setTitle}
-            maxLength={MAX_TODO_LENGTH}
-            errorMessage={inputError}
-            invalid={!!inputError}
-            fieldProps={{ className: "w-full" }}
-            rightSlot={
-              <Button type="submit" disabled={pending}>
-                {t.addButton}
-              </Button>
-            }
-          />
-        </form>
+        <Form noValidate onSubmit={store.actions.createTodo}>
+          <Field
+            state={input}
+            onChange={store.actions.setInput}
+            // On submit only: an empty field is where everyone starts, and
+            // flagging it after a clear would nag.
+            validation={{
+              onSubmit: zodValidator(createTodoSchema.shape.title),
+            }}
+          >
+            {(field) => (
+              <Input
+                aria-label={t.inputLabel}
+                placeholder={t.inputPlaceholder}
+                value={field.value}
+                onValueChange={field.handleChange}
+                onBlur={field.handleBlur}
+                ref={field.focusRef}
+                maxLength={MAX_TODO_LENGTH}
+                errorMessage={field.errorMessage}
+                invalid={!!field.errorMessage}
+                fieldProps={{ className: "w-full" }}
+                rightSlot={
+                  <FormState>
+                    {({ isSubmitting }) => (
+                      <Button type="submit" disabled={isSubmitting}>
+                        {t.addButton}
+                      </Button>
+                    )}
+                  </FormState>
+                }
+              />
+            )}
+          </Field>
+        </Form>
         {todos.length > 0 ? (
           <div className="flex flex-col gap-3">
             <ul className="-mx-2 flex flex-col">
@@ -128,10 +115,7 @@ function Todos({ data, ...props }: TodosProps) {
                   <Checkbox
                     aria-label={t.toggleLabel(todo.title)}
                     checked={todo.completed}
-                    disabled={pending}
-                    onCheckedChange={(completed) =>
-                      void mutate(client.updateTodo(todo.id, completed))
-                    }
+                    onCheckedChange={() => void store.actions.toggleTodo(todo)}
                   />
                   <p
                     className={cn(
@@ -145,8 +129,7 @@ function Todos({ data, ...props }: TodosProps) {
                     variant="ghost"
                     size="icon-sm"
                     aria-label={t.deleteButton(todo.title)}
-                    disabled={pending}
-                    onClick={() => void mutate(client.deleteTodo(todo.id))}
+                    onClick={() => void store.actions.deleteTodo(todo)}
                   >
                     <Trash2 className="size-4" />
                   </Button>

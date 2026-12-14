@@ -61,7 +61,8 @@ use the same container, with a database of their own.
 - `start.translations.ts` — the strings the package shows a user, per locale.
 - `src/modules/` — features, one folder each, from the view down to the
   repository. `todos` is the example, with every layer and its tests: a
-  signed-in user's list, stored in Postgres. `auth` is the sign-in,
+  signed-in user's list, stored in Postgres, with its state in a
+  `dharma-core` store in `lib/store.ts`. `auth` is the sign-in,
   sign-up and forgot-password form, `reset-password` the page the emailed
   reset link opens, `verify-email` the page the verification link lands on,
   `account` the page only a signed-in user can open, and

@@ -14,6 +14,7 @@ const en = {
     "A reset link works once, and not for long. Ask for a new one from the sign-in page.",
   toForgotPassword: "Ask for a new link",
   toSignIn: "Go to sign in",
+  passwordTooShort: "Use at least 8 characters",
 };
 
 export const translations = { en };

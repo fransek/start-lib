@@ -16,7 +16,9 @@ test("leads the verification link to its own page", async ({ page }) => {
   // Without Resend the link is mailed to the console but not required, so
   // sign-up has signed this browser in, and the sign-in page would send it
   // home.
-  await expect(page.getByText(email)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Account menu for E2E" }),
+  ).toBeVisible();
   await page.context().clearCookies();
 
   // The emailed link with a token Better Auth rejects. A valid one is a JWT

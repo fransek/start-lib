@@ -1,10 +1,13 @@
-import { signOut, useReloadSession, useSession } from "@fransek/start/auth";
+import { useReloadSession, useSession } from "@fransek/start/auth";
 import { useLocale } from "@fransek/start/i18n";
 import { toast } from "@fransek/start/toast";
-import { Button, buttonStyles } from "@fransek/ui/button";
+import { buttonStyles } from "@fransek/ui/button";
+import { Menu } from "@fransek/ui/menu";
 import { Link } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
-import { useState } from "react";
+import { useStore } from "dharma-react/useStore";
+import { LogOut, UserRound } from "lucide-react";
+import { Avatar } from "../../../components/avatar/avatar";
+import { headerStore, signOut } from "../lib/store";
 import { useHeaderTranslations } from "../lib/translations";
 
 export function HeaderUser() {
@@ -12,7 +15,7 @@ export function HeaderUser() {
   const locale = useLocale();
   const user = useSession();
   const reloadSession = useReloadSession();
-  const [signingOut, setSigningOut] = useState(false);
+  const signingOut = useStore(headerStore, (state) => state.signingOut);
 
   if (!user) {
     return (
@@ -27,9 +30,7 @@ export function HeaderUser() {
   }
 
   async function handleSignOut() {
-    setSigningOut(true);
-    const [error] = await signOut();
-    setSigningOut(false);
+    const error = await signOut();
     // A toast rather than a throw: the header is in the root shell and never
     // unmounts, so an error card here could not be navigated away from.
     if (error) return toast.error(error);
@@ -37,23 +38,40 @@ export function HeaderUser() {
   }
 
   return (
-    <div className="flex items-center gap-2">
-      <Link
-        to="/$locale/account"
-        params={{ locale }}
-        className="hidden max-w-48 truncate rounded-md body-sm text-muted-fg hover:text-foreground focus-visible:focus-outline sm:block"
-      >
-        {user.email}
-      </Link>
-      <Button
-        variant="ghost"
-        size="sm"
-        disabled={signingOut}
-        onClick={() => void handleSignOut()}
-      >
-        <LogOut className="size-4" />
-        {t.signOut}
-      </Button>
-    </div>
+    <Menu
+      trigger={
+        <button
+          type="button"
+          aria-label={t.accountMenu(user.name)}
+          className="rounded-full focus-visible:focus-outline focus-visible:outline-offset-1"
+        >
+          <Avatar size="sm" user={user} />
+        </button>
+      }
+      positionerProps={{
+        align: "end",
+        // Above the sticky header (z-50), which the popup overlaps.
+        className: "z-60",
+      }}
+    >
+      <Menu.Group label={user.email}>
+        <Menu.LinkItem
+          // Client-side navigation keeps the page, so the menu would stay open.
+          closeOnClick
+          render={<Link to="/$locale/account" params={{ locale }} />}
+        >
+          <UserRound className="size-4" />
+          {t.account}
+        </Menu.LinkItem>
+        <Menu.Item
+          variant="danger"
+          disabled={signingOut}
+          onClick={() => void handleSignOut()}
+        >
+          <LogOut className="size-4" />
+          {t.signOut}
+        </Menu.Item>
+      </Menu.Group>
+    </Menu>
   );
 }

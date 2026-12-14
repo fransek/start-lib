@@ -1,23 +1,18 @@
-import {
-  authClient,
-  processAuthRequest,
-  useReloadSession,
-} from "@fransek/start/auth";
+import { Field, Form, FormState } from "@fransek/form";
+import { zodValidator } from "@fransek/form/zod";
+import { useReloadSession } from "@fransek/start/auth";
 import { useLocale } from "@fransek/start/i18n";
 import type { ModuleProps } from "@fransek/start/module";
 import { createModule } from "@fransek/start/module";
-import { toast } from "@fransek/start/toast";
 import { Button, buttonStyles } from "@fransek/ui/button";
 import { Card } from "@fransek/ui/card";
 import { Input } from "@fransek/ui/input";
 import { cn, mergeProps } from "@fransek/ui/utils";
 import { Link } from "@tanstack/react-router";
-import type { SubmitEvent } from "react";
-import { useState } from "react";
-import {
-  resetPasswordErrorMessages,
-  useResetPasswordTranslations,
-} from "./lib/translations";
+import { useStore } from "dharma-react/useStore";
+import { newPasswordSchema } from "./lib/schemas";
+import { resetPasswordStore, setPassword, submit } from "./lib/store";
+import { useResetPasswordTranslations } from "./lib/translations";
 
 export interface ResetPasswordProps extends ModuleProps<"div"> {
   /**
@@ -32,29 +27,14 @@ function ResetPassword({ token, ...props }: ResetPasswordProps) {
   const t = useResetPasswordTranslations();
   const locale = useLocale();
   const reloadSession = useReloadSession();
-  const [pending, setPending] = useState(false);
+  const password = useStore(resetPasswordStore, (state) => state.password);
   const linkStyles = cn(
     buttonStyles({ variant: "link", size: "sm" }),
     "self-center",
   );
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!token) return;
-    const form = new FormData(event.currentTarget);
-
-    setPending(true);
-    const [error] = await processAuthRequest(
-      authClient.resetPassword({
-        token,
-        newPassword: String(form.get("password")),
-      }),
-      { description: t.resetting, messagesByCode: resetPasswordErrorMessages },
-    );
-    setPending(false);
-
-    if (error) return toast.error(error);
-    toast.success(t.success);
+  async function handleSubmit() {
+    if (!token || !(await submit(token))) return;
     // The reset revoked every session, this browser's included, so the
     // session the page loaded with is stale.
     await reloadSession({ to: "/$locale/sign-in", params: { locale } });
@@ -72,23 +52,43 @@ function ResetPassword({ token, ...props }: ResetPasswordProps) {
           </Card.Description>
         </Card.Header>
         {token && (
-          <form
+          <Form
+            noValidate
             className="flex flex-col gap-4"
-            onSubmit={(event) => void handleSubmit(event)}
+            onSubmit={handleSubmit}
           >
-            <Input
-              label={t.password}
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              description={t.passwordHint}
-              minLength={8}
-              required
-            />
-            <Button type="submit" disabled={pending} className="mt-2 w-full">
-              {t.submit}
-            </Button>
-          </form>
+            <Field
+              state={password}
+              onChange={setPassword}
+              validation={{ onChange: zodValidator(newPasswordSchema) }}
+            >
+              {(field) => (
+                <Input
+                  label={t.password}
+                  type="password"
+                  autoComplete="new-password"
+                  description={t.passwordHint}
+                  value={field.value}
+                  onValueChange={field.handleChange}
+                  onBlur={field.handleBlur}
+                  ref={field.focusRef}
+                  errorMessage={field.errorMessage}
+                  invalid={!!field.errorMessage}
+                />
+              )}
+            </Field>
+            <FormState>
+              {({ isSubmitting }) => (
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="mt-2 w-full"
+                >
+                  {t.submit}
+                </Button>
+              )}
+            </FormState>
+          </Form>
         )}
         <Link
           to="/$locale/sign-in"
