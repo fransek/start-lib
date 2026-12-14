@@ -26,7 +26,9 @@ describe("AppError", () => {
       [AppError.Type.NOT_FOUND, AppError.Severity.WARNING],
       [AppError.Type.FORBIDDEN, AppError.Severity.WARNING],
       [AppError.Type.NETWORK, AppError.Severity.WARNING],
+      [AppError.Type.CONFLICT, AppError.Severity.WARNING],
       [AppError.Type.CLIENT, AppError.Severity.ERROR],
+      [AppError.Type.UNAVAILABLE, AppError.Severity.ERROR],
       [AppError.Type.TIMEOUT, AppError.Severity.ERROR],
     ] as const)("defaults a %s error to %s", (type, severity) => {
       expect(new AppError("x", type).severity).toBe(severity);
@@ -171,6 +173,7 @@ describe("AppError", () => {
       AppError.Type.PAYLOAD_TOO_LARGE,
       AppError.Type.UNPROCESSABLE_ENTITY,
       AppError.Type.RATE_LIMITED,
+      AppError.Type.CONFLICT,
     ])("only logs a %s error, which the caller caused", (type) => {
       const error = new AppError("Expected", type);
 
@@ -184,6 +187,7 @@ describe("AppError", () => {
       AppError.Type.NETWORK,
       AppError.Type.DATABASE,
       AppError.Type.TECHNICAL,
+      AppError.Type.UNAVAILABLE,
     ])("reports a %s error", (type) => {
       const error = new AppError("Broken", type);
 

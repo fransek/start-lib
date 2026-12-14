@@ -33,4 +33,36 @@ describe("runQuery", () => {
     expect(error?.message).toBe("connection refused");
     expect(error?.cause).toBe(failure);
   });
+
+  it("reports a broken unique constraint as a CONFLICT", async () => {
+    const driverError = Object.assign(
+      new Error('duplicate key value violates unique constraint "user_email"'),
+      { code: "23505" },
+    );
+    const failure = new DrizzleQueryError(
+      "insert into users (email) values ($1)",
+      ["someone@example.com"],
+      driverError,
+    );
+
+    const [error] = await runQuery("Creating user", Promise.reject(failure));
+
+    expect(error?.type).toBe("CONFLICT");
+    expect(error?.cause).toBe(driverError);
+  });
+
+  it("keeps any other driver error a DATABASE error", async () => {
+    const driverError = Object.assign(new Error("deadlock detected"), {
+      code: "40P01",
+    });
+
+    const [error] = await runQuery(
+      "Updating user",
+      Promise.reject(
+        new DrizzleQueryError("update users set name = $1", ["x"], driverError),
+      ),
+    );
+
+    expect(error?.type).toBe("DATABASE");
+  });
 });

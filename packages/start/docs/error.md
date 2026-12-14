@@ -89,6 +89,7 @@ const [error, data] = await ResultAsync.from(
 | `AUTH`                 | 401    | `WARNING`        | no       |
 | `FORBIDDEN`            | 403    | `WARNING`        | no       |
 | `NOT_FOUND`            | 404    | `WARNING`        | no       |
+| `CONFLICT`             | 409    | `WARNING`        | no       |
 | `PAYLOAD_TOO_LARGE`    | 413    | `WARNING`        | no       |
 | `UNPROCESSABLE_ENTITY` | 422    | `WARNING`        | no       |
 | `RATE_LIMITED`         | 429    | `WARNING`        | no       |
@@ -97,11 +98,17 @@ const [error, data] = await ResultAsync.from(
 | `UNKNOWN`              | 500    | `ERROR`          | yes      |
 | `DATABASE`             | 500    | `ERROR`          | yes      |
 | `EXTERNAL`             | 502    | `ERROR`          | yes      |
+| `UNAVAILABLE`          | 503    | `ERROR`          | yes      |
 | `NETWORK`              | 503    | `WARNING`        | yes      |
 | `TIMEOUT`              | 504    | `ERROR`          | yes      |
 
 The types left uncaptured are the ones a caller causes by asking for something
-it may not have: they are the app working, and are still logged. `CLIENT` is a
+it may not have: they are the app working, and are still logged. `CONFLICT`
+is a write that clashes with what is already there: a name someone else took
+(`runQuery` returns one for a broken unique constraint) or a stale update.
+`UNAVAILABLE` is a dependency the app needs being down or switched off for
+maintenance, where `EXTERNAL` is one that answered wrongly; a bare 503 from
+in front of the app is also read as `UNAVAILABLE`. `CLIENT` is a
 response the client could not read, which is the app's bug. `NETWORK` is
 mostly the visitor's own connection, but also how an outage in front of the
 app shows up.
@@ -109,6 +116,10 @@ app shows up.
 The tables are exported as `ERROR_TYPE_STATUS_CODE_MAP`,
 `ERROR_TYPE_DEFAULT_SEVERITY` and `ERROR_TYPE_DEFAULT_CAPTURE`. The default
 display message per type comes from the `errors` [translations](app.md#translations).
+
+A failed response is typed from its body when the app served it, and from its
+status otherwise (`mapStatusToErrorType`); a status with no type of its own,
+such as 405 or 410, becomes `UNKNOWN`.
 
 ## Hono handlers
 
