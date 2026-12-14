@@ -26,7 +26,7 @@ export const resetPasswordStore = createStore({
           newPassword: get().password.value,
         }),
         {
-          description: t().resetting,
+          description: "Resetting password",
           messagesByCode: resetPasswordErrorMessages,
         },
       );

@@ -7,7 +7,6 @@ const en = {
   password: "New password",
   passwordHint: "At least 8 characters.",
   submit: "Save password",
-  resetting: "Resetting password",
   success: "Your password has been changed. Sign in with the new one.",
   invalidTitle: "This link has expired",
   invalidDescription:
