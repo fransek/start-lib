@@ -17,8 +17,8 @@ docs and scripts assume it.
 Both have the package wired up (the Vite plugin, `start.config.ts` with its
 `Register`, the server entry), a Hono API under `/api` with one typed
 endpoint, and a page that calls it. Both come with ESLint, Prettier, Vitest,
-Husky commit hooks (lint-staged and commitlint) and a GitHub Actions CI
-workflow.
+Husky commit hooks (lint-staged and commitlint), a GitHub Actions CI
+workflow, weekly Dependabot updates, and agent skills in `.claude/skills`.
 
 - **`minimal`** (the default) needs no database or environment variables to
   run: auth, the database, analytics and i18n are all left out, and its

@@ -19,6 +19,9 @@ left out until you add it, below.
 - `.claude/skills/` — agent skills on building with the package.
   `start-architecture` says how the app is structured: modules, their
   layers, and which may import which, which `pnpm lint` enforces.
+  For the libraries underneath, add their own skills with
+  [`npx skills add`](https://skills.sh): `better-auth/skills`,
+  `neondatabase/agent-skills` and `tanstack-skills/tanstack-skills`.
 - `start.config.ts` — the app's name and theme, and the `Register` that types
   the package against this app.
 - `public/` — the favicons and app icons, placeholders to replace under the
@@ -62,6 +65,11 @@ left out until you add it, below.
   `.github/workflows/pr-lint.yml` checks that pull request titles follow
   [Conventional Commits](https://www.conventionalcommits.org), since a squash
   merge makes the title the commit message.
+- **Dependency updates.** `.github/dependabot.yml` has Dependabot open a
+  pull request each week for the routine bumps, one for the majors, one for
+  TanStack (whose packages move together) and one for the GitHub Actions.
+  It waits three days after a release, which pnpm needs anyway: it refuses a
+  version published less than a day ago.
 - **Commit hooks.** Husky sets them up on install, once the app is in a git
   repository. Before a commit, lint-staged formats, lints and type-checks the
   staged files and Vitest runs the tests they affect; commitlint then checks
