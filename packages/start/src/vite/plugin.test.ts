@@ -177,32 +177,17 @@ describe("start", () => {
     });
   });
 
-  it("still reads the old app.* names, with a warning", async () => {
+  it("no longer reads the app.* names used up to 0.2.0", async () => {
     writeFileSync(path.join(root, "app.config.ts"), "");
     writeFileSync(path.join(root, "app.translations.ts"), "");
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const { resolve } = setup();
-
-    expect(await resolve("virtual:@fransek/start/config")).toEqual({
-      id: path.join(root, "app.config.ts"),
-    });
-    expect(await resolve("virtual:@fransek/start/translations")).toEqual({
-      id: path.join(root, "app.translations.ts"),
-    });
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining("Rename it to start.config.ts"),
-    );
-    warn.mockRestore();
-  });
-
-  it("prefers start.* over the old app.* names", async () => {
-    writeFileSync(path.join(root, "app.config.ts"), "");
-    writeFileSync(path.join(root, "start.config.ts"), "");
-    const { resolve } = setup();
+    const { resolve, load } = setup();
 
     expect(await resolve("virtual:@fransek/start/config")).toEqual({
       id: path.join(root, "start.config.ts"),
     });
+    expect(await load("virtual:@fransek/start/translations")).toContain(
+      "defaultTranslations",
+    );
   });
 
   it("does not fall back for a file named explicitly", async () => {

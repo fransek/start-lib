@@ -107,17 +107,12 @@ export function start(
 
   // Each optional file, with the module that stands in when it is missing.
   // One the application names explicitly must exist.
-  const files: Record<
-    string,
-    { file: string; legacy?: string; fallback?: string }
-  > = {
+  const files: Record<string, { file: string; fallback?: string }> = {
     [virtual("config")]: {
       file: options.config ?? "start.config.ts",
-      legacy: options.config ? undefined : "app.config.ts",
     },
     [virtual("translations")]: {
       file: options.translations ?? "start.translations.ts",
-      legacy: options.translations ? undefined : "app.translations.ts",
       fallback: options.translations
         ? undefined
         : `export { defaultTranslations as translations } from "${PACKAGE}/app/default-translations";`,
@@ -220,15 +215,8 @@ export function start(
     resolveId(id) {
       if (Object.hasOwn(generated, id)) return loaded(id);
       if (!Object.hasOwn(files, id)) return null;
-      const { file, legacy, fallback } = files[id];
-      let absolute = path.resolve(root, file);
-      if (legacy && !existsSync(absolute)) {
-        const old = path.resolve(root, legacy);
-        if (existsSync(old)) {
-          warnLegacy(legacy, file);
-          absolute = old;
-        }
-      }
+      const { file, fallback } = files[id];
+      const absolute = path.resolve(root, file);
       if (fallback !== undefined && !existsSync(absolute)) return loaded(id);
       return this.resolve(absolute);
     },
@@ -240,18 +228,6 @@ export function start(
       return null;
     },
   };
-}
-
-// The files were named `app.*` up to 0.2.0. The old names still resolve, for
-// one release, so an upgrade does not break the build before the rename.
-const warnedLegacy = new Set<string>();
-
-function warnLegacy(legacy: string, file: string) {
-  if (warnedLegacy.has(legacy)) return;
-  warnedLegacy.add(legacy);
-  console.warn(
-    `${PACKAGE}: ${legacy} is deprecated and will stop being read in the next release. Rename it to ${file}.`,
-  );
 }
 
 // Two configs resolved at once (a restart racing the first start) would each
