@@ -39,8 +39,7 @@ the table says. A feature left off is replaced by a stand-in that imports
 nothing, so its dependencies need not be installed and never reach a bundle.
 
 The files were named `app.config.ts` and `app.translations.ts` up to 0.2.0.
-Until the next release the plugin still reads those when the `start.*` file is
-missing, and warns that they should be renamed.
+The plugin no longer reads those names: rename them to the `start.*` ones.
 
 The plugin also excludes the package from Vite's dependency pre-bundling
 (it imports the virtual modules, which only the plugin resolves), pre-bundles
