@@ -84,7 +84,6 @@ declare module "@fransek/start/app/register" {
 | `locales`              | no       | `{ [locale]: { label, ogLocale } }`. Default: `{ en: { label: "English", ogLocale: "en_US" } }`. |
 | `defaultLocale`        | no       | Default: the first of `locales`.                                                                 |
 | `nonLocalizedPrefixes` | no       | Paths outside the localized page tree. Default: `["/api"]`. See [i18n](i18n.md).                 |
-| `sitemapPaths`         | no       | The pages `/sitemap.xml` lists, without a locale prefix. Default: `["/"]`. See [SEO](seo.md).    |
 
 The web app manifest is not configured here: `manifestHandler` in
 [SEO](seo.md#sitemap-robotstxt-and-the-web-app-manifest) reads `name` and

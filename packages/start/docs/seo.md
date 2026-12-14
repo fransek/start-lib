@@ -70,7 +70,8 @@ The URL comes from the route match, so it never carries search params.
 ## Sitemap, robots.txt and the web app manifest
 
 Each is a server route of the application's own, which hands its `GET` to a
-handler from the package. Both templates ship the sitemap and robots.txt:
+handler from the package; both templates ship all three. Each handler takes
+its options when the route is declared:
 
 ```ts
 // src/routes/sitemap[.]xml.ts
@@ -78,17 +79,17 @@ import { sitemapHandler } from "@fransek/start/seo";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/sitemap.xml")({
-  server: { handlers: { GET: sitemapHandler } },
+  server: { handlers: { GET: sitemapHandler({ paths: ["/", "/about"] }) } },
 });
 ```
 
-- `sitemapHandler`: the config's `sitemapPaths`, one entry per locale per
-  path, at the origin the request was made to. List the paths without a locale
-  prefix, and leave out what is `noindex` and what is unbounded (one page per
-  user). The full template's `e2e/seo.spec.ts` requests every page it lists, so
+- `sitemapHandler({ paths })`: one entry per locale per path, at the origin
+  the request was made to, each listing every locale as an alternate, which
+  Google requires to be reciprocal. List the paths without a locale prefix,
+  and leave out what is `noindex` and what is unbounded (one page per user). The full template's `e2e/seo.spec.ts` requests every page it lists, so
   a page removed without its entry fails there.
-- `robotsHandler`: allows everything but `/api/`, and points at
-  `/sitemap.xml`. Serve it from `src/routes/robots[.]txt.ts`.
+- `robotsHandler({ disallow? })`: allows everything but the `disallow`
+  prefixes (default `["/api/"]`), and points at `/sitemap.xml`. Serve it from `src/routes/robots[.]txt.ts`.
 - `manifestHandler(options)`: the web app manifest, for
   `src/routes/site[.]webmanifest.ts`. The name and short name come from the
   config, in the default locale, since an installed app keeps one name. The
@@ -107,12 +108,12 @@ export const Route = createFileRoute("/sitemap.xml")({
   `themeColor` defaults to the config's `theme.browserColor` for its
   `defaultMode` (light when that is `auto`), `backgroundColor` to `themeColor`
   and `display` to `standalone`. Link it from the root route's head with
-  `{ rel: "manifest", href: "/site.webmanifest" }`. The templates ship no
-  manifest, because they ship no icons.
+  `{ rel: "manifest", href: "/site.webmanifest" }`. The templates ship
+  placeholder icons in `public/`, with the favicon links beside it.
 
 All three answer with `Cache-Control: public, s-maxage=3600`, so the CDN
 answers crawlers and the body changes only on deploy. `buildSitemap(origin,
-paths)`, `buildRobots(origin)` and `buildManifest(options)` return the bodies,
+paths)`, `buildRobots(origin, options)` and `buildManifest(options)` return the bodies,
 for an application that serves them differently.
 
 The paths have a file extension, so the [locale middleware](i18n.md#how-urls-work)

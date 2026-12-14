@@ -21,6 +21,12 @@ left out until you add it, below.
   layers, and which may import which, which `pnpm lint` enforces.
 - `start.config.ts` — the app's name and theme, and the `Register` that types
   the package against this app.
+- `public/` — the favicons and app icons, placeholders to replace under the
+  same names. The root route links them, and `src/routes/site[.]webmanifest.ts`
+  lists the app icons.
+- `src/routes/robots[.]txt.ts`, `sitemap[.]xml.ts` and `site[.]webmanifest.ts`
+  — served by handlers from `@fransek/start/seo`. Add a public page's path to
+  the sitemap's `paths`.
 - `src/modules/` — features, one folder each, from the view down to the
   controller and service. `greeting` is the example: the home page's
   greeting, its API and its tests. `header` and `getting-started` are

@@ -21,5 +21,4 @@ export default defineConfig({
   defaultLocale: "en",
   // The Hono app, including Better Auth, is mounted here.
   nonLocalizedPrefixes: ["/api"],
-  sitemapPaths: ["/"],
 });

@@ -59,6 +59,12 @@ use the same container, with a database of their own.
 - `start.config.ts` — the app's name, locales and theme, and the `Register`
   that types the package against this app.
 - `start.translations.ts` — the strings the package shows a user, per locale.
+- `public/` — the favicons and app icons, placeholders to replace under the
+  same names. The root route links them, and `src/routes/site[.]webmanifest.ts`
+  lists the app icons.
+- `src/routes/robots[.]txt.ts`, `sitemap[.]xml.ts` and `site[.]webmanifest.ts`
+  — served by handlers from `@fransek/start/seo`. Add a public page's path to
+  the sitemap's `paths`.
 - `src/modules/` — features, one folder each, from the view down to the
   repository. `todos` is the example, with every layer and its tests: a
   signed-in user's list, stored in Postgres, with its state in a
