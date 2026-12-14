@@ -1,24 +1,22 @@
+import { Field, Form, FormState } from "@fransek/form";
+import { zodValidator } from "@fransek/form/zod";
 import type { LoaderData } from "@fransek/start/api";
 import { useDataOrThrow } from "@fransek/start/api";
-import {
-  authClient,
-  processAuthRequest,
-  useReloadSession,
-} from "@fransek/start/auth";
+import { useReloadSession } from "@fransek/start/auth";
 import { useLocale } from "@fransek/start/i18n";
 import type { ModuleProps } from "@fransek/start/module";
 import { createModule } from "@fransek/start/module";
-import { toast } from "@fransek/start/toast";
 import { Alert } from "@fransek/ui/alert";
 import { Button, buttonStyles } from "@fransek/ui/button";
 import { Card } from "@fransek/ui/card";
 import { Input } from "@fransek/ui/input";
 import { cn, mergeProps } from "@fransek/ui/utils";
 import { Link, useRouter } from "@tanstack/react-router";
-import type { SubmitEvent } from "react";
-import { useState } from "react";
+import { useStore } from "dharma-react/useStore";
 import client from "./lib/client";
-import { authErrorMessages, useAuthTranslations } from "./lib/translations";
+import { authSchema } from "./lib/schemas";
+import { authStore, setEmail, setName, setPassword, submit } from "./lib/store";
+import { useAuthTranslations } from "./lib/translations";
 
 export const authModes = ["sign-in", "sign-up", "forgot-password"] as const;
 export type AuthMode = (typeof authModes)[number];
@@ -51,10 +49,7 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
     requestedMode === "forgot-password" && !features.passwordReset
       ? "sign-in"
       : requestedMode;
-  const [pending, setPending] = useState(false);
-  // Tagged with its mode rather than cleared on a switch: back and forward
-  // change the mode without a click to clear it in.
-  const [notice, setNotice] = useState<{ mode: AuthMode; text: string }>();
+  const { name, email, password, notice } = useStore(authStore);
   const signingUp = mode === "sign-up";
   const forgotPassword = mode === "forgot-password";
   const copy = {
@@ -79,54 +74,12 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
     "self-center",
   );
 
-  async function requestPasswordReset(email: string) {
-    // Where the emailed link leads, by way of Better Auth, which adds the
-    // token to it.
-    const redirectTo = router.buildLocation({
+  async function handleSubmit() {
+    const resetRedirect = router.buildLocation({
       to: "/$locale/reset-password",
       params: { locale },
     }).href;
-
-    setPending(true);
-    // Succeeds whether or not the address has an account, so the form cannot
-    // be used to find out which addresses do.
-    const [error] = await processAuthRequest(
-      authClient.requestPasswordReset({ email, redirectTo }),
-      { description: t.requestingReset },
-    );
-    setPending(false);
-
-    if (error) return toast.error(error);
-    setNotice({ mode, text: t.resetLinkSent });
-  }
-
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const email = String(form.get("email"));
-    if (forgotPassword) return requestPasswordReset(email);
-    const password = String(form.get("password"));
-
-    setPending(true);
-    const [error, session] = signingUp
-      ? await processAuthRequest(
-          authClient.signUp.email({
-            email,
-            password,
-            name: String(form.get("name")),
-          }),
-          { description: t.signingUp, messagesByCode: authErrorMessages },
-        )
-      : await processAuthRequest(authClient.signIn.email({ email, password }), {
-          description: t.signingIn,
-          messagesByCode: authErrorMessages,
-        });
-    setPending(false);
-
-    if (error) return toast.error(error);
-    // Where email verification is on, signing up sends a link and signs no
-    // one in until it is followed.
-    if (!session.token) return setNotice({ mode, text: t.checkEmail });
+    if (!(await submit(mode, resetRedirect))) return;
     await reloadSession(
       returnTo ? { href: returnTo } : { to: "/$locale", params: { locale } },
     );
@@ -146,37 +99,90 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
             <Alert.Description>{notice.text}</Alert.Description>
           </Alert>
         )}
-        <form
+        <Form
+          noValidate
           className="flex flex-col gap-4"
-          onSubmit={(event) => void handleSubmit(event)}
+          onSubmit={handleSubmit}
         >
           {signingUp && (
-            <Input label={t.name} name="name" autoComplete="name" required />
+            <Field
+              state={name}
+              onChange={setName}
+              validation={{ onChange: zodValidator(authSchema.name) }}
+            >
+              {(field) => (
+                <Input
+                  label={t.name}
+                  autoComplete="name"
+                  value={field.value}
+                  onValueChange={field.handleChange}
+                  onBlur={field.handleBlur}
+                  ref={field.focusRef}
+                  errorMessage={field.errorMessage}
+                  invalid={!!field.errorMessage}
+                />
+              )}
+            </Field>
           )}
-          <Input
-            label={t.email}
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-          />
+          <Field
+            state={email}
+            onChange={setEmail}
+            validation={{ onChange: zodValidator(authSchema.email) }}
+          >
+            {(field) => (
+              <Input
+                label={t.email}
+                type="email"
+                autoComplete="email"
+                value={field.value}
+                onValueChange={field.handleChange}
+                onBlur={field.handleBlur}
+                ref={field.focusRef}
+                errorMessage={field.errorMessage}
+                invalid={!!field.errorMessage}
+              />
+            )}
+          </Field>
           {!forgotPassword && (
-            <Input
-              label={t.password}
-              name="password"
-              type="password"
-              autoComplete={signingUp ? "new-password" : "current-password"}
-              description={signingUp ? t.passwordHint : undefined}
-              minLength={8}
-              required
-            />
+            <Field
+              state={password}
+              onChange={setPassword}
+              validation={{
+                onChange: zodValidator(
+                  signingUp ? authSchema.newPassword : authSchema.password,
+                ),
+              }}
+            >
+              {(field) => (
+                <Input
+                  label={t.password}
+                  type="password"
+                  autoComplete={signingUp ? "new-password" : "current-password"}
+                  description={signingUp ? t.passwordHint : undefined}
+                  value={field.value}
+                  onValueChange={field.handleChange}
+                  onBlur={field.handleBlur}
+                  ref={field.focusRef}
+                  errorMessage={field.errorMessage}
+                  invalid={!!field.errorMessage}
+                />
+              )}
+            </Field>
           )}
-          <Button type="submit" disabled={pending} className="mt-2 w-full">
-            {copy.submit}
-          </Button>
-        </form>
-        {/* The same page with another mode keeps the form mounted, so what was
-            typed in the email field carries over. */}
+          <FormState>
+            {({ isSubmitting }) => (
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="mt-2 w-full"
+              >
+                {copy.submit}
+              </Button>
+            )}
+          </FormState>
+        </Form>
+        {/* The same page with another mode keeps the store, so what was typed
+            in the email field carries over. */}
         <div className="flex flex-col items-center">
           <Link
             to="/$locale/sign-in"

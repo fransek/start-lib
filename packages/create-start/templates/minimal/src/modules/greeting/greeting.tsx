@@ -1,3 +1,5 @@
+import { createFieldState, Field, Form } from "@fransek/form";
+import { zodValidator } from "@fransek/form/zod";
 import type { LoaderData } from "@fransek/start/api";
 import { useData } from "@fransek/start/api";
 import type { ModuleProps } from "@fransek/start/module";
@@ -6,7 +8,6 @@ import { Alert } from "@fransek/ui/alert";
 import { Button } from "@fransek/ui/button";
 import { Input } from "@fransek/ui/input";
 import { mergeProps } from "@fransek/ui/utils";
-import type { SubmitEvent } from "react";
 import { useState } from "react";
 import client from "./lib/client";
 import { useGreetingTranslations } from "./lib/translations";
@@ -23,18 +24,8 @@ function Greeting({ data, onGreet, ...props }: GreetingProps) {
   // Handled here rather than thrown: "error" is a name a visitor asks for, and
   // the form should stay on screen to ask for another.
   const [error, greeting] = useData(data);
-  const [name, setName] = useState("");
-  const [nameError, setNameError] = useState<string>();
-
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const parsed = greetingQuerySchema.shape.name.safeParse(name);
-    if (!parsed.success) {
-      return setNameError(parsed.error.issues[0]?.message);
-    }
-    setNameError(undefined);
-    onGreet(parsed.data);
-  }
+  // Component state, not a store: nothing outside this form reads it.
+  const [name, setName] = useState(createFieldState(""));
 
   return (
     <section
@@ -53,30 +44,42 @@ function Greeting({ data, onGreet, ...props }: GreetingProps) {
       ) : (
         <p className="max-w-xl body text-balance text-body">{t.description}</p>
       )}
-      <form
+      <Form
         noValidate
-        onSubmit={handleSubmit}
+        onSubmit={() => onGreet(name.value.trim())}
         className="flex w-full max-w-md flex-col items-center gap-3"
       >
-        <Input
-          aria-label={t.nameLabel}
-          placeholder={t.namePlaceholder}
-          value={name}
-          onValueChange={setName}
-          maxLength={MAX_NAME_LENGTH}
-          errorMessage={nameError}
-          invalid={!!nameError}
-          fieldProps={{ className: "w-full text-left" }}
-          rightSlot={
-            <Button type="submit" className="whitespace-nowrap">
-              {t.greet}
-            </Button>
-          }
-        />
+        <Field
+          state={name}
+          onChange={setName}
+          validation={{
+            onSubmit: zodValidator(greetingQuerySchema.shape.name),
+          }}
+        >
+          {(field) => (
+            <Input
+              aria-label={t.nameLabel}
+              placeholder={t.namePlaceholder}
+              value={field.value}
+              onValueChange={field.handleChange}
+              onBlur={field.handleBlur}
+              ref={field.focusRef}
+              maxLength={MAX_NAME_LENGTH}
+              errorMessage={field.errorMessage}
+              invalid={!!field.errorMessage}
+              fieldProps={{ className: "w-full text-left" }}
+              rightSlot={
+                <Button type="submit" className="whitespace-nowrap">
+                  {t.greet}
+                </Button>
+              }
+            />
+          )}
+        </Field>
         <Button variant="link" size="sm" onClick={() => onGreet("error")}>
           {t.tryError}
         </Button>
-      </form>
+      </Form>
     </section>
   );
 }
