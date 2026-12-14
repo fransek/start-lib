@@ -12,13 +12,11 @@ components the package renders everywhere else.
 
 ```tsx
 // src/modules/todos/todos.tsx
-import { useData, type LoaderData } from "@fransek/start/api";
+import { useData } from "@fransek/start/api";
 import { createModule, type ModuleProps } from "@fransek/start/module";
 import { getTodos } from "./api";
 
-type TodosProps = ModuleProps<"section"> & {
-  data: LoaderData<typeof getTodos>;
-};
+type TodosProps = ModuleProps<"section", typeof getTodos>;
 
 function Todos({ data, ...props }: TodosProps) {
   const [error, todos] = useData(data);
@@ -139,7 +137,9 @@ and the package's own otherwise:
 
 ## Prop types
 
-- `ModuleProps<TElement>`: what every module and component accepts:
-  `className`, `data-testid`, `data-analyticsid` and `ref`.
+- `ModuleProps<TElement, TLoader?>`: what every module and component
+  accepts: `className`, `data-testid`, `data-analyticsid` and `ref`. Given
+  the module's loader (`typeof getTodos`), it also has the `data` prop,
+  typed `LoaderData<TLoader>`.
 - `ComponentProps<TElement>`: `ModuleProps` plus everything the element
   accepts, for a presentational component that stands in for one.

@@ -1,6 +1,5 @@
 import { Field, Form, FormState } from "@fransek/form";
 import { zodValidator } from "@fransek/form/zod";
-import type { LoaderData } from "@fransek/start/api";
 import { useDataOrThrow } from "@fransek/start/api";
 import { useReloadSession } from "@fransek/start/auth";
 import { useLocale } from "@fransek/start/i18n";
@@ -21,9 +20,10 @@ import { useAuthTranslations } from "./lib/translations";
 export const authModes = ["sign-in", "sign-up", "forgot-password"] as const;
 export type AuthMode = (typeof authModes)[number];
 
-export interface AuthProps extends ModuleProps<"div"> {
-  /** Which optional paths the deployment offers, from `Auth.loader`. */
-  data: LoaderData<typeof client.getFeatures>;
+export interface AuthProps extends ModuleProps<
+  "div",
+  typeof client.getFeatures
+> {
   /** The form to show. The page keeps it in the URL, so each has its own link. */
   mode: AuthMode;
   /**
