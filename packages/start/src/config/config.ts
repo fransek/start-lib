@@ -56,28 +56,17 @@ export interface AppConfigInput<TLocale extends string> {
    * not. Default: `["/api"]`.
    */
   nonLocalizedPrefixes?: readonly `/${string}`[];
-  /**
-   * The pages `/sitemap.xml` lists, as paths without a locale prefix; each is
-   * listed once per locale. Hand-kept rather than derived from the route tree,
-   * because a route's path says nothing about whether a crawler should have it:
-   * leave out what is `noindex` (sign-in, password reset) and what is unbounded
-   * (one page per user). Nothing fails when a page is added and not listed
-   * here; a path left behind by a removed page fails the end-to-end suite,
-   * which requests every page the sitemap lists. Default: `["/"]`.
-   */
-  sitemapPaths?: readonly `/${string}`[];
 }
 
 /** The application's config with every default filled in, as the package reads it. */
 export interface AppConfig<TLocale extends string> extends Omit<
   AppConfigInput<TLocale>,
-  "name" | "locales" | "defaultLocale" | "nonLocalizedPrefixes" | "sitemapPaths"
+  "name" | "locales" | "defaultLocale" | "nonLocalizedPrefixes"
 > {
   name: Record<TLocale, string>;
   locales: Record<TLocale, LocaleConfig>;
   defaultLocale: TLocale;
   nonLocalizedPrefixes: readonly `/${string}`[];
-  sitemapPaths: readonly `/${string}`[];
 }
 
 const DEFAULT_LOCALES = { en: { label: "English", ogLocale: "en_US" } };
@@ -107,6 +96,5 @@ export function defineConfig<const TLocale extends string = "en">(
     locales,
     defaultLocale: input.defaultLocale ?? keys[0],
     nonLocalizedPrefixes: input.nonLocalizedPrefixes ?? ["/api"],
-    sitemapPaths: input.sitemapPaths ?? ["/"],
   };
 }

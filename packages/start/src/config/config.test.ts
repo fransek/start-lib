@@ -19,7 +19,6 @@ describe("defineConfig", () => {
     expect(config.defaultLocale).toBe("en");
     expect(config.name).toEqual({ en: "App" });
     expect(config.nonLocalizedPrefixes).toEqual(["/api"]);
-    expect(config.sitemapPaths).toEqual(["/"]);
     expectTypeOf(config.defaultLocale).toEqualTypeOf<"en">();
   });
 
@@ -48,13 +47,11 @@ describe("defineConfig", () => {
       },
       defaultLocale: "sv",
       nonLocalizedPrefixes: ["/api", "/webhooks"],
-      sitemapPaths: ["/", "/about"],
     });
 
     expect(config.defaultLocale).toBe("sv");
     expect(config.name).toEqual({ en: "App", sv: "Appen" });
     expect(config.nonLocalizedPrefixes).toEqual(["/api", "/webhooks"]);
-    expect(config.sitemapPaths).toEqual(["/", "/about"]);
   });
 
   it("requires a name for every locale when given one per locale", () => {

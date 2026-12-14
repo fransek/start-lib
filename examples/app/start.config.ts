@@ -10,7 +10,6 @@ const config = defineConfig({
   locales: { en: { label: "English", ogLocale: "en_US" } },
   defaultLocale: "en",
   nonLocalizedPrefixes: ["/api"],
-  sitemapPaths: ["/"],
 });
 
 export default config;

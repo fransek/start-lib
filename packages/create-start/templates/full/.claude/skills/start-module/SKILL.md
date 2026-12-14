@@ -492,8 +492,8 @@ Outside it, which is the whole cost:
 8. Its controller mounted in `src/server/app.ts`.
 9. Its page, with a `seo` head and, if it needs a session, a `beforeLoad`
    redirect.
-10. Its public pages in `sitemapPaths` in `start.config.ts`, if crawlers should
-    find them.
+10. Its public pages in `src/routes/sitemap[.]xml.ts`, if crawlers should find
+    them.
 
 Then run the `typecheck` and `build` scripts; the build regenerates
 `src/routeTree.gen.ts`.
@@ -515,7 +515,7 @@ since translations read the `$locale` param.
 ## Removing a module
 
 Delete `src/modules/<name>/` and its page, unmount its controller, remove its
-`sitemapPaths` entries and any cache tags, remove its tables and generate a
+sitemap entries and any cache tags, remove its tables and generate a
 migration (drop them in a later deploy than the one that stops reading
 them), and delete anything in `src/shared` or `src/components` that only it
 used. Typecheck catches the page and links; nothing catches the rest.
