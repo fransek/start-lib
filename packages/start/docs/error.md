@@ -148,7 +148,7 @@ export type AppType = typeof routes;
   without logging it.
 - `payloadTooLargeHandler` is the `onError` for Hono's `bodyLimit`.
 
-All three set the `x-error-id` header, as [`jsonResponse`](api.md) does.
+All three set the `x-error-id` header, as [`response.json`](api.md) does.
 
 ## Schemas and types
 

@@ -70,26 +70,26 @@ of these, which is what makes the client's response union, and so
 
 ```ts
 import { validatePayload } from "@fransek/start/api";
-import { emptyResponse, jsonResponse } from "@fransek/start/api/response";
+import { response } from "@fransek/start/api/response";
 import { Hono } from "hono";
 import z from "zod";
 
 const createTodoSchema = z.object({ title: z.string().min(1) });
 
 export const todosController = new Hono()
-  .get("/", async (c) => jsonResponse(c, await getTodos()))
+  .get("/", async (c) => response.json(c, await getTodos()))
   .post("/", validatePayload("json", createTodoSchema), async (c) =>
-    jsonResponse(c, await createTodo(c.req.valid("json").title), 201),
+    response.json(c, await createTodo(c.req.valid("json").title), 201),
   )
   .delete("/:id", async (c) =>
-    emptyResponse(c, await deleteTodo(c.req.param("id"))),
+    response.empty(c, await deleteTodo(c.req.param("id"))),
   );
 ```
 
-- `jsonResponse(c, result, status?)`: the data as JSON, or the error's
+- `response.json(c, result, status?)`: the data as JSON, or the error's
   `response()` under the status its type maps to.
-- `textResponse(c, result, status?)`: a `text/plain` success.
-- `emptyResponse(c, result, status?)`: a bodyless 204. The success side must be
+- `response.text(c, result, status?)`: a `text/plain` success.
+- `response.empty(c, result, status?)`: a bodyless 204. The success side must be
   `void` or `null`, so a service that still returns a payload is a type error.
 
 A failure is always JSON, whichever is used, and carries the `x-error-id`

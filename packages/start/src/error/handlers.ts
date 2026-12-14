@@ -28,7 +28,7 @@ export const errorHandler = (err: Error | HTTPResponseError, c: Context) => {
     ? err.status
     : mapErrorTypeToStatus(appError.type);
 
-  // The header `jsonResponse` sets, so a thrown error correlates like a
+  // The header `response.json` sets, so a thrown error correlates like a
   // returned one — without it every one reports `errorId: null`.
   c.res.headers.set(ERROR_ID_HEADER, appError.id);
   return c.json(appError.response(), status);

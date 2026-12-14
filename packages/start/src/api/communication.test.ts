@@ -16,7 +16,7 @@ import {
   mapErrorTypeToStatus,
   mapStatusToErrorType,
 } from "./communication";
-import { emptyResponse, jsonResponse, textResponse } from "./response";
+import { response } from "./response";
 
 /**
  * Reading a response that has already arrived. `invokeRPC` is the only way in:
@@ -33,7 +33,7 @@ const apiResponse = (body: unknown, status: number) =>
     headers: { "content-type": "application/json" },
   }) as unknown as ApiResponse;
 
-/** A bodyless response, as `emptyResponse` produces. */
+/** A bodyless response, as `response.empty` produces. */
 const contentlessResponse = (status: number) =>
   new Response(null, { status }) as unknown as ApiResponse;
 
@@ -82,12 +82,12 @@ describe("mapStatusToErrorType", () => {
   });
 });
 
-describe("jsonResponse", () => {
+describe("response.json", () => {
   const app = new Hono()
-    .get("/todos", (c) => jsonResponse(c, Result.ok({ todos: [] })))
-    .post("/todos", (c) => jsonResponse(c, Result.ok({ id: 1 }), 201))
+    .get("/todos", (c) => response.json(c, Result.ok({ todos: [] })))
+    .post("/todos", (c) => response.json(c, Result.ok({ id: 1 }), 201))
     .get("/missing", (c) =>
-      jsonResponse(
+      response.json(
         c,
         Result.err(
           new AppError("No todo with id 7", AppError.Type.NOT_FOUND, {
@@ -125,11 +125,11 @@ describe("jsonResponse", () => {
   });
 });
 
-describe("emptyResponse", () => {
+describe("response.empty", () => {
   const app = new Hono()
-    .delete("/todos/:id", (c) => emptyResponse(c, Result.ok()))
+    .delete("/todos/:id", (c) => response.empty(c, Result.ok()))
     .delete("/gone/:id", (c) =>
-      emptyResponse(
+      response.empty(
         c,
         Result.err(
           new AppError("No todo with id 7", AppError.Type.NOT_FOUND, {
@@ -147,7 +147,7 @@ describe("emptyResponse", () => {
     expect(await res.text()).toBe("");
   });
 
-  it("serializes a failure exactly as `jsonResponse` does", async () => {
+  it("serializes a failure exactly as `response.json` does", async () => {
     const res = await app.request("/gone/7", { method: "DELETE" });
 
     expect(res.status).toBe(404);
@@ -160,12 +160,12 @@ describe("emptyResponse", () => {
   });
 });
 
-describe("textResponse", () => {
+describe("response.text", () => {
   const app = new Hono()
-    .get("/greeting", (c) => textResponse(c, Result.ok("Hello, world!")))
-    .get("/created", (c) => textResponse(c, Result.ok("Made it"), 201))
+    .get("/greeting", (c) => response.text(c, Result.ok("Hello, world!")))
+    .get("/created", (c) => response.text(c, Result.ok("Made it"), 201))
     .get("/missing", (c) =>
-      textResponse(
+      response.text(
         c,
         Result.err(
           new AppError("No greeting", AppError.Type.NOT_FOUND, {
@@ -195,7 +195,7 @@ describe("textResponse", () => {
     expect(data).toBe("Made it");
   });
 
-  it("serializes a failure as JSON, exactly as `jsonResponse` does", async () => {
+  it("serializes a failure as JSON, exactly as `response.json` does", async () => {
     const res = await app.request("/missing");
 
     expect(res.status).toBe(404);

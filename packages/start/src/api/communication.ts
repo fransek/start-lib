@@ -125,7 +125,7 @@ const parseMediaType = (contentType: string | null) =>
  * instead of catching. A failure is rebuilt into the `AppError` the server
  * reported, or typed from its status when no server reported one; a success
  * body that will not parse becomes a `CLIENT` error. The body is
- * read as whatever the response's media type declares, so a `textResponse`
+ * read as whatever the response's media type declares, so a `response.text`
  * route resolves to its string and a bodyless success to `null`.
  */
 async function processResponse<TRes extends ApiResponse>(

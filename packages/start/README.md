@@ -14,7 +14,7 @@ Import from an area's barrel, or from the file that declares the thing:
 ```ts
 import { AppError } from "@fransek/start/error";
 import { ErrorBoundary, Suspense } from "@fransek/start/module";
-import { jsonResponse } from "@fransek/start/api/response";
+import { response } from "@fransek/start/api/response";
 ```
 
 Both tree-shake the same in a production build. A barrel leaves out the

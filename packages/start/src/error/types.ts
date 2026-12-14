@@ -62,8 +62,8 @@ export type SupportedResponseFormat = "json" | "text" | "body";
 
 /**
  * The shape of every response `invokeRPC` can read: JSON from
- * `jsonResponse`, text from `textResponse`, a bodyless success from
- * `emptyResponse`. Deliberately not widened to hono's `ResponseFormat` — that
+ * `response.json`, text from `response.text`, a bodyless success from
+ * `response.empty`. Deliberately not widened to hono's `ResponseFormat` — that
  * is `string`, which would let an `html` or `redirect` route reach `invokeRPC`
  * and fail at runtime instead of at compile time.
  */

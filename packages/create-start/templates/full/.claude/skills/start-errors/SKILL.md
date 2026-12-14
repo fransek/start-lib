@@ -111,8 +111,8 @@ exists.
 1. **Repository / gateway** returns `Result.err(appError)`.
 2. **Service** propagates it, or makes a decision: an empty row set becomes
    a `NOT_FOUND`, say. Repositories never decide that themselves.
-3. **Controller** serializes the result with `jsonResponse(c, result)`
-   (`textResponse` for a string, `emptyResponse` for a bodyless 204), from
+3. **Controller** serializes the result with `response.json(c, result)`
+   (`response.text` for a string, `response.empty` for a bodyless 204), from
    `@fransek/start/api/response`. A failure becomes the error's public
    `response()` under its type's status. Use these on every route: they are
    what make the client's types inferable. Input is validated with
