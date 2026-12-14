@@ -53,7 +53,7 @@ PostHog out.
 ## What is recorded
 
 - **Errors.** `AppError` calls `captureAppError` from its constructor for the
-  [captured types](error.md#types), with its type, severity, operation,
+  [captured types](error.md#types), with its type, severity, description,
   context, validation errors, id and request id as properties. On the server
   it is sent immediately, kept alive with `waitUntil`.
 - **API requests.** `analyticsMiddleware` records an `api_request` event per

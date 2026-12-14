@@ -85,7 +85,7 @@ export function createEventBus<T extends EventMap>({
       () => listener(payload),
       (e) =>
         AppError.fromInternal(e, AppError.Type.TECHNICAL, {
-          operation: "Handling an event",
+          description: "Handling an event",
           context: { event: String(event) },
         }),
     );

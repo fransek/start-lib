@@ -45,7 +45,7 @@ describe("AppError", () => {
     it("keeps the metadata it is given", () => {
       const cause = new Error("Underlying");
       const error = new AppError("Lookup failed", AppError.Type.NOT_FOUND, {
-        operation: "Loading the profile page",
+        description: "Loading the profile page",
         severity: AppError.Severity.WARNING,
         displayMessage: "We could not find that user",
         validationErrors: [{ path: "id", message: "Unknown id" }],
@@ -54,7 +54,7 @@ describe("AppError", () => {
         cause,
       });
 
-      expect(error.operation).toBe("Loading the profile page");
+      expect(error.description).toBe("Loading the profile page");
       expect(error.severity).toBe(AppError.Severity.WARNING);
       expect(error.displayMessage).toBe("We could not find that user");
       expect(error.validationErrors).toEqual([
@@ -109,7 +109,7 @@ describe("AppError", () => {
     it("logs one JSON line with what tracing it back needs", () => {
       const cause = new Error("Connection refused");
       const error = new AppError("Lookup failed", AppError.Type.DATABASE, {
-        operation: "Loading the profile page",
+        description: "Loading the profile page",
         context: { userId: 1 },
         cause,
       });
@@ -123,7 +123,7 @@ describe("AppError", () => {
           id: error.id,
           type: "DATABASE",
           severity: "ERROR",
-          operation: "Loading the profile page",
+          description: "Loading the profile page",
           context: { userId: 1 },
           stack: error.stack,
           cause: {
@@ -242,7 +242,7 @@ describe("AppError", () => {
         displayMessage: "Something went wrong",
         validationErrors: [{ path: "title", message: "Required" }],
         context: { connectionString: "secret" },
-        operation: "Loading todos",
+        description: "Loading todos",
         id: "error-id",
       });
 
@@ -265,7 +265,7 @@ describe("AppError", () => {
 
     it("rebuilds the error the server reported", () => {
       const error = AppError.parseResponse("Status 404", response, {
-        operation: "Deleting a todo",
+        description: "Deleting a todo",
       });
 
       expect(error).toBeInstanceOf(AppError);
@@ -273,7 +273,7 @@ describe("AppError", () => {
       expect(error.type).toBe(AppError.Type.NOT_FOUND);
       expect(error.displayMessage).toBe("Resource not found");
       expect(error.validationErrors).toEqual(response.validationErrors);
-      expect(error.operation).toBe("Deleting a todo");
+      expect(error.description).toBe("Deleting a todo");
     });
 
     it("keeps the server’s id and does not report the error twice", () => {
@@ -289,13 +289,13 @@ describe("AppError", () => {
       const cause = new Error("Connection refused");
 
       const error = AppError.from(cause, AppError.Type.NETWORK, {
-        operation: "Processing request",
+        description: "Processing request",
       });
 
       expect(error.message).toBe("Connection refused");
       expect(error.type).toBe(AppError.Type.NETWORK);
       expect(error.cause).toBe(cause);
-      expect(error.operation).toBe("Processing request");
+      expect(error.description).toBe("Processing request");
     });
 
     it("falls back to the type as the message for an Error without one", () => {

@@ -31,7 +31,7 @@ export const captureAppError = createIsomorphicFn()
         {
           type: error.type,
           severity: error.severity,
-          operation: error.operation,
+          description: error.description,
           validationErrors: error.validationErrors,
           context: error.context,
           id: error.id,
@@ -45,7 +45,7 @@ export const captureAppError = createIsomorphicFn()
       posthog.captureException(error, {
         type: error.type,
         severity: error.severity,
-        operation: error.operation,
+        description: error.description,
         validationErrors: error.validationErrors,
         context: error.context,
         id: error.id,

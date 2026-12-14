@@ -63,7 +63,7 @@ export const authStore = createStore({
               email,
               redirectTo: links.resetPassword,
             }),
-            { operation: "Requesting a password reset" },
+            { description: "Requesting a password reset" },
           );
           if (error) toast.error(error);
           else done(mode, t().resetLinkSent);
@@ -81,7 +81,7 @@ export const authStore = createStore({
                   callbackURL: links.verifyEmail,
                 }),
                 {
-                  operation: "Signing up",
+                  description: "Signing up",
                   messagesByCode: authErrorMessages,
                 },
               )
@@ -104,7 +104,7 @@ export const authStore = createStore({
                   },
                 }),
                 {
-                  operation: "Signing in",
+                  description: "Signing in",
                   messagesByCode: authErrorMessages,
                 },
               );

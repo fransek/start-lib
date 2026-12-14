@@ -23,7 +23,7 @@ export async function userFromRequest(request: Request) {
     // one — a 401 here would tell a signed-in user to sign in again.
     (e) =>
       AppError.from(e, AppError.Type.TECHNICAL, {
-        operation: "Reading session",
+        description: "Reading session",
       }),
   );
   if (error) return Result.err(error);
@@ -50,7 +50,7 @@ export async function getUser() {
         "No request to read a session from",
         AppError.Type.TECHNICAL,
         {
-          operation: "Reading session",
+          description: "Reading session",
         },
       ),
     );
@@ -68,7 +68,7 @@ export async function requireUser() {
   if (!user) {
     return Result.err(
       new AppError("No session", AppError.Type.AUTH, {
-        operation: "Requiring a signed-in user",
+        description: "Requiring a signed-in user",
       }),
     );
   }

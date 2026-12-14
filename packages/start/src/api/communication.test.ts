@@ -225,7 +225,7 @@ describe("reading a response", () => {
     };
 
     const [error, data] = await read(apiResponse(body, 404), {
-      operation: "Deleting a todo",
+      description: "Deleting a todo",
     });
 
     expect(data).toBeNull();
@@ -235,7 +235,7 @@ describe("reading a response", () => {
     expect(error?.validationErrors).toEqual(body.validationErrors);
     expect(error?.id).toBe("server-id");
     expect(error?.message).toBe("Status 404");
-    expect(error?.operation).toBe("Deleting a todo");
+    expect(error?.description).toBe("Deleting a todo");
     expect(captureAppError).not.toHaveBeenCalled();
   });
 
@@ -253,7 +253,7 @@ describe("reading a response", () => {
     const [error] = await read(malformedResponse(200));
 
     expect(error?.type).toBe(AppError.Type.CLIENT);
-    expect(error?.operation).toBe("Parsing response body");
+    expect(error?.description).toBe("Parsing response body");
   });
 
   it.each([
@@ -329,7 +329,7 @@ describe("reading a response", () => {
 
     expect(error?.type).toBe(AppError.Type.TIMEOUT);
     expect(error?.message).toBe("Status 504");
-    expect(error?.operation).toBe("Processing error response");
+    expect(error?.description).toBe("Processing error response");
     expect(error?.context).toEqual({
       route: "/api/feed",
       status: 504,
@@ -421,7 +421,7 @@ describe("invokeRPC", () => {
     expect(data).toBeNull();
     expect(error?.type).toBe(AppError.Type.NETWORK);
     expect(error?.message).toBe("Failed to fetch");
-    expect(error?.operation).toBe("Processing request");
+    expect(error?.description).toBe("Processing request");
     expect(error?.context).toEqual({ route: "/api/todo" });
   });
 });

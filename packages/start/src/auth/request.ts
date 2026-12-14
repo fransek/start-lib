@@ -36,7 +36,7 @@ export async function processAuthRequest<TData>(
 ) {
   const [requestError, res] = await ResultAsync.from(req, (e) =>
     AppError.from(e, AppError.Type.NETWORK, {
-      operation: "Processing auth request",
+      description: "Processing auth request",
       ...errorOptions,
     }),
   );
@@ -54,7 +54,7 @@ export async function processAuthRequest<TData>(
 
     return Result.err(
       new AppError(res.error.message || "Auth request failed", type, {
-        operation: "Processing auth request",
+        description: "Processing auth request",
         // Undefined for an unknown code, so `AppError` falls back to the
         // localized default rather than to English.
         displayMessage: localized && getTranslation(localized),

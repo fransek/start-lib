@@ -46,7 +46,7 @@ attachDatabasePool(db.$client);
  * return await runQuery("Getting todos", db.query.todos.findMany());
  */
 export async function runQuery<TResult>(
-  operation: string,
+  description: string,
   query: Promise<TResult>,
   context?: object,
 ) {
@@ -56,11 +56,11 @@ export async function runQuery<TResult>(
     // The driver's own error says what went wrong; the SQL says where.
     if (e instanceof DrizzleQueryError) {
       return AppError.from(e.cause, errorTypeOf(e.cause), {
-        operation,
+        description,
         context: { ...context, query: e.query },
       });
     }
-    return AppError.from(e, errorTypeOf(e), { operation, context });
+    return AppError.from(e, errorTypeOf(e), { description, context });
   });
 }
 

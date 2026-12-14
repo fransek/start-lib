@@ -34,7 +34,7 @@ async function createTodo(title: string) {
   if (!todo) {
     return Result.err(
       new AppError("Insert returned no rows", AppError.Type.DATABASE, {
-        operation: "Creating todo",
+        description: "Creating todo",
         context: { userId: user.id },
       }),
     );
@@ -72,9 +72,9 @@ async function deleteTodo(id: number) {
   return Result.ok(null);
 }
 
-const notFound = (operation: string, id: number, userId: string) =>
+const notFound = (description: string, id: number, userId: string) =>
   new AppError("Todo not found", AppError.Type.NOT_FOUND, {
-    operation,
+    description,
     context: { id, userId },
   });
 

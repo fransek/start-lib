@@ -54,7 +54,7 @@ export class ErrorBoundary extends React.Component<
 
     this.setState({
       error: AppError.fromInternal(error, AppError.Type.UNKNOWN, {
-        operation: "Unknown",
+        description: "Unknown",
         severity: AppError.Severity.CRITICAL,
       }),
     });

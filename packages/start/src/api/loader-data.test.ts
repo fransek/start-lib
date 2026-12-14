@@ -79,7 +79,7 @@ describe("useData", () => {
     // What the server reported is what the module gets to render.
     expect(error?.displayMessage).toBe("The service is unavailable");
     expect(error?.id).toBe("error-id");
-    expect(error?.operation).toBe("Unwrapping loader data");
+    expect(error?.description).toBe("Unwrapping loader data");
   });
 });
 

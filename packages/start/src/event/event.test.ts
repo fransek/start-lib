@@ -73,7 +73,7 @@ describe("a listener that throws", () => {
     expect(captureAppError).toHaveBeenCalledOnce();
     expect(vi.mocked(captureAppError).mock.calls[0][0]).toMatchObject({
       type: AppError.Type.TECHNICAL,
-      operation: "Handling an event",
+      description: "Handling an event",
       context: { event: "greeted" },
     });
   });
