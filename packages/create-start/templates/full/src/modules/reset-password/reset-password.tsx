@@ -54,7 +54,7 @@ function ResetPassword({ token, ...props }: ResetPasswordProps) {
         {token && (
           <Form
             noValidate
-            className="flex flex-col gap-3"
+            className="flex flex-col gap-4"
             onSubmit={handleSubmit}
           >
             <Field
@@ -74,7 +74,6 @@ function ResetPassword({ token, ...props }: ResetPasswordProps) {
                   ref={field.focusRef}
                   errorMessage={field.errorMessage}
                   invalid={!!field.errorMessage}
-                  fieldProps={{ className: "reserve-field-error" }}
                 />
               )}
             </Field>
@@ -83,7 +82,11 @@ function ResetPassword({ token, ...props }: ResetPasswordProps) {
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full"
+                  className="mt-2 w-full"
+                  // Keeps focus in the field: its blur would show its error
+                  // and push the button out from under the pointer before
+                  // mouseup, losing the click.
+                  onMouseDown={(event) => event.preventDefault()}
                 >
                   {t.submit}
                 </Button>

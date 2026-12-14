@@ -10,18 +10,3 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
-
-/* For a field with a submit button below it: holds one line of room for the
-   field's error and gives it back once the error shows. Without it, the blur
-   that starts a click on the button shows the error, the button moves down
-   before the mouse comes up, and the click is lost. The room is the error's
-   line plus the field's gap-1 above it. */
-@utility reserve-field-error {
-  padding-bottom: calc(
-    var(--spacing) + var(--text-sm) * var(--text-sm--line-height)
-  );
-
-  &[data-invalid] {
-    padding-bottom: 0;
-  }
-}

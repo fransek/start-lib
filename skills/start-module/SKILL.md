@@ -475,10 +475,10 @@ so the store needs no pending flag of its own. The full template's `auth`,
 
 A field that validates `onChange` shows its error on blur, and the blur of a
 click on a submit button below it would push the button out from under the
-pointer and lose the click. Hold one line open for such a field's error until
-it shows, as the full template's `auth` does with the `reserve-field-error`
-utility in its `src/styles.css`. A button beside the input, as in `todos`,
-needs none.
+pointer and lose the click. Give such a button
+`onMouseDown={(event) => event.preventDefault()}`, as the full template's
+`auth` does, so focus stays in the field until the click submits. A button
+beside the input, as in `todos`, needs none.
 
 ## Checklist
 

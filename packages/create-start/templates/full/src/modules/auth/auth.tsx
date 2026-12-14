@@ -107,7 +107,7 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
         )}
         <Form
           noValidate
-          className="flex flex-col gap-3"
+          className="flex flex-col gap-4"
           onSubmit={handleSubmit}
         >
           {signingUp && (
@@ -126,7 +126,6 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
                   ref={field.focusRef}
                   errorMessage={field.errorMessage}
                   invalid={!!field.errorMessage}
-                  fieldProps={{ className: "reserve-field-error" }}
                 />
               )}
             </Field>
@@ -147,7 +146,6 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
                 ref={field.focusRef}
                 errorMessage={field.errorMessage}
                 invalid={!!field.errorMessage}
-                fieldProps={{ className: "reserve-field-error" }}
               />
             )}
           </Field>
@@ -173,14 +171,21 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
                   ref={field.focusRef}
                   errorMessage={field.errorMessage}
                   invalid={!!field.errorMessage}
-                  fieldProps={{ className: "reserve-field-error" }}
                 />
               )}
             </Field>
           )}
           <FormState>
             {({ isSubmitting }) => (
-              <Button type="submit" disabled={isSubmitting} className="w-full">
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="mt-2 w-full"
+                // Keeps focus in the field: its blur would show its error and
+                // push the button out from under the pointer before mouseup,
+                // losing the click. Submitting validates every field anyway.
+                onMouseDown={(event) => event.preventDefault()}
+              >
                 {copy.submit}
               </Button>
             )}
