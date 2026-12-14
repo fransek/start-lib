@@ -1,8 +1,10 @@
 import { createFieldState } from "@fransek/form";
+import { invalidateTags } from "@fransek/start/cache";
 import { AppError } from "@fransek/start/error";
 import { toast } from "@fransek/start/toast";
 import { Result } from "evercatch";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { TODOS_TAG } from "./cache";
 import client from "./client";
 import { createTodosStore } from "./store";
 
@@ -10,6 +12,9 @@ import { createTodosStore } from "./store";
 vi.mock("./client", () => ({
   default: { createTodo: vi.fn(), updateTodo: vi.fn(), deleteTodo: vi.fn() },
 }));
+
+// Observed: which cached loads a write drops is the store's to decide.
+vi.mock("@fransek/start/cache", () => ({ invalidateTags: vi.fn() }));
 
 // Toasts are observed rather than shown: the viewport is the root route's.
 vi.mock("@fransek/start/toast", () => ({ toast: { error: vi.fn() } }));
@@ -123,4 +128,57 @@ describe("deleteTodo", () => {
 
     expect(toast.error).toHaveBeenCalledWith(failure);
   });
+});
+
+describe("cache invalidation", () => {
+  const writes = [
+    {
+      name: "createTodo",
+      mock: client.createTodo,
+      run: (store: ReturnType<typeof createTodosStore>) => {
+        store.actions.setInput(createFieldState("Hello"));
+        return store.actions.createTodo();
+      },
+    },
+    {
+      name: "toggleTodo",
+      mock: client.updateTodo,
+      run: (store: ReturnType<typeof createTodosStore>) =>
+        store.actions.toggleTodo(older),
+    },
+    {
+      name: "deleteTodo",
+      mock: client.deleteTodo,
+      run: (store: ReturnType<typeof createTodosStore>) =>
+        store.actions.deleteTodo(older),
+    },
+  ];
+
+  it.each(writes)(
+    "$name drops the cached list once the server answers",
+    async ({ mock, run }) => {
+      let answer!: (value: unknown) => void;
+      vi.mocked(mock).mockReturnValue(
+        new Promise((resolve) => (answer = resolve)) as never,
+      );
+
+      const pending = run(createTodosStore([older]));
+      expect(invalidateTags).not.toHaveBeenCalled();
+
+      answer(Result.ok({ id: 4, title: "Hello", completed: false }));
+      await pending;
+      expect(invalidateTags).toHaveBeenCalledExactlyOnceWith(TODOS_TAG);
+    },
+  );
+
+  it.each(writes)(
+    "$name drops it after a failure too",
+    async ({ mock, run }) => {
+      vi.mocked(mock).mockResolvedValue(Result.err(failure));
+
+      await run(createTodosStore([older]));
+
+      expect(invalidateTags).toHaveBeenCalledExactlyOnceWith(TODOS_TAG);
+    },
+  );
 });

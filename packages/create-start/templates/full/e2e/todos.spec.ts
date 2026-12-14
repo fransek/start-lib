@@ -88,3 +88,30 @@ test("refuses a signed-out write", async ({ request }) => {
   });
   expect(response.status()).toBe(401);
 });
+
+test("shows a todo added since the list was cached on returning to it", async ({
+  page,
+  user,
+}) => {
+  const nav = page.getByRole("navigation", { name: "Main" });
+  const add = async (title: string) => {
+    await page.getByLabel("New todo").fill(title);
+    await page.getByRole("button", { name: "Add" }).click();
+    await expect(page.getByText(title)).toBeVisible();
+  };
+
+  // The server rendered the first list, so only a navigation home caches it.
+  await page.goto("/");
+  await add(`First from ${user.name}`);
+  await nav.getByRole("link", { name: "Account" }).click();
+  await expect(page).toHaveURL("/account");
+  await nav.getByRole("link", { name: "Home" }).click();
+  await expect(page.getByText(`First from ${user.name}`)).toBeVisible();
+
+  await add(`Second from ${user.name}`);
+  await nav.getByRole("link", { name: "Account" }).click();
+  await expect(page).toHaveURL("/account");
+  await nav.getByRole("link", { name: "Home" }).click();
+
+  await expect(page.getByText(`Second from ${user.name}`)).toBeVisible();
+});
