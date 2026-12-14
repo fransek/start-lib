@@ -181,6 +181,10 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
                 type="submit"
                 disabled={isSubmitting}
                 className="mt-2 w-full"
+                // Keeps focus in the field: its blur would show its error and
+                // push the button out from under the pointer before mouseup,
+                // losing the click. Submitting validates every field anyway.
+                onMouseDown={(event) => event.preventDefault()}
               >
                 {copy.submit}
               </Button>

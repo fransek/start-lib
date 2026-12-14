@@ -83,6 +83,10 @@ function ResetPassword({ token, ...props }: ResetPasswordProps) {
                   type="submit"
                   disabled={isSubmitting}
                   className="mt-2 w-full"
+                  // Keeps focus in the field: its blur would show its error
+                  // and push the button out from under the pointer before
+                  // mouseup, losing the click.
+                  onMouseDown={(event) => event.preventDefault()}
                 >
                   {t.submit}
                 </Button>

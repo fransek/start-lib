@@ -129,10 +129,10 @@ test("says the credentials are wrong when sign-in fails", async ({ page }) => {
 test("explains what is missing before asking the server", async ({ page }) => {
   await page.goto("/en/sign-in?mode=sign-up");
   await page.getByLabel("Email").fill("not an address");
-  // Enter rather than a click: the blur that a click starts with shows the
-  // password's error, which pushes the button out from under the pointer.
+  // A click straight from the invalid field, not Enter: a blur there would
+  // show its error and push the button out from under the pointer.
   await page.getByLabel("Password").fill("short");
-  await page.getByLabel("Password").press("Enter");
+  await page.getByRole("button", { name: "Create account" }).click();
 
   await expect(page.getByText("Enter your name")).toBeVisible();
   await expect(page.getByText("Enter a valid email address")).toBeVisible();

@@ -473,6 +473,13 @@ than the browser's. `<FormState>` knows when an async `onSubmit` is in flight,
 so the store needs no pending flag of its own. The full template's `auth`,
 `reset-password` and `todos` modules are worked examples.
 
+A field that validates `onChange` shows its error on blur, and the blur of a
+click on a submit button below it would push the button out from under the
+pointer and lose the click. Give such a button
+`onMouseDown={(event) => event.preventDefault()}`, as the full template's
+`auth` does, so focus stays in the field until the click submits. A button
+beside the input, as in `todos`, needs none.
+
 ## Checklist
 
 Inside the module:
