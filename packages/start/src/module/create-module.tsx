@@ -56,7 +56,7 @@ export interface ModuleConfigWithLoader<
 export interface ModuleCache<TArgs extends unknown[] = never[]> {
   maxAge: number;
   /**
-   * What the data is about, from `#/shared/cache/tags`: fixed, or worked out
+   * What the data is about, as the app's own tag strings: fixed, or worked out
    * from the loader's arguments to name the one user or scope it is for. A
    * write elsewhere calls `invalidateTags` with what it changed, and an entry
    * sharing a tag is dropped — so list every subject the data shows, not only

@@ -316,8 +316,15 @@ export default createModule(Notes, { loader: client.getNotes });
 ```
 
 Pass `cache: { maxAge, tags }` to `createModule` to reuse loader data in the
-browser for a while; a write elsewhere drops it with `invalidateTags(...)`
-from `@fransek/start/cache`.
+browser for a while, so a hover's preload serves the click and a page returned
+to renders at once. A loader's failures are never kept, and every cache is
+emptied when the session changes. Pick `maxAge` by how the data changes:
+`Infinity` for what is fixed while the page is open (a deployment's features),
+seconds to minutes for what other people or devices change. A write drops the
+entries it made stale with `invalidateTags(...)` from `@fransek/start/cache`,
+after it settles and whether or not it failed. A tag lives in the module that
+writes it (`lib/cache.ts`) until a second module shows that data, then in
+`src/shared/cache/tags.ts`.
 
 **Page**: under `src/routes/$locale/` when the app has more than one locale
 (the full template), otherwise under `src/routes/`. It starts the loader

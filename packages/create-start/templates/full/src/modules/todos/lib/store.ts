@@ -1,10 +1,12 @@
 import type { FieldState } from "@fransek/form";
 import { createFieldState, setErrorMessage } from "@fransek/form";
+import { invalidateTags } from "@fransek/start/cache";
 import type { AppError } from "@fransek/start/error";
 import { toast } from "@fransek/start/toast";
 import { createStore } from "dharma-core/createStore";
 import type { InferOk } from "evercatch";
 import { useMemo } from "react";
+import { TODOS_TAG } from "./cache";
 import client from "./client";
 
 export type Todo = InferOk<typeof client.getTodos>[number];
@@ -39,6 +41,14 @@ export const createTodosStore = (todos: Todo[]) =>
         else toast.error(error);
       };
 
+      // Whether it failed or not: a request that timed out may still have
+      // reached the server, and a reload is all an extra invalidation costs.
+      const write = async <T>(request: Promise<T>) => {
+        const result = await request;
+        invalidateTags(TODOS_TAG);
+        return result;
+      };
+
       return {
         setInput: (input: FieldState<string>) => set({ input }),
         /**
@@ -46,8 +56,8 @@ export const createTodosStore = (todos: Todo[]) =>
          * The form has validated the draft by the time this runs.
          */
         createTodo: async () => {
-          const [error, todo] = await client.createTodo(
-            get().input.value.trim(),
+          const [error, todo] = await write(
+            client.createTodo(get().input.value.trim()),
           );
 
           if (error) return showError(error);
@@ -61,7 +71,7 @@ export const createTodosStore = (todos: Todo[]) =>
           const completed = !todo.completed;
           setCompleted(todo.id, completed);
 
-          const [error] = await client.updateTodo(todo.id, completed);
+          const [error] = await write(client.updateTodo(todo.id, completed));
 
           if (error) {
             showError(error);
@@ -75,7 +85,7 @@ export const createTodosStore = (todos: Todo[]) =>
             todos: state.todos.filter(({ id }) => id !== todo.id),
           }));
 
-          const [error] = await client.deleteTodo(todo.id);
+          const [error] = await write(client.deleteTodo(todo.id));
 
           if (error) {
             showError(error);
