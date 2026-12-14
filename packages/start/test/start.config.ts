@@ -19,6 +19,4 @@ export default defineConfig({
     en: { label: "English", ogLocale: "en_US" },
   },
   defaultLocale: "en",
-  // The Hono app, including Better Auth, is mounted here.
-  nonLocalizedPrefixes: ["/api"],
 });

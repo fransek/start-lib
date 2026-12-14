@@ -46,11 +46,29 @@ describe("defineConfig", () => {
         sv: { label: "Svenska", ogLocale: "sv_SE" },
       },
       defaultLocale: "sv",
-      nonLocalizedPrefixes: ["/api", "/webhooks"],
     });
 
     expect(config.defaultLocale).toBe("sv");
     expect(config.name).toEqual({ en: "App", sv: "Appen" });
+  });
+
+  it("adds the application's prefixes to /api rather than replacing it", () => {
+    const config = defineConfig({
+      ...base,
+      name: "App",
+      nonLocalizedPrefixes: ["/webhooks"],
+    });
+
+    expect(config.nonLocalizedPrefixes).toEqual(["/api", "/webhooks"]);
+  });
+
+  it("lists /api once when the application lists it too", () => {
+    const config = defineConfig({
+      ...base,
+      name: "App",
+      nonLocalizedPrefixes: ["/api", "/webhooks"],
+    });
+
     expect(config.nonLocalizedPrefixes).toEqual(["/api", "/webhooks"]);
   });
 

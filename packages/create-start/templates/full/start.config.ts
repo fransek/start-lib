@@ -11,7 +11,6 @@ const config = defineConfig({
   // app in another language: each page already has a URL per locale.
   locales: { en: { label: "English", ogLocale: "en_US" } },
   defaultLocale: "en",
-  nonLocalizedPrefixes: ["/api"],
 });
 
 export default config;

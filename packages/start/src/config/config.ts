@@ -50,10 +50,10 @@ export interface AppConfigInput<TLocale extends string> {
   /** Used when nothing better can be determined. Default: the first of `locales`. */
   defaultLocale?: NoInfer<TLocale>;
   /**
-   * Path prefixes served outside the localized page tree, so they get no
-   * locale prefix and no locale redirect: the API, and any server route a fork
-   * adds outside it (a webhook, say). `/api/x` matches `/api`, `/apidocs` does
-   * not. Default: `["/api"]`.
+   * Path prefixes served outside the localized page tree besides `/api`, which
+   * is always exempt: any server route the application adds outside it (a
+   * webhook, say). They get no locale prefix and no locale redirect. `/api/x`
+   * matches `/api`, `/apidocs` does not.
    */
   nonLocalizedPrefixes?: readonly `/${string}`[];
 }
@@ -66,8 +66,13 @@ export interface AppConfig<TLocale extends string> extends Omit<
   name: Record<TLocale, string>;
   locales: Record<TLocale, LocaleConfig>;
   defaultLocale: TLocale;
+  /** `/api` followed by the application's own prefixes. */
   nonLocalizedPrefixes: readonly `/${string}`[];
 }
+
+// The package mounts its controllers and Better Auth under it, so an
+// application listing its own prefixes must not lose it.
+const API_PREFIX = "/api";
 
 const DEFAULT_LOCALES = { en: { label: "English", ogLocale: "en_US" } };
 
@@ -95,6 +100,11 @@ export function defineConfig<const TLocale extends string = "en">(
     name,
     locales,
     defaultLocale: input.defaultLocale ?? keys[0],
-    nonLocalizedPrefixes: input.nonLocalizedPrefixes ?? ["/api"],
+    nonLocalizedPrefixes: [
+      API_PREFIX,
+      ...(input.nonLocalizedPrefixes ?? []).filter(
+        (prefix) => prefix !== API_PREFIX,
+      ),
+    ],
   };
 }

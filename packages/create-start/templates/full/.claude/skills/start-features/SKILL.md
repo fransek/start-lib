@@ -175,7 +175,6 @@ With auth on, Better Auth keeps its rate limits there once it is configured.
      sv: { label: "Svenska", ogLocale: "sv_SE" },
    },
    defaultLocale: "en",
-   nonLocalizedPrefixes: ["/api"],
    ```
 
    `name` may stay one string, or take one per locale (`{ en: ..., sv: ... }`).
