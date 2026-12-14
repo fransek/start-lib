@@ -107,7 +107,7 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
         )}
         <Form
           noValidate
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-3"
           onSubmit={handleSubmit}
         >
           {signingUp && (
@@ -126,6 +126,7 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
                   ref={field.focusRef}
                   errorMessage={field.errorMessage}
                   invalid={!!field.errorMessage}
+                  fieldProps={{ className: "reserve-field-error" }}
                 />
               )}
             </Field>
@@ -146,6 +147,7 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
                 ref={field.focusRef}
                 errorMessage={field.errorMessage}
                 invalid={!!field.errorMessage}
+                fieldProps={{ className: "reserve-field-error" }}
               />
             )}
           </Field>
@@ -171,17 +173,14 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
                   ref={field.focusRef}
                   errorMessage={field.errorMessage}
                   invalid={!!field.errorMessage}
+                  fieldProps={{ className: "reserve-field-error" }}
                 />
               )}
             </Field>
           )}
           <FormState>
             {({ isSubmitting }) => (
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="mt-2 w-full"
-              >
+              <Button type="submit" disabled={isSubmitting} className="w-full">
                 {copy.submit}
               </Button>
             )}
