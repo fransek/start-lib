@@ -13,12 +13,12 @@ if (!databaseUrl) {
 const PORT = 3200;
 const BASE_URL = `http://localhost:${PORT}`;
 
-// A password reset needs email, which a production server without Resend
-// cannot send, so its spec runs against the same build in development mode,
-// where email goes to the console instead.
+// A password reset and email verification need email, which a production
+// server without Resend cannot send, so their specs run against the same build
+// in development mode, where email goes to the console instead.
 const EMAIL_PORT = 3201;
 const EMAIL_URL = `http://localhost:${EMAIL_PORT}`;
-const EMAIL_SPEC = /password-reset\.spec\.ts/;
+const EMAIL_SPEC = /(password-reset|verify-email)\.spec\.ts/;
 
 const env = { DATABASE_URL: databaseUrl };
 

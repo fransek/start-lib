@@ -75,11 +75,17 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
   );
 
   async function handleSubmit() {
-    const resetRedirect = router.buildLocation({
-      to: "/$locale/reset-password",
-      params: { locale },
-    }).href;
-    if (!(await submit(mode, resetRedirect))) return;
+    const links = {
+      resetPassword: router.buildLocation({
+        to: "/$locale/reset-password",
+        params: { locale },
+      }).href,
+      verifyEmail: router.buildLocation({
+        to: "/$locale/verify-email",
+        params: { locale },
+      }).href,
+    };
+    if (!(await submit(mode, links))) return;
     await reloadSession(
       returnTo ? { href: returnTo } : { to: "/$locale", params: { locale } },
     );

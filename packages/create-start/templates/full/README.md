@@ -73,7 +73,8 @@ use the same container, with a database of their own.
   signed-in user's list, stored in Postgres, with its state in a
   `dharma-core` store in `lib/store.ts`. `auth` is the sign-in,
   sign-up and forgot-password form, `reset-password` the page the emailed
-  reset link opens, `account` the page only a signed-in user can open, and
+  reset link opens, `verify-email` the page the verification link lands on,
+  `account` the page only a signed-in user can open, and
   `header` and `getting-started` are modules with no API of their own.
 - `src/routes/$locale/` — pages, which start their modules' loaders and lay
   them out. Every page lives under a locale. `account.tsx` shows how a page

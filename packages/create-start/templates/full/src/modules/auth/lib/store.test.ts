@@ -18,6 +18,10 @@ vi.mock("@fransek/start/auth", () => ({
 }));
 vi.mock("@fransek/start/toast", () => ({ toast: { error: vi.fn() } }));
 
+const links = {
+  resetPassword: "/en/reset-password",
+  verifyEmail: "/en/verify-email",
+};
 const failure = new AppError("Refused", AppError.Type.AUTH);
 const signedIn = Result.ok({ token: "token" });
 
@@ -39,29 +43,44 @@ describe("submit", () => {
   it("signs in with the trimmed email and resolves true", async () => {
     vi.mocked(processAuthRequest).mockResolvedValue(signedIn);
 
-    expect(await submit("sign-in", "/en/reset-password")).toBe(true);
+    expect(await submit("sign-in", links)).toBe(true);
     expect(authClient.signIn.email).toHaveBeenCalledWith({
       email: "ada@example.com",
       password: "correct horse",
+      callbackURL: "/en/verify-email",
+      fetchOptions: expect.anything(),
     });
     expect(authStore.get().password.value).toBe("");
+  });
+
+  it("keeps Better Auth from following a sign-in to the verification page", async () => {
+    vi.mocked(processAuthRequest).mockResolvedValue(signedIn);
+
+    await submit("sign-in", links);
+    const [{ fetchOptions }] = vi.mocked(authClient.signIn.email).mock.calls[0];
+    const onSuccess = fetchOptions?.onSuccess as
+      ((context: { data: { redirect: boolean } }) => void) | undefined;
+    const context = { data: { redirect: true } };
+    onSuccess?.(context);
+    expect(context.data.redirect).toBe(false);
   });
 
   it("signs up with the trimmed name", async () => {
     vi.mocked(processAuthRequest).mockResolvedValue(signedIn);
 
-    expect(await submit("sign-up", "/en/reset-password")).toBe(true);
+    expect(await submit("sign-up", links)).toBe(true);
     expect(authClient.signUp.email).toHaveBeenCalledWith({
       email: "ada@example.com",
       password: "correct horse",
       name: "Ada",
+      callbackURL: "/en/verify-email",
     });
   });
 
   it("toasts a failure and keeps what was typed", async () => {
     vi.mocked(processAuthRequest).mockResolvedValue(Result.err(failure));
 
-    expect(await submit("sign-in", "/en/reset-password")).toBe(false);
+    expect(await submit("sign-in", links)).toBe(false);
     expect(toast.error).toHaveBeenCalledWith(failure);
     expect(authStore.get().password.value).toBe("correct horse");
   });
@@ -69,7 +88,7 @@ describe("submit", () => {
   it("asks to check email when sign-up signs no one in", async () => {
     vi.mocked(processAuthRequest).mockResolvedValue(Result.ok({ token: null }));
 
-    expect(await submit("sign-up", "/en/reset-password")).toBe(false);
+    expect(await submit("sign-up", links)).toBe(false);
     expect(authStore.get()).toMatchObject({
       email: { value: " ada@example.com " },
       password: { value: "" },
@@ -80,7 +99,7 @@ describe("submit", () => {
   it("requests a reset link to the given page and keeps the email", async () => {
     vi.mocked(processAuthRequest).mockResolvedValue(Result.ok({}));
 
-    expect(await submit("forgot-password", "/en/reset-password")).toBe(false);
+    expect(await submit("forgot-password", links)).toBe(false);
     expect(authClient.requestPasswordReset).toHaveBeenCalledWith({
       email: "ada@example.com",
       redirectTo: "/en/reset-password",

@@ -7,6 +7,8 @@ import { createStore } from "dharma-core/createStore";
 import type { AuthMode } from "../auth";
 import { authErrorMessages, translations } from "./translations";
 
+export type AuthLinks = { resetPassword: string; verifyEmail: string };
+
 export type AuthState = {
   name: FieldState<string>;
   email: FieldState<string>;
@@ -45,11 +47,12 @@ export const authStore = createStore({
        * Submits the form for `mode`. Resolves true when it signed someone in,
        * which is the caller's cue to reload the session and leave the page.
        *
-       * @param resetRedirect Where the emailed reset link leads, by way of
-       * Better Auth, which adds the token to it. Built by the caller, which
-       * has the router.
+       * @param links Where the emailed links lead, by way of Better Auth,
+       * which checks them first: `resetPassword` gets the reset token added,
+       * `verifyEmail` is where a verification link lands. Built by the
+       * caller, which has the router.
        */
-      submit: async (mode: AuthMode, resetRedirect: string) => {
+      submit: async (mode: AuthMode, links: AuthLinks) => {
         const email = get().email.value.trim();
 
         if (mode === "forgot-password") {
@@ -58,7 +61,7 @@ export const authStore = createStore({
           const [error] = await processAuthRequest(
             authClient.requestPasswordReset({
               email,
-              redirectTo: resetRedirect,
+              redirectTo: links.resetPassword,
             }),
             { description: t().requestingReset },
           );
@@ -75,6 +78,7 @@ export const authStore = createStore({
                   email,
                   password,
                   name: get().name.value.trim(),
+                  callbackURL: links.verifyEmail,
                 }),
                 {
                   description: t().signingUp,
@@ -82,7 +86,23 @@ export const authStore = createStore({
                 },
               )
             : await processAuthRequest(
-                authClient.signIn.email({ email, password }),
+                // With the callback too, since signing in to an unverified
+                // account mails a fresh link.
+                authClient.signIn.email({
+                  email,
+                  password,
+                  callbackURL: links.verifyEmail,
+                  fetchOptions: {
+                    // A successful sign-in answers with `redirect: true` to
+                    // the same callback, which Better Auth's redirect plugin
+                    // would follow, sending a verified user to the
+                    // verification page. This hook runs before the plugin's
+                    // and shares its `data`, and the form navigates itself.
+                    onSuccess: (context) => {
+                      context.data.redirect = false;
+                    },
+                  },
+                }),
                 {
                   description: t().signingIn,
                   messagesByCode: authErrorMessages,
