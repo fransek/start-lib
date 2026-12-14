@@ -11,8 +11,6 @@ features.
 The `start-architecture` skill in `.claude/skills/` is the authority on where
 code belongs: the module layers, what each may do, and which part of `src`
 may import which. Read it before adding or moving feature code.
-`start-review` reviews a diff against it; use it before opening a pull
-request.
 
 ## Commands
 
