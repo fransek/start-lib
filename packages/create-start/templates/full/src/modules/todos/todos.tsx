@@ -1,6 +1,5 @@
 import { Field, Form, FormState } from "@fransek/form";
 import { zodValidator } from "@fransek/form/zod";
-import type { LoaderData } from "@fransek/start/api";
 import { useDataOrThrow } from "@fransek/start/api";
 import { useSession } from "@fransek/start/auth";
 import { useLocale } from "@fransek/start/i18n";
@@ -21,9 +20,7 @@ import { useTodosStore } from "./lib/store";
 import { useTodosTranslations } from "./lib/translations";
 import { createTodoSchema, MAX_TODO_LENGTH } from "./server/schemas";
 
-export interface TodosProps extends ModuleProps<"div"> {
-  data: LoaderData<typeof client.getTodos>;
-}
+export type TodosProps = ModuleProps<"div", typeof client.getTodos>;
 
 function Todos({ data, ...props }: TodosProps) {
   const user = useSession();

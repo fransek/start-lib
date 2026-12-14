@@ -1,6 +1,5 @@
 import { createFieldState, Field, Form } from "@fransek/form";
 import { zodValidator } from "@fransek/form/zod";
-import type { LoaderData } from "@fransek/start/api";
 import { useData } from "@fransek/start/api";
 import type { ModuleProps } from "@fransek/start/module";
 import { createModule } from "@fransek/start/module";
@@ -13,8 +12,10 @@ import client from "./lib/client";
 import { useGreetingTranslations } from "./lib/translations";
 import { greetingQuerySchema, MAX_NAME_LENGTH } from "./server/schemas";
 
-export interface GreetingProps extends ModuleProps<"section"> {
-  data: LoaderData<typeof client.getGreeting>;
+export interface GreetingProps extends ModuleProps<
+  "section",
+  typeof client.getGreeting
+> {
   /** Asks for a greeting for another name; the page owns the URL it lives in. */
   onGreet: (name: string) => void;
 }

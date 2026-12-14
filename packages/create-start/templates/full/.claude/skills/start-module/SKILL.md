@@ -254,7 +254,6 @@ the module shell (error boundary with a localized retry, suspense with the
 loading state) and exposes the loader as `Notes.loader`.
 
 ```tsx
-import type { LoaderData } from "@fransek/start/api";
 import { useDataOrThrow } from "@fransek/start/api";
 import type { AppError } from "@fransek/start/error";
 import type { ModuleProps } from "@fransek/start/module";
@@ -265,9 +264,7 @@ import { useState } from "react";
 import client from "./lib/client";
 import { useNotesTranslations } from "./lib/translations";
 
-export interface NotesProps extends ModuleProps<"section"> {
-  data: LoaderData<typeof client.getNotes>;
-}
+export type NotesProps = ModuleProps<"section", typeof client.getNotes>;
 
 function Notes({ data, ...props }: NotesProps) {
   const t = useNotesTranslations();
