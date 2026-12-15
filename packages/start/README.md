@@ -9,20 +9,22 @@ how to turn it on, and what it exports.
 
 ## Usage
 
-Import from an area's barrel, or from the file that declares the thing:
+Import browser-safe APIs from an area's barrel, and server-only APIs from its
+`server` entry point:
 
 ```ts
 import { AppError } from "@fransek/start/error";
 import { ErrorBoundary, Suspense } from "@fransek/start/module";
-import { response } from "@fransek/start/api/response";
+import { response } from "@fransek/start/api/server";
 ```
 
-Both tree-shake the same in a production build. A barrel leaves out the
-area's server-only files, though, because the dev server does not tree-shake:
-a browser importing a barrel would load them, and they fail there on import.
-Import those by path, as `api/response` above; each barrel names the ones it
-leaves out. `db` and `redis` are server-only throughout, so their barrels are
-whole. The package is ESM only, and needs Vite.
+Server-only entry points are kept separate because the dev server does not
+tree-shake: a browser importing a mixed barrel would load the server modules,
+which fail there on import. Every area follows the same rule:
+`@fransek/start/<area>` for browser-safe exports and
+`@fransek/start/<area>/server` for server-only exports. `db` and `redis` are
+server-only throughout, so import them from their `/server` entry points. The
+package is ESM only, and needs Vite.
 
 ## Setup
 
@@ -109,18 +111,18 @@ An application only needs what it uses. Each feature below is left out until
 it is added, and its dependencies (the optional peer dependencies) need not be
 installed until then.
 
-| Feature   | Turned on by                     | Needs installed                                                     | Environment                           |
-| --------- | -------------------------------- | ------------------------------------------------------------------- | ------------------------------------- |
-| Database  | importing `@fransek/start/db`    | `drizzle-orm`, `pg`, `@vercel/functions`                            | `DATABASE_URL`                        |
-| Auth      | `start({ auth: true })`          | the database's, and `better-auth`                                   | `BETTER_AUTH_SECRET` in production    |
-| Analytics | a PostHog key set at build       | `posthog-js`, `posthog-node`, `@posthog/react`, `@vercel/functions` | `POSTHOG_KEY`, `VITE_POSTHOG_KEY`     |
-| Email     | importing `@fransek/start/email` | `resend`, `react-email`, `@react-email/render`                      | `RESEND_API_KEY`, `EMAIL_FROM`        |
-| Redis     | importing `@fransek/start/redis` | `@upstash/redis`                                                    | `UPSTASH_REDIS_REST_URL` and `_TOKEN` |
-| i18n      | more than one locale             |                                                                     |                                       |
+| Feature   | Turned on by                            | Needs installed                                                     | Environment                           |
+| --------- | --------------------------------------- | ------------------------------------------------------------------- | ------------------------------------- |
+| Database  | importing `@fransek/start/db/server`    | `drizzle-orm`, `pg`, `@vercel/functions`                            | `DATABASE_URL`                        |
+| Auth      | `start({ auth: true })`                 | the database's, and `better-auth`                                   | `BETTER_AUTH_SECRET` in production    |
+| Analytics | a PostHog key set at build              | `posthog-js`, `posthog-node`, `@posthog/react`, `@vercel/functions` | `POSTHOG_KEY`, `VITE_POSTHOG_KEY`     |
+| Email     | importing `@fransek/start/email/server` | `resend`, `react-email`, `@react-email/render`                      | `RESEND_API_KEY`, `EMAIL_FROM`        |
+| Redis     | importing `@fransek/start/redis/server` | `@upstash/redis`                                                    | `UPSTASH_REDIS_REST_URL` and `_TOKEN` |
+| i18n      | more than one locale                    |                                                                     |                                       |
 
 - **Database.** Write the schema in `src/db/schema.ts` and register it as
   `dbSchema: typeof import("./src/db/schema")`. `DATABASE_URL` is checked when
-  `db` is first imported, or at boot with auth on.
+  `db/server` is first imported, or at boot with auth on.
 
   In development the database needs no setup: when the dev server starts
   with `DATABASE_URL` unset and the app has a schema (or auth on), the plugin
@@ -134,7 +136,7 @@ installed until then.
 - **Auth.** With it off, every request is a signed-out visitor's: `getUser`
   answers `null`. With it on, the schema must hold the Better Auth tables
   (see [`examples/app/src/db/schema.ts`](../../examples/app/src/db/schema.ts)),
-  and the application mounts `auth.handler` from `@fransek/start/auth/auth`
+  and the application mounts `auth.handler` from `@fransek/start/auth/server`
   under `/api/auth/*`. Auth sends email through `email`, and keeps its
   rate limits in Redis when it is configured.
 - **Analytics.** On when `POSTHOG_KEY` or `VITE_POSTHOG_KEY` is set where the

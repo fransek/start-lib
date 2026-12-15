@@ -1,6 +1,6 @@
 # Database
 
-`@fransek/start/db`
+`@fransek/start/db/server`
 
 A [Drizzle](https://orm.drizzle.team) client on Postgres, bound to the
 application's schema, and `runQuery`, which turns a driver failure into a
@@ -8,7 +8,7 @@ application's schema, and `runQuery`, which turns a driver failure into a
 
 ## Turning it on
 
-The database is on as soon as something imports `@fransek/start/db`.
+The database is on as soon as something imports `@fransek/start/db/server`.
 
 1. Install `drizzle-orm`, `pg` and `@vercel/functions` (and `drizzle-kit` as a
    dev dependency, for migrations).
@@ -63,7 +63,7 @@ creating one fails, the dev server starts anyway and the database client says
 
 ```ts
 // src/modules/todos/server/repository.ts
-import { db, runQuery } from "@fransek/start/db";
+import { db, runQuery } from "@fransek/start/db/server";
 import { todos } from "#/db/schema";
 import { eq } from "drizzle-orm";
 
@@ -98,7 +98,7 @@ error's id in `x-error-id` when it does not. Both carry
 since anyone can call it.
 
 ```ts
-import { healthController } from "@fransek/start/db";
+import { healthController } from "@fransek/start/db/server";
 
 const routes = app
   .onError(errorHandler)

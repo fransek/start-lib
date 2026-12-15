@@ -33,9 +33,17 @@
       "types": "./dist/analytics/index.d.ts",
       "default": "./dist/analytics/index.js"
     },
+    "./analytics/server": {
+      "types": "./dist/analytics/server.d.ts",
+      "default": "./dist/analytics/server.js"
+    },
     "./api": {
       "types": "./dist/api/index.d.ts",
       "default": "./dist/api/index.js"
+    },
+    "./api/server": {
+      "types": "./dist/api/server.d.ts",
+      "default": "./dist/api/server.js"
     },
     "./app": {
       "types": "./dist/app/index.d.ts",
@@ -44,6 +52,10 @@
     "./auth": {
       "types": "./dist/auth/index.d.ts",
       "default": "./dist/auth/index.js"
+    },
+    "./auth/server": {
+      "types": "./dist/auth/server.d.ts",
+      "default": "./dist/auth/server.js"
     },
     "./cache": {
       "types": "./dist/cache/index.d.ts",
@@ -57,17 +69,33 @@
       "types": "./dist/db/index.d.ts",
       "default": "./dist/db/index.js"
     },
+    "./db/server": {
+      "types": "./dist/db/server.d.ts",
+      "default": "./dist/db/server.js"
+    },
     "./email": {
       "types": "./dist/email/index.d.ts",
       "default": "./dist/email/index.js"
+    },
+    "./email/server": {
+      "types": "./dist/email/server.d.ts",
+      "default": "./dist/email/server.js"
     },
     "./env": {
       "types": "./dist/env/index.d.ts",
       "default": "./dist/env/index.js"
     },
+    "./env/server": {
+      "types": "./dist/env/server.d.ts",
+      "default": "./dist/env/server.js"
+    },
     "./error": {
       "types": "./dist/error/index.d.ts",
       "default": "./dist/error/index.js"
+    },
+    "./error/server": {
+      "types": "./dist/error/server.d.ts",
+      "default": "./dist/error/server.js"
     },
     "./event": {
       "types": "./dist/event/index.d.ts",
@@ -76,6 +104,10 @@
     "./i18n": {
       "types": "./dist/i18n/index.d.ts",
       "default": "./dist/i18n/index.js"
+    },
+    "./i18n/server": {
+      "types": "./dist/i18n/server.d.ts",
+      "default": "./dist/i18n/server.js"
     },
     "./log": {
       "types": "./dist/log/index.d.ts",
@@ -89,13 +121,25 @@
       "types": "./dist/redis/index.d.ts",
       "default": "./dist/redis/index.js"
     },
+    "./redis/server": {
+      "types": "./dist/redis/server.d.ts",
+      "default": "./dist/redis/server.js"
+    },
     "./request": {
       "types": "./dist/request/index.d.ts",
       "default": "./dist/request/index.js"
     },
+    "./request/server": {
+      "types": "./dist/request/server.d.ts",
+      "default": "./dist/request/server.js"
+    },
     "./security": {
       "types": "./dist/security/index.d.ts",
       "default": "./dist/security/index.js"
+    },
+    "./security/server": {
+      "types": "./dist/security/server.d.ts",
+      "default": "./dist/security/server.js"
     },
     "./seo": {
       "types": "./dist/seo/index.d.ts",

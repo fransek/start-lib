@@ -13,7 +13,7 @@ Mount the Hono app through a TanStack catch-all route, and export its type:
 
 ```ts
 // src/server/app.ts
-import { errorHandler, notFoundHandler } from "@fransek/start/error/handlers";
+import { errorHandler, notFoundHandler } from "@fransek/start/error/server";
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { todosController } from "./todos";
@@ -64,13 +64,13 @@ are Hono's own.
 
 ## Responses
 
-Server-only, from `@fransek/start/api/response`. Every route answers with one
+Server-only, from `@fransek/start/api/server`. Every route answers with one
 of these, which is what makes the client's response union, and so
 `resultOf`, type-safe:
 
 ```ts
 import { validatePayload } from "@fransek/start/api";
-import { response } from "@fransek/start/api/response";
+import { response } from "@fransek/start/api/server";
 import { Hono } from "hono";
 import z from "zod";
 

@@ -15,14 +15,14 @@ added, and its dependencies (optional peer dependencies of `@fransek/start`)
 need not be installed until then. A feature left off is replaced by a
 stand-in that imports nothing, so it never reaches a bundle.
 
-| Feature   | Turned on by                           | Needs installed                                | Environment                           |
-| --------- | -------------------------------------- | ---------------------------------------------- | ------------------------------------- |
-| Database  | importing `@fransek/start/db`          | `drizzle-orm`, `pg`, `@vercel/functions`       | `DATABASE_URL`                        |
-| Auth      | `start({ auth: true })`                | the database's, and `better-auth`              | `BETTER_AUTH_SECRET` in production    |
-| Analytics | a PostHog key set at build             | `posthog-js`, `posthog-node`, `@posthog/react` | `POSTHOG_KEY`, `VITE_POSTHOG_KEY`     |
-| Email     | importing `@fransek/start/email/email` | `resend`, `react-email`, `@react-email/render` | `RESEND_API_KEY`, `EMAIL_FROM`        |
-| Redis     | importing `@fransek/start/redis`       | `@upstash/redis`                               | `UPSTASH_REDIS_REST_URL` and `_TOKEN` |
-| i18n      | more than one locale in the config     |                                                |                                       |
+| Feature   | Turned on by                            | Needs installed                                | Environment                           |
+| --------- | --------------------------------------- | ---------------------------------------------- | ------------------------------------- |
+| Database  | importing `@fransek/start/db/server`    | `drizzle-orm`, `pg`, `@vercel/functions`       | `DATABASE_URL`                        |
+| Auth      | `start({ auth: true })`                 | the database's, and `better-auth`              | `BETTER_AUTH_SECRET` in production    |
+| Analytics | a PostHog key set at build              | `posthog-js`, `posthog-node`, `@posthog/react` | `POSTHOG_KEY`, `VITE_POSTHOG_KEY`     |
+| Email     | importing `@fransek/start/email/server` | `resend`, `react-email`, `@react-email/render` | `RESEND_API_KEY`, `EMAIL_FROM`        |
+| Redis     | importing `@fransek/start/redis/server` | `@upstash/redis`                               | `UPSTASH_REDIS_REST_URL` and `_TOKEN` |
+| i18n      | more than one locale in the config      |                                                |                                       |
 
 First check what is already on: `vite.config.ts` (`start({ auth: true })`),
 `start.config.ts` (`dbSchema` in `Register`, `locales`), `package.json`, and
@@ -67,7 +67,7 @@ go in `.env.local`, which is not committed. A blank variable counts as unset.
 6. Set `DATABASE_URL` in `.env.local` and `.env.example`.
 
 Query only from a module's repository, through `db` and `runQuery` from
-`@fransek/start/db` (see `start-module`). The area is server-only. After
+`@fransek/start/db/server` (see `start-module`). The area is server-only. After
 changing the schema, run `db:generate` and `db:migrate`, and commit the
 migration under `drizzle/`.
 
@@ -84,8 +84,7 @@ Better Auth, storing its users in the database above, which it needs first.
    route, before the app's own controllers:
 
    ```ts
-   import { auth } from "@fransek/start/auth/auth";
-   import { sessionController } from "@fransek/start/auth/session-controller";
+   import { auth, sessionController } from "@fransek/start/auth/server";
 
    const routes = app
      .onError(errorHandler)
@@ -107,7 +106,7 @@ Better Auth, storing its users in the database above, which it needs first.
 Then:
 
 - On the server, `getUser` (signed-out is `null`) and `requireUser`
-  (signed-out is an `AUTH` error) from `@fransek/start/auth/session`. A
+  (signed-out is an `AUTH` error) from `@fransek/start/auth/server`. A
   service resolves the actor this way, never from the payload.
 - In a component, `useSession()` from `@fransek/start/auth`.
 - Sign in and out with `authClient` from `@fransek/start/auth`, wrapped in
@@ -126,7 +125,7 @@ PostHog: every unexpected `AppError` reports itself, and each API request is
 recorded.
 
 1. Install `posthog-js`, `posthog-node` and `@posthog/react`.
-2. Add `analyticsMiddleware` from `@fransek/start/analytics/middleware` to
+2. Add `analyticsMiddleware` from `@fransek/start/analytics/server` to
    `src/server/app.ts`, right after `.notFound(...)`:
    `.use(analyticsMiddleware)`.
 3. Wrap the root document's body content in `PostHogProvider` from
@@ -143,7 +142,7 @@ overrides that either way.
 
 1. Install `resend`, `react-email` and `@react-email/render`.
 2. Send from server code with `sendEmail({ to, subject, react })` from
-   `@fransek/start/email/email`; it returns a `Result`. The body is a React
+   `@fransek/start/email/server`; it returns a `Result`. The body is a React
    Email element; `LinkEmail` from `@fransek/start/email` is the layout the
    auth emails use.
 3. Set `RESEND_API_KEY` and `EMAIL_FROM` (a sender on a domain verified with
@@ -159,7 +158,7 @@ path is an email.
 1. Install `@upstash/redis`.
 2. Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (or the
    `KV_REST_API_*` pair the Vercel Marketplace sets).
-3. Use `redis` from `@fransek/start/redis` in server code. It is `undefined`
+3. Use `redis` from `@fransek/start/redis/server` in server code. It is `undefined`
    when not configured, so check it rather than assume it.
 
 With auth on, Better Auth keeps its rate limits there once it is configured.
@@ -181,11 +180,11 @@ With auth on, Better Auth keeps its rate limits there once it is configured.
 2. Move every page under `src/routes/$locale/`, with a
    `src/routes/$locale/route.tsx` that throws `notFound()` when
    `!isLocale(params.locale)` (`isLocale` from `@fransek/start/i18n/config`).
-3. Add `localeMiddleware` from `@fransek/start/i18n/middleware` to
+3. Add `localeMiddleware` from `@fransek/start/i18n/server` to
    `src/start.ts`:
 
    ```ts
-   import { localeMiddleware } from "@fransek/start/i18n/middleware";
+   import { localeMiddleware } from "@fransek/start/i18n/server";
    import { createStart } from "@tanstack/react-start";
 
    export const startInstance = createStart(() => ({

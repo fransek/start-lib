@@ -1,4 +1,4 @@
-import { response } from "@fransek/start/api/response";
+import { response } from "@fransek/start/api/server";
 import { validatePayload } from "@fransek/start/api/validation";
 import { AppError } from "@fransek/start/error/error";
 import { Result } from "evercatch";

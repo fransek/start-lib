@@ -1,7 +1,6 @@
-import { analyticsMiddleware } from "@fransek/start/analytics/middleware";
-import { errorHandler, notFoundHandler } from "@fransek/start/error/handlers";
-import { limitBody } from "@fransek/start/security/body-limit";
-import { trustedOrigins } from "@fransek/start/security/origins";
+import { analyticsMiddleware } from "@fransek/start/analytics/server";
+import { errorHandler, notFoundHandler } from "@fransek/start/error/server";
+import { limitBody, trustedOrigins } from "@fransek/start/security/server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { csrf } from "hono/csrf";

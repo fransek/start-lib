@@ -21,8 +21,7 @@ answers `null`. To turn it on:
 
    ```ts
    // src/server/app.ts
-   import { auth } from "@fransek/start/auth/auth";
-   import { sessionController } from "@fransek/start/auth/session-controller";
+   import { auth, sessionController } from "@fransek/start/auth/server";
 
    const routes = app
      .onError(errorHandler)
@@ -67,10 +66,10 @@ verification tokens in [Redis](redis.md) when that is configured.
 
 ## On the server
 
-Server-only, from `@fransek/start/auth/session`:
+Server-only, from `@fransek/start/auth/server`:
 
 ```ts
-import { requireUser } from "@fransek/start/auth/session";
+import { requireUser } from "@fransek/start/auth/server";
 
 export async function getTodos() {
   const [error, user] = await requireUser();
@@ -85,7 +84,7 @@ export async function getTodos() {
 - `requireUser()`: the same, but no session is an `AUTH` failure, a 401 once
   serialized.
 
-`auth` (from `@fransek/start/auth/auth`) is the Better Auth instance itself, for
+`auth` (from `@fransek/start/auth/server`) is the Better Auth instance itself, for
 `auth.handler` and `auth.api`. `authFeatures` says what the sign-in page may
 offer: `passwordReset` (off in production without email) and
 `emailVerification` (on only where email reaches a real inbox).
@@ -225,7 +224,7 @@ The full `create-start` template does all of this for its account page.
   cache.
 - Better Auth logs through the package's [log](log.md).
 
-`allowOncePer(key, seconds)` (from `@fransek/start/auth/throttle`) is the
+`allowOncePer(key, seconds)` (from `@fransek/start/auth/server`) is the
 throttle behind the verification email limit, for other places that need one:
 true for the first caller in each window. A Redis failure allows the call.
 
@@ -235,7 +234,7 @@ that auth uses, with its keys under `better-auth:`.
 ## The emails
 
 `verificationEmail`, `resetPasswordEmail` and `existingAccountEmail` (from
-`@fransek/start/auth/emails`) build the three messages, in the locale of the
+`@fransek/start/auth/server`) build the three messages, in the locale of the
 request that triggered them. Their strings are the `emails`
 [translations](app.md#translations), and their layout is `LinkEmail`, which an
 application can [replace](app.md#swapping-components).

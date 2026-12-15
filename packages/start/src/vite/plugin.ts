@@ -138,10 +138,10 @@ export function start(
     ].join("\n"),
     [virtual("server-features")]: [
       analytics
-        ? `export { distinctIdFromRequest } from "${PACKAGE}/analytics/cookie";`
+        ? `export { distinctIdFromRequest } from "${PACKAGE}/analytics/server";`
         : "export function distinctIdFromRequest() { return undefined; }",
       auth
-        ? `export { userFromRequest } from "${PACKAGE}/auth/session";`
+        ? `export { userFromRequest } from "${PACKAGE}/auth/server";`
         : `import { Result } from "evercatch";\nexport async function userFromRequest() { return Result.ok(null); }`,
     ].join("\n"),
     [virtual("enabled-features")]:

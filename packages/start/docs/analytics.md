@@ -37,7 +37,7 @@ an event, and a signed-in user is identified.
 
    ```ts
    // src/server/app.ts
-   import { analyticsMiddleware } from "@fransek/start/analytics/middleware";
+   import { analyticsMiddleware } from "@fransek/start/analytics/server";
 
    const routes = app
      .onError(errorHandler)
@@ -84,12 +84,12 @@ From `@fransek/start/analytics`:
 - `maskUrl(url)`: a URL with every query value masked and no credentials or
   fragment, as analytics may record it.
 
-Server-only, imported by path:
+Server-only, from `@fransek/start/analytics/server`:
 
-- `analyticsMiddleware` (`@fransek/start/analytics/middleware`).
-- `phServerClient` (`@fransek/start/analytics/client`): the `posthog-node`
+- `analyticsMiddleware` (`@fransek/start/analytics/server`).
+- `phServerClient` (`@fransek/start/analytics/server`): the `posthog-node`
   client, for server events of your own.
-- `distinctIdFromRequest(request)` (`@fransek/start/analytics/cookie`): what
+- `distinctIdFromRequest(request)` (`@fransek/start/analytics/server`): what
   the request context's `distinctId` is derived from.
-- `POSTHOG_KEY` and `POSTHOG_HOST` (`@fransek/start/analytics/config`): the
+- `POSTHOG_KEY` and `POSTHOG_HOST` (`@fransek/start/analytics/server`): the
   server's key and host, falling back to the `VITE_` ones.

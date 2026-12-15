@@ -98,7 +98,7 @@ severity, and whether it is reported:
 | `UNKNOWN`              | 500    | Nothing better fits                                           |
 | `EXTERNAL`             | 502    | A third-party service failed                                  |
 | `UNAVAILABLE`          | 503    | A dependency that is down or in maintenance                   |
-| `NETWORK`              | 503    | A request that never completed (`resultOf` creates these)    |
+| `NETWORK`              | 503    | A request that never completed (`resultOf` creates these)     |
 | `TIMEOUT`              | 504    | Something took too long                                       |
 
 Pass `severity` (`AppError.Severity.INFO` … `CRITICAL`) or `capture` only to
@@ -113,7 +113,7 @@ exists.
    a `NOT_FOUND`, say. Repositories never decide that themselves.
 3. **Controller** serializes the result with `response.json(c, result)`
    (`response.text` for a string, `response.empty` for a bodyless 204), from
-   `@fransek/start/api/response`. A failure becomes the error's public
+   `@fransek/start/api/server`. A failure becomes the error's public
    `response()` under its type's status. Use these on every route: they are
    what make the client's types inferable. Input is validated with
    `validatePayload(target, schema)` from `@fransek/start/api`, which answers

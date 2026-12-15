@@ -12,7 +12,7 @@ made, and give the router the same nonce:
 
 ```ts
 // src/server.ts
-import { withSecurityHeaders } from "@fransek/start/security/headers";
+import { withSecurityHeaders } from "@fransek/start/security/server";
 
 export default createServerEntry({
   async fetch(request) {
@@ -35,7 +35,7 @@ See [Request](request.md) for the rest of the server entry.
 ## What is sent
 
 `withSecurityHeaders(response, nonce)` (server-only, from
-`@fransek/start/security/headers`) returns a copy of the response with:
+`@fransek/start/security/server`) returns a copy of the response with:
 
 - on every response: `Strict-Transport-Security`, `X-Content-Type-Options:
 nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy:
@@ -69,7 +69,7 @@ anything the router emits get it from `ssr.nonce`.
 
 ## Origins
 
-From `@fransek/start/security/origins`, server-only:
+From `@fransek/start/security/server`, server-only:
 
 - `baseURL`: the origin the app serves itself from. The production domain on a
   Vercel production deployment, otherwise `BETTER_AUTH_URL`, the deployment's
@@ -89,13 +89,13 @@ Off Vercel, set `BETTER_AUTH_URL` to the app's public origin.
 
 ## Request bodies
 
-`limitBody({ maxSize? })`, from `@fransek/start/security/body-limit`
+`limitBody({ maxSize? })`, from `@fransek/start/security/server`
 (server-only), is Hono middleware that answers a body over `maxSize` bytes
 (default 64 KB) with a `PAYLOAD_TOO_LARGE` [error](error.md) and status 413.
 Mount it before Better Auth's handler, so its endpoints are covered too:
 
 ```ts
-import { limitBody } from "@fransek/start/security/body-limit";
+import { limitBody } from "@fransek/start/security/server";
 
 app
   .use(limitBody())
