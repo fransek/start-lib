@@ -97,10 +97,9 @@ Better Auth, storing its users in the database above, which it needs first.
    ```
 
 5. Put the session in router context, so `useSession` and the route guards
-   work on any page: spread `sessionRoute()` from `@fransek/start/auth` into
-   the root route in `src/routes/__root.tsx`, and pass it the root's own
-   `beforeLoad`, if any, instead of writing one beside it
-   (`...sessionRoute(() => ({ origin: getOrigin() }))`).
+   work on any page: in `src/routes/__root.tsx`, import `createRootRoute` (or
+   `createRootRouteWithContext`) from `@fransek/start/auth` instead of
+   `@tanstack/react-router`. The options stay the same.
 6. Set `BETTER_AUTH_SECRET` (32 characters or more, such as
    `openssl rand -base64 32`) for production; development uses a built-in
    one. `BETTER_AUTH_URL` is optional.

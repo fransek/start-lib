@@ -74,7 +74,7 @@ ones an app reaches for most:
 
 A route file is bundled for the browser too, so it never imports any of
 these. A route that needs the session reads `context.session`, which
-`sessionRoute` from `@fransek/start/auth` puts there, or calls its module's
+the root route from `createRootRoute` in `@fransek/start/auth` puts there, or calls its module's
 loader.
 
 Inside the app, import with relative paths; the templates declare no alias.

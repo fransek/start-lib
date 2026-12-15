@@ -42,7 +42,7 @@ const isBrowser = () => typeof window !== "undefined";
  * The browser auth client cannot answer this during SSR — its store is empty
  * and its fetch is skipped server-side — so anything rendered from it disagreed
  * with the HTML the server sent, and React threw a hydration mismatch.
- * `sessionRoute` puts this in the root route's context instead, and
+ * `createRootRoute` puts this in the root route's context instead, and
  * `useSession` and the route guards read it there on both sides. During SSR it
  * is a call to the API in this process; see `@fransek/start/api/rpc`.
  *

@@ -37,19 +37,20 @@ answers `null`. To turn it on:
 
    ```ts
    // src/routes/__root.tsx
-   import { sessionRoute } from "@fransek/start/auth";
+   import { createRootRoute } from "@fransek/start/auth";
 
    export const Route = createRootRoute({
-     ...sessionRoute(() => ({ origin: getOrigin() })),
+     beforeLoad: () => ({ origin: getOrigin() }),
      // …
    });
    ```
 
-   `sessionRoute(beforeLoad?)` returns the root's `beforeLoad`. Pass the
-   root's own `beforeLoad` to it rather than writing one beside the spread:
-   that would replace it, and every session read would throw. Its context
-   gets `session`, the signed-in user or `null`, and the app's `beforeLoad`
-   sees it already there.
+   `createRootRoute` and `createRootRouteWithContext` take the same options
+   as the router's own and add `session`, the signed-in user or `null`, to
+   every route's context. The root's own `beforeLoad` runs once the session
+   is in and sees it in its context. The `context` option does not, because
+   the router runs it before any `beforeLoad`. With the router's
+   `createRootRoute` instead, `useSession` and the guards throw.
 
    In the browser a navigation answers with the session it last knew — the
    one the server rendered with, at first — and asks `/api/session` again in
@@ -143,7 +144,7 @@ function Account() {
   ```
 
 - `getSession()`: asks the server who is signed in. In the browser it is
-  cached for a minute; any failure degrades to signed-out. `sessionRoute`
+  cached for a minute; any failure degrades to signed-out. The root route
   calls it, so a route reads `context.session` instead.
 
 ## Protected pages

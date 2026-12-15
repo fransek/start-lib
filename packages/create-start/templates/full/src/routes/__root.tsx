@@ -1,5 +1,5 @@
 import { PostHogProvider } from "@fransek/start/analytics";
-import { sessionRoute } from "@fransek/start/auth";
+import { createRootRoute } from "@fransek/start/auth";
 import { useLocale } from "@fransek/start/i18n";
 import { ErrorBoundary, Suspense } from "@fransek/start/module";
 import { OpenGraphLocales, getOrigin } from "@fransek/start/seo";
@@ -9,7 +9,6 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 import {
   HeadContent,
   Scripts,
-  createRootRoute,
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
@@ -20,9 +19,7 @@ import Header from "../modules/header/header";
 import appCss from "../styles.css?url";
 
 export const Route = createRootRoute({
-  // The session in every route's context, for `useSession` and the route
-  // guards; the root's own context goes through it.
-  ...sessionRoute(() => ({ origin: getOrigin() })),
+  beforeLoad: () => ({ origin: getOrigin() }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },

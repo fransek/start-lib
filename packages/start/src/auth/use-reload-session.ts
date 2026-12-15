@@ -11,7 +11,7 @@ import { forgetSession } from "./loader";
  * and `useSession` reads the root route's context.
  *
  * Pass `navigateTo` to leave the page first — a sign-out does, since the page
- * being left may need the session that has just ended. `sessionRoute` asks for
+ * being left may need the session that has just ended. The root route asks for
  * the new session before that navigation renders anything.
  */
 export function useReloadSession() {

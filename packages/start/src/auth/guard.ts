@@ -1,6 +1,6 @@
 import type { ParsedLocation } from "@tanstack/react-router";
+import { sessionFromContext } from "./root-route";
 import type { SessionUser } from "./session";
-import { sessionFromContext } from "./session-route";
 
 /** What a guard needs from a route's `beforeLoad` options. */
 export interface GuardOptions {

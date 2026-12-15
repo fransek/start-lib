@@ -1,13 +1,13 @@
 import { getRouteApi, rootRouteId } from "@tanstack/react-router";
+import { sessionFromContext } from "./root-route";
 import type { SessionUser } from "./session";
-import { sessionFromContext } from "./session-route";
 
 const rootRoute = getRouteApi(rootRouteId);
 
 /**
  * The signed-in user, or `null`.
  *
- * Read from the root route's context, which `sessionRoute` fills, rather than
+ * Read from the root route's context, which `createRootRoute` fills, rather than
  * from the browser auth client, so the server and the client's first render
  * agree on who is asking — the client's own store is empty until its session
  * request lands, which is a race against hydration. It also means there is no

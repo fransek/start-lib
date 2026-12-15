@@ -25,10 +25,10 @@ describe("requireSignedIn", () => {
     ).toThrow(expect.objectContaining({ returnTo: "/en/account?tab=2" }));
   });
 
-  it("fails loudly when the root route has no sessionRoute", () => {
+  it("fails loudly when the root route is not the package's", () => {
     expect(() =>
       requireSignedIn({ context: {}, location }, { signIn: vi.fn() }),
-    ).toThrow(/sessionRoute/);
+    ).toThrow(/createRootRoute/);
   });
 });
 
@@ -51,9 +51,9 @@ describe("redirectSignedIn", () => {
     ).toThrow(expect.objectContaining({ name: "Ada" }));
   });
 
-  it("fails loudly when the root route has no sessionRoute", () => {
+  it("fails loudly when the root route is not the package's", () => {
     expect(() => redirectSignedIn({ context: {} }, { home: vi.fn() })).toThrow(
-      /sessionRoute/,
+      /createRootRoute/,
     );
   });
 });
