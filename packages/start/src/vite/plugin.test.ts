@@ -87,8 +87,8 @@ describe("start", () => {
 
     expect(features).toContain('from "@fransek/start/analytics/utils"');
     expect(features).toContain('from "@fransek/start/auth/client"');
-    expect(server).toContain('from "@fransek/start/analytics/server"');
-    expect(server).toContain('from "@fransek/start/auth/server"');
+    expect(server).toContain('from "@fransek/start/analytics/cookie"');
+    expect(server).toContain('from "@fransek/start/auth/session"');
   });
 
   it("turns analytics on when a PostHog key is set at build", async () => {

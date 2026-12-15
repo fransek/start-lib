@@ -180,11 +180,11 @@ With auth on, Better Auth keeps its rate limits there once it is configured.
 2. Move every page under `src/routes/$locale/`, with a
    `src/routes/$locale/route.tsx` that throws `notFound()` when
    `!isLocale(params.locale)` (`isLocale` from `@fransek/start/i18n/config`).
-3. Add `localeMiddleware` from `@fransek/start/i18n/server` to
+3. Add `localeMiddleware` from `@fransek/start/i18n` to
    `src/start.ts`:
 
    ```ts
-   import { localeMiddleware } from "@fransek/start/i18n/server";
+   import { localeMiddleware } from "@fransek/start/i18n";
    import { createStart } from "@tanstack/react-start";
 
    export const startInstance = createStart(() => ({

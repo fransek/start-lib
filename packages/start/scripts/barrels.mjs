@@ -56,7 +56,6 @@ const SERVER_ONLY = new Set([
   "email/email.ts",
   "env/server-env.ts",
   "error/handlers.ts",
-  "i18n/middleware.ts",
   "redis/redis.ts",
   "request/create.ts",
   "security/body-limit.ts",
@@ -109,21 +108,31 @@ for (const area of areas) {
     }
   };
 
-  await write(
-    "index.ts",
-    browser,
-    server.length
-      ? `// Server-only exports: @fransek/start/${area}/server\n`
-      : "",
-  );
-  if (server.length) {
-    await write("server.ts", server);
-  } else {
-    const target = path.join(src, area, "server.ts");
+  const remove = (filename) => {
+    const target = path.join(src, area, filename);
     if (existsSync(target)) {
       stale.push(path.relative(root, target));
       if (!check) unlinkSync(target);
     }
+  };
+
+  // An area with no browser code gets no barrel at all, so importing
+  // `@fransek/start/db` fails to resolve instead of yielding an empty module.
+  if (browser.length) {
+    await write(
+      "index.ts",
+      browser,
+      server.length
+        ? `// Server-only exports: @fransek/start/${area}/server\n`
+        : "",
+    );
+  } else {
+    remove("index.ts");
+  }
+  if (server.length) {
+    await write("server.ts", server);
+  } else {
+    remove("server.ts");
   }
 }
 
@@ -133,15 +142,16 @@ const exports = {
   "./package.json": "./package.json",
   ...Object.fromEntries(
     areas.flatMap((area) => {
-      const entries = [
-        [
+      const entries = [];
+      if (existsSync(path.join(src, area, "index.ts"))) {
+        entries.push([
           `./${area}`,
           {
             types: `./dist/${area}/index.d.ts`,
             default: `./dist/${area}/index.js`,
           },
-        ],
-      ];
+        ]);
+      }
       if (existsSync(path.join(src, area, "server.ts"))) {
         entries.push([
           `./${area}/server`,

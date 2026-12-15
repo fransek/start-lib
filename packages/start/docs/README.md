@@ -5,10 +5,10 @@ it on, and what it exports, with examples. The [package README](../README.md)
 covers installing the package and the setup every application needs; start
 there.
 
-Every area has a browser-safe barrel (`@fransek/start/<area>`) and, when it has
-server-only exports, a server entry point
-(`@fransek/start/<area>/server`). The pages below use that server entry point
-from server code.
+An area's browser-safe exports come from its barrel (`@fransek/start/<area>`)
+and its server-only exports from its server entry point
+(`@fransek/start/<area>/server`). `db` and `redis` have only the server entry
+point. The pages below use that entry point from server code.
 
 ## Wiring
 
