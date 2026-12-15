@@ -1,5 +1,6 @@
 import { Button } from "@fransek/ui/button";
 import { Dialog } from "@fransek/ui/dialog";
+import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { translations } from "../app/translations";
 import { useTranslation } from "../i18n/hooks";
@@ -56,7 +57,11 @@ export function DefaultErrorReference({
             );
         }}
       >
-        {copied ? <CheckIcon /> : <CopyIcon />}
+        {copied ? (
+          <Check aria-hidden className="size-3" />
+        ) : (
+          <Copy aria-hidden className="size-3" />
+        )}
         {copied ? t.idCopied : t.copyId}
       </Button>
       <Dialog open={copyFailed} onOpenChange={showCopyFailed}>
@@ -72,33 +77,3 @@ export function DefaultErrorReference({
 }
 
 const COPIED_FOR_MS = 5000;
-
-// Drawn inline rather than from lucide-react, which is only a peer of
-// @fransek/ui and would become one of this package too.
-const iconProps = {
-  "aria-hidden": true,
-  className: "size-3",
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 2,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-} as const;
-
-function CopyIcon() {
-  return (
-    <svg {...iconProps}>
-      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg {...iconProps}>
-      <path d="M20 6 9 17l-5-5" />
-    </svg>
-  );
-}
