@@ -2,7 +2,6 @@
 @import "tailwindcss";
 @import "@fransek/ui";
 @import "@fransek/start";
-@plugin "@tailwindcss/typography";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
