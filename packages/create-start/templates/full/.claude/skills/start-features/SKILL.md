@@ -96,11 +96,11 @@ Better Auth, storing its users in the database above, which it needs first.
      .route("/greeting", greetingController);
    ```
 
-5. Load the session in the root route, so `useSession` works on any page:
-   `loader: { handler: () => getSession(), staleReloadMode: "blocking" }`
-   and `shouldReload: shouldReloadSession` in `src/routes/__root.tsx`, both
-   from `@fransek/start/auth`, so a sign-in or sign-out never renders a page
-   with the old session.
+5. Put the session in router context, so `useSession` and the route guards
+   work on any page: spread `sessionRoute()` from `@fransek/start/auth` into
+   the root route in `src/routes/__root.tsx`, and pass it the root's own
+   `beforeLoad`, if any, instead of writing one beside it
+   (`...sessionRoute(() => ({ origin: getOrigin() }))`).
 6. Set `BETTER_AUTH_SECRET` (32 characters or more, such as
    `openssl rand -base64 32`) for production; development uses a built-in
    one. `BETTER_AUTH_URL` is optional.

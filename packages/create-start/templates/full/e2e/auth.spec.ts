@@ -85,6 +85,38 @@ test("sends a signed-out visitor through sign-in and back", async ({
   await expect(page).toHaveURL(/\/account$/);
 });
 
+test("navigates without asking the server who is signed in again", async ({
+  page,
+}) => {
+  const { name, email, password } = newUserDetails();
+  await page.goto("/en/sign-in?mode=sign-up");
+  await page.getByLabel("Name").fill(name);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(
+    page.getByRole("button", { name: `Account menu for ${name}` }),
+  ).toBeVisible();
+
+  // The server rendered with the session, and the browser starts from that.
+  await page.reload();
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/session") {
+      asked.push(request.url());
+    }
+  });
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await nav.getByRole("link", { name: "Account" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Your account" }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(nav.getByRole("link", { name: "Account" })).toBeVisible();
+
+  expect(asked).toEqual([]);
+});
+
 test("never redirects off the site after signing in", async ({ page }) => {
   const email = `e2e-${crypto.randomUUID()}@example.com`;
 

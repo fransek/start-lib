@@ -1,14 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getSession } from "./loader";
-import { requireSession, returnPath } from "./redirect";
-
-vi.mock("./loader", () => ({ getSession: vi.fn() }));
-
-const user = { id: "u1", name: "Ada", email: "ada@example.com" };
-
-beforeEach(() => {
-  vi.clearAllMocks();
-});
+import { describe, expect, it } from "vitest";
+import { returnPath } from "./redirect";
 
 describe("returnPath", () => {
   it("keeps a path on this site with its search and hash", () => {
@@ -41,28 +32,5 @@ describe("returnPath", () => {
 
   it("resolves dot segments before comparing", () => {
     expect(returnPath("/en/x/../sign-in", "/en/sign-in")).toBeUndefined();
-  });
-});
-
-describe("requireSession", () => {
-  it("answers the signed-in user", async () => {
-    vi.mocked(getSession).mockResolvedValue(user);
-    const signIn = vi.fn();
-
-    await expect(
-      requireSession({ href: "/en/account" }, signIn),
-    ).resolves.toEqual(user);
-    expect(signIn).not.toHaveBeenCalled();
-  });
-
-  it("throws the sign-in redirect, built from the page asked for", async () => {
-    vi.mocked(getSession).mockResolvedValue(null);
-    const redirect = { to: "/en/sign-in" };
-    const signIn = vi.fn(() => redirect);
-
-    await expect(
-      requireSession({ href: "/en/account?tab=2" }, signIn),
-    ).rejects.toBe(redirect);
-    expect(signIn).toHaveBeenCalledWith("/en/account?tab=2");
   });
 });

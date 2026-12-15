@@ -1,7 +1,3 @@
-import type { ParsedLocation } from "@tanstack/react-router";
-import { getSession } from "./loader";
-import type { SessionUser } from "./session";
-
 // Only its origin matters: it stands in for "this site" while a return path
 // is parsed, and no real origin can equal it.
 const PLACEHOLDER_ORIGIN = "http://return-path.invalid";
@@ -31,31 +27,4 @@ export function returnPath(value: unknown, current?: string) {
   if (url.origin !== PLACEHOLDER_ORIGIN) return undefined;
   if (current !== undefined && url.pathname === current) return undefined;
   return `${url.pathname}${url.search}${url.hash}`;
-}
-
-/**
- * The signed-in user, for a route's `beforeLoad`; a signed-out visitor is
- * sent to sign in instead, with the page they asked for to come back to.
- *
- * `signIn` builds the redirect from that path, so the app keeps its own
- * sign-in route and search param and the router checks them:
- *
- * ```ts
- * beforeLoad: async ({ location, params }) => ({
- *   user: await requireSession(location, (returnTo) =>
- *     redirect({ to: "/$locale/sign-in", params, search: { redirect: returnTo } }),
- *   ),
- * }),
- * ```
- *
- * The sign-in page reads the path back through `returnPath`. A layout route
- * with this in its `beforeLoad` protects every page under it.
- */
-export async function requireSession(
-  location: Pick<ParsedLocation, "href">,
-  signIn: (returnTo: string) => unknown,
-): Promise<SessionUser> {
-  const user = await getSession();
-  if (!user) throw signIn(location.href);
-  return user;
 }
