@@ -58,7 +58,6 @@
     "@commitlint/types": "^21.2.3",
     "@playwright/test": "^1.65.2",
     "@rolldown/plugin-babel": "^0.3.2",
-    "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/devtools-vite": "^0.8.7",
     "@tanstack/eslint-config": "^0.4.0",

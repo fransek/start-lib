@@ -25,9 +25,13 @@
   },
   "files": [
     "bin",
-    "dist"
+    "dist",
+    "tailwind.css"
   ],
   "exports": {
+    ".": {
+      "style": "./tailwind.css"
+    },
     "./package.json": "./package.json",
     "./analytics": {
       "types": "./dist/analytics/index.d.ts",
