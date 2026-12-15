@@ -33,23 +33,31 @@ answers `null`. To turn it on:
      .route("/todos", todosController);
    ```
 
-5. Load the session in the root route, for `useSession`:
+5. Put the session in router context, for `useSession` and the route guards:
 
    ```ts
    // src/routes/__root.tsx
-   import { getSession, shouldReloadSession } from "@fransek/start/auth";
+   import { createRootRoute } from "@fransek/start/auth";
 
    export const Route = createRootRoute({
-     loader: { handler: () => getSession(), staleReloadMode: "blocking" },
-     shouldReload: shouldReloadSession,
+     beforeLoad: () => ({ origin: getOrigin() }),
      // …
    });
    ```
 
-   `shouldReload` has the root ask again while a sign-in or sign-out
-   navigates, so the next page renders with the new session rather than once
-   with the old one first; `staleReloadMode: "blocking"` keeps the router from
-   painting that page before the answer is in.
+   `createRootRoute` and `createRootRouteWithContext` take the same options
+   as the router's own and add `session`, the signed-in user or `null`, to
+   every route's context. The root's own `beforeLoad` runs once the session
+   is in and sees it in its context. The `context` option does not, because
+   the router runs it before any `beforeLoad`. With the router's
+   `createRootRoute` instead, `useSession` and the guards throw.
+
+   In the browser a navigation answers with the session it last knew — the
+   one the server rendered with, at first — and asks `/api/session` again in
+   the background once a minute has passed, so no navigation waits on it.
+   Only after `useReloadSession` does the next navigation wait for the
+   server's answer, so a sign-in or sign-out never renders a page with the
+   old session.
 
 6. Set `BETTER_AUTH_SECRET` (32 characters or more) in production. With auth
    on, `DATABASE_URL` is checked at boot.
@@ -104,14 +112,13 @@ function Account() {
 }
 ```
 
-- `useSession()`: the signed-in user, or `null`, from the root route's loader.
+- `useSession()`: the signed-in user, or `null`, from the root route's
+  context.
   There is no pending state: by the time anything renders, it is known.
 - `useReloadSession()`: call its result after anything that changes who is
   signed in. It empties the [promise caches](cache.md) and the router's cache,
   optionally navigates (`reloadSession({ to: "/$locale", params })`), and
   reloads the routes. Changing the cookie alone tells the router nothing.
-- `shouldReloadSession()`: the root route's `shouldReload`, true while
-  `useReloadSession` navigates.
 - `signOut()`: signs out and, once that succeeded, drops the analytics
   identity.
 - `authClient`: Better Auth's browser client, for sign-in, sign-up and the
@@ -136,31 +143,33 @@ function Account() {
   );
   ```
 
-- `getSession()`: what the root loader calls. In the browser it is cached for
-  a minute; any failure degrades to signed-out.
+- `getSession()`: asks the server who is signed in. In the browser it is
+  cached for a minute; any failure degrades to signed-out. The root route
+  calls it, so a route reads `context.session` instead.
 
 ## Protected pages
 
-`requireSession(location, signIn)` is for a route's `beforeLoad`: it answers
-the signed-in user, or throws whatever `signIn` builds from the path the
-visitor asked for. The app keeps its own sign-in route and search param, and
-the router type-checks them:
+`requireSignedIn(options, { signIn })` is for a route's `beforeLoad`: it
+returns `{ session }` with the signed-in user, so the page reads it without a
+`null` check, or throws whatever `signIn` builds from the path the visitor
+asked for. The app keeps its own sign-in route and search param, and the
+router type-checks them:
 
 ```tsx
-import { requireSession } from "@fransek/start/auth";
+import { requireSignedIn } from "@fransek/start/auth";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/$locale/account")({
-  beforeLoad: async ({ location, params }) => ({
-    user: await requireSession(location, (returnTo) =>
-      redirect({
-        to: "/$locale/sign-in",
-        params,
-        search: { redirect: returnTo },
-      }),
-    ),
-  }),
-  component: () => <p>{Route.useRouteContext().user.email}</p>,
+  beforeLoad: (options) =>
+    requireSignedIn(options, {
+      signIn: (returnTo) =>
+        redirect({
+          to: "/$locale/sign-in",
+          params: options.params,
+          search: { redirect: returnTo },
+        }),
+    }),
+  component: () => <p>{Route.useRouteContext().session.email}</p>,
 });
 ```
 
@@ -171,20 +180,23 @@ answers it only when it stays on this site: an absolute URL,
 `//evil.example`, `/\evil.example` and the like are `undefined`, so the
 parameter cannot be used as an open redirect. Pass the sign-in page's own
 pathname as `current` to drop a path back to it as well. Then send a
-signed-in visitor on, and go there after signing in:
+signed-in visitor on with `redirectSignedIn(options, { home })`, which throws
+what `home` builds for a signed-in visitor, and go there after signing in:
 
 ```tsx
 export const Route = createFileRoute("/$locale/sign-in")({
   validateSearch: z.object({
     redirect: z.string().optional().catch(undefined),
   }),
-  beforeLoad: async ({ params, search, location }) => {
+  beforeLoad: (options) => {
+    const { params, search, location } = options;
     const returnTo = returnPath(search.redirect, location.pathname);
-    if (await getSession()) {
-      throw returnTo
-        ? redirect({ href: returnTo })
-        : redirect({ to: "/$locale", params });
-    }
+    redirectSignedIn(options, {
+      home: () =>
+        returnTo
+          ? redirect({ href: returnTo })
+          : redirect({ to: "/$locale", params }),
+    });
     return { returnTo };
   },
 });

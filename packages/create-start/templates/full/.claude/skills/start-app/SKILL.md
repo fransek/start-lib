@@ -73,8 +73,9 @@ ones an app reaches for most:
 | `@fransek/start/db`, `@fransek/start/redis` | the whole area is server-only                   |
 
 A route file is bundled for the browser too, so it never imports any of
-these. A route that needs the session uses `getSession` from
-`@fransek/start/auth` (the root loader's copy) or calls its module's loader.
+these. A route that needs the session reads `context.session`, which
+the root route from `createRootRoute` in `@fransek/start/auth` puts there, or calls its module's
+loader.
 
 Inside the app, import with relative paths; the templates declare no alias.
 

@@ -33,7 +33,7 @@ export async function userFromRequest(request: Request) {
 /**
  * The signed-in user of the current request, or `null`. Server-only, and
  * shared because a module may not import another: the services of different
- * modules, and the root route's loader, all answer "who is asking?" the same
+ * modules, and the root route, all answer "who is asking?" the same
  * way.
  *
  * A missing session is `null` rather than a failure — a signed-out visitor is

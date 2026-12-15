@@ -1,5 +1,5 @@
 import { PostHogProvider } from "@fransek/start/analytics";
-import { getSession, shouldReloadSession } from "@fransek/start/auth";
+import { createRootRoute } from "@fransek/start/auth";
 import { useLocale } from "@fransek/start/i18n";
 import { ErrorBoundary, Suspense } from "@fransek/start/module";
 import { OpenGraphLocales, getOrigin } from "@fransek/start/seo";
@@ -9,7 +9,6 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 import {
   HeadContent,
   Scripts,
-  createRootRoute,
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
@@ -21,16 +20,6 @@ import appCss from "../styles.css?url";
 
 export const Route = createRootRoute({
   beforeLoad: () => ({ origin: getOrigin() }),
-  // The signed-in user, which `useSession` reads on any page.
-  //
-  // Blocking, because the root reloads only after a sign-in or sign-out, and
-  // the router's default there is to render the new page with the old session
-  // while it asks again: a sign-in redirect would paint the next page as
-  // signed out first.
-  loader: { handler: () => getSession(), staleReloadMode: "blocking" },
-  // Otherwise the root stays loaded while a sign-out leaves the page, and home
-  // renders once as signed in.
-  shouldReload: shouldReloadSession,
   head: () => ({
     meta: [
       { charSet: "utf-8" },

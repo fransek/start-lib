@@ -2,10 +2,11 @@
 // Server-only, so imported by path: @fransek/start/auth/auth, @fransek/start/auth/emails, @fransek/start/auth/session-controller, @fransek/start/auth/session, @fransek/start/auth/throttle
 export * from "./client";
 export * from "./constants";
+export * from "./guard";
 export * from "./loader";
 export * from "./redirect";
 export * from "./request";
+export * from "./root-route";
 export * from "./secondary-storage";
-export * from "./session-changed";
 export * from "./use-reload-session";
 export * from "./use-session";

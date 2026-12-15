@@ -32,7 +32,7 @@ const routes = app
   .use(limitBody())
   // Better Auth's own endpoints, which its browser client calls.
   .on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))
-  // Who is signed in, which the root route loads for `useSession`.
+  // Who is signed in, which the root route puts in router context for `useSession`.
   .route("/session", sessionController)
   // Which optional sign-in paths the form may offer, such as a password reset.
   .route("/auth-features", authController)
