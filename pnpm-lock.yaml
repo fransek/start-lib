@@ -539,6 +539,9 @@ importers:
       hono:
         specifier: ^4.13.16
         version: 4.13.24
+      lucide-react:
+        specifier: ^1.67.0
+        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
       pg:
         specifier: ^8.23.1
         version: 8.23.1
