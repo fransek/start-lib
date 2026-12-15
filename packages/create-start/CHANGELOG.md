@@ -1,5 +1,31 @@
 # @fransek/create-start
 
+## 0.4.0
+
+### Minor Changes
+
+- [#61](https://github.com/fransek/start-lib/pull/61) [`d1ece5e`](https://github.com/fransek/start-lib/commit/d1ece5e22e28e4be7e3eb5280d07d12336f7a166) Thanks [@fransek](https://github.com/fransek)! - **Breaking:** the session lives in router context instead of the root route's loader data. `@fransek/start/auth` exports `createRootRoute` and `createRootRouteWithContext`, which take the router's own options and add `session` (the signed-in user or `null`) to every route's context. The root's own `beforeLoad` runs after the session is in and sees it. `useSession()` reads the session from there, and it and the guards throw when the root route came from `@tanstack/react-router` instead, rather than reading every visitor as signed out. In the browser a navigation no longer waits on `/api/session`: it uses the session it last knew (the one the server rendered with, at first) and refreshes it in the background once it is a minute old. Only after `useReloadSession` does a navigation wait for the server.
+
+  Two route guards replace `requireSession`: `requireSignedIn(options, { signIn })` returns `{ session }` with the user or throws what `signIn` builds from the requested path, and `redirectSignedIn(options, { home })` throws what `home` builds for a signed-in visitor. `returnPath` is unchanged. The full template's root, account and sign-in routes use them.
+
+  Migrating:
+
+  - Root route: import `createRootRoute` (or `createRootRouteWithContext`) from `@fransek/start/auth` instead of `@tanstack/react-router`, and delete `loader: { handler: () => getSession(), staleReloadMode: "blocking" }` and `shouldReload: shouldReloadSession`. The root's other options, its `beforeLoad` included, stay as they are. A root loader that returned more than the session can keep its other fields as a plain `loader`.
+  - `shouldReloadSession` is removed with nothing in its place; the root route asks for the new session during `useReloadSession`'s navigation.
+  - `requireSession(location, (returnTo) => redirect(…))` becomes `requireSignedIn(options, { signIn: (returnTo) => redirect(…) })`, called with the whole `beforeLoad` options. The context key is `session` instead of whatever the route returned (the full template used `user`).
+  - A sign-in page's `if (await getSession()) throw redirect(…)` in `beforeLoad` becomes `redirectSignedIn(options, { home: () => redirect(…) })`.
+  - Code reading the session with `getRouteApi(rootRouteId).useLoaderData()` or from a route's `context` should use `useSession()` or `context.session`.
+
+- [#63](https://github.com/fransek/start-lib/pull/63) [`327d24c`](https://github.com/fransek/start-lib/commit/327d24c1318432c1b391f1002005594fa55f4b7b) Thanks [@fransek](https://github.com/fransek)! - The package ships a stylesheet, so an app's `styles.css` writes `@import "@fransek/start";` instead of `@source "../node_modules/@fransek/start/dist";`. Its `@source` resolves against the package itself, so it holds wherever the package is installed, monorepos included. The templates use it; an existing app can swap the line.
+
+  The templates also drop `@tailwindcss/typography`, which nothing in them used.
+
+- [#52](https://github.com/fransek/start-lib/pull/52) [`f0b8c9c`](https://github.com/fransek/start-lib/commit/f0b8c9cc0c8f6151b608c2f762300f42717084fa) Thanks [@fransek](https://github.com/fransek)! - The templates now cache module loaders in the browser. The minimal template keeps each name's greeting, and the full template keeps the auth module's sign-in features for the page's lifetime and the todo list for a minute under a `todos` tag, which every todo write invalidates once it settles. A hover's preload now serves the click, and a page returned to renders without loading again. The `start-module` skill explains how to choose `maxAge` and where tags live.
+
+### Patch Changes
+
+- [#58](https://github.com/fransek/start-lib/pull/58) [`8a3a782`](https://github.com/fransek/start-lib/commit/8a3a782a2190b45b5042ef4c25e3197a533ee28d) Thanks [@fransek](https://github.com/fransek)! - The full template's auth and reset-password stores no longer pass translated strings as an `AppError`'s description. That field goes to logs and analytics and is never shown, so a multi-locale app would have logged the same failure under a different description per visitor language. The stores now pass English literals, and the `signingIn`, `signingUp`, `requestingReset` and `resetting` keys are gone from the translation files.
+
 ## 0.3.0
 
 ### Minor Changes

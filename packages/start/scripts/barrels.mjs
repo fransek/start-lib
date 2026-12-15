@@ -139,6 +139,9 @@ for (const area of areas) {
 const packageJsonPath = path.join(root, "package.json");
 const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8"));
 const exports = {
+  // Tailwind resolves a stylesheet `@import` with the `style` condition, so
+  // `@import "@fransek/start"` picks up the package's `@source` line.
+  ".": { style: "./tailwind.css" },
   "./package.json": "./package.json",
   ...Object.fromEntries(
     areas.flatMap((area) => {

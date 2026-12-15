@@ -1,5 +1,39 @@
 # @fransek/start
 
+## 0.4.0
+
+### Minor Changes
+
+- [#55](https://github.com/fransek/start-lib/pull/55) [`edd6c40`](https://github.com/fransek/start-lib/commit/edd6c40e7e77aa985a542cb120b118ed710bc7cf) Thanks [@fransek](https://github.com/fransek)! - `ModuleProps` takes the module's loader as an optional second type argument and adds the `data` prop from it: `ModuleProps<"div", typeof client.getTodos>` in place of `ModuleProps<"div">` plus `data: LoaderData<typeof client.getTodos>`. Without it, `ModuleProps` is unchanged. The templates and the `start-module` skill use the new form.
+
+- [#54](https://github.com/fransek/start-lib/pull/54) [`2a13861`](https://github.com/fransek/start-lib/commit/2a1386148ae4e054999586bf45881843f5c4aff3) Thanks [@fransek](https://github.com/fransek)! - Two new `AppError` types: `CONFLICT` (409, a duplicate or stale write; logged but not sent to analytics) and `UNAVAILABLE` (503, a dependency that is down). `runQuery` now returns a `CONFLICT` instead of a `DATABASE` error when a query breaks a unique constraint, and a 503 response with no error body is read as `UNAVAILABLE` rather than `NETWORK`. Both types have default messages in `englishTranslations`; apps that spell out their own `errors` translations can add `CONFLICT` and `UNAVAILABLE` entries, or let them fall back to `default`.
+
+- [#56](https://github.com/fransek/start-lib/pull/56) [`9731c7a`](https://github.com/fransek/start-lib/commit/9731c7a926087f9a28f5918536ecdb4242387467) Thanks [@fransek](https://github.com/fransek)! - The response helpers in `@fransek/start/api/response` are one `response` object: `response.json(c, result)`, `response.text(...)` and `response.empty(...)` replace `jsonResponse`, `textResponse` and `emptyResponse`, which are no longer exported. The templates, docs and skills use the new form.
+
+- [#59](https://github.com/fransek/start-lib/pull/59) [`b2cbdf4`](https://github.com/fransek/start-lib/commit/b2cbdf422dda2942fd857ee8fce4d3f86b482776) Thanks [@fransek](https://github.com/fransek)! - The RPC client and its companion are renamed. `client` from `@fransek/start/api` is now `api`, rooted at `/api`, so `client.api.todos.$get()` becomes `api.todos.$get()`; `ApiClient<T>` is its type. `invokeRPC` is now `resultOf`. The old names are no longer exported. The templates, docs and skills use the new names.
+
+- [#61](https://github.com/fransek/start-lib/pull/61) [`d1ece5e`](https://github.com/fransek/start-lib/commit/d1ece5e22e28e4be7e3eb5280d07d12336f7a166) Thanks [@fransek](https://github.com/fransek)! - **Breaking:** the session lives in router context instead of the root route's loader data. `@fransek/start/auth` exports `createRootRoute` and `createRootRouteWithContext`, which take the router's own options and add `session` (the signed-in user or `null`) to every route's context. The root's own `beforeLoad` runs after the session is in and sees it. `useSession()` reads the session from there, and it and the guards throw when the root route came from `@tanstack/react-router` instead, rather than reading every visitor as signed out. In the browser a navigation no longer waits on `/api/session`: it uses the session it last knew (the one the server rendered with, at first) and refreshes it in the background once it is a minute old. Only after `useReloadSession` does a navigation wait for the server.
+
+  Two route guards replace `requireSession`: `requireSignedIn(options, { signIn })` returns `{ session }` with the user or throws what `signIn` builds from the requested path, and `redirectSignedIn(options, { home })` throws what `home` builds for a signed-in visitor. `returnPath` is unchanged. The full template's root, account and sign-in routes use them.
+
+  Migrating:
+
+  - Root route: import `createRootRoute` (or `createRootRouteWithContext`) from `@fransek/start/auth` instead of `@tanstack/react-router`, and delete `loader: { handler: () => getSession(), staleReloadMode: "blocking" }` and `shouldReload: shouldReloadSession`. The root's other options, its `beforeLoad` included, stay as they are. A root loader that returned more than the session can keep its other fields as a plain `loader`.
+  - `shouldReloadSession` is removed with nothing in its place; the root route asks for the new session during `useReloadSession`'s navigation.
+  - `requireSession(location, (returnTo) => redirect(…))` becomes `requireSignedIn(options, { signIn: (returnTo) => redirect(…) })`, called with the whole `beforeLoad` options. The context key is `session` instead of whatever the route returned (the full template used `user`).
+  - A sign-in page's `if (await getSession()) throw redirect(…)` in `beforeLoad` becomes `redirectSignedIn(options, { home: () => redirect(…) })`.
+  - Code reading the session with `getRouteApi(rootRouteId).useLoaderData()` or from a route's `context` should use `useSession()` or `context.session`.
+
+- [#63](https://github.com/fransek/start-lib/pull/63) [`327d24c`](https://github.com/fransek/start-lib/commit/327d24c1318432c1b391f1002005594fa55f4b7b) Thanks [@fransek](https://github.com/fransek)! - The package ships a stylesheet, so an app's `styles.css` writes `@import "@fransek/start";` instead of `@source "../node_modules/@fransek/start/dist";`. Its `@source` resolves against the package itself, so it holds wherever the package is installed, monorepos included. The templates use it; an existing app can swap the line.
+
+  The templates also drop `@tailwindcss/typography`, which nothing in them used.
+
+### Patch Changes
+
+- [#64](https://github.com/fransek/start-lib/pull/64) [`638a23a`](https://github.com/fransek/start-lib/commit/638a23ad6498d576b9141462ec904c03da96f3b2) Thanks [@fransek](https://github.com/fransek)! - The error reference's copy and check icons come from `lucide-react` instead of inline SVG. `lucide-react` is now a peer dependency, which an app already has installed as a peer of `@fransek/ui`.
+
+- [#57](https://github.com/fransek/start-lib/pull/57) [`f5cbf95`](https://github.com/fransek/start-lib/commit/f5cbf953a7d2c7aed29e8964befb87908ab2a5a0) Thanks [@fransek](https://github.com/fransek)! - `nonLocalizedPrefixes` in `defineConfig` adds to `/api` instead of replacing it, so an application that lists its own prefix (`["/webhooks"]`, say) no longer sends its API calls through the locale redirect. `/api` is always exempt and no longer needs listing; the templates and docs drop it.
+
 ## 0.3.0
 
 ### Minor Changes

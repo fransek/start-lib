@@ -80,6 +80,7 @@ const clientDependencies = {
     "@fransek/ui/spinner",
     "@fransek/ui/toast",
     "@fransek/ui/utils",
+    "lucide-react",
   ],
   auth: ["better-auth/react"],
   analytics: ["posthog-js", "@posthog/react"],

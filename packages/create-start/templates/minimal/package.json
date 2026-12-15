@@ -37,7 +37,6 @@
     "@commitlint/config-conventional": "^21.2.4",
     "@commitlint/types": "^21.2.3",
     "@rolldown/plugin-babel": "^0.3.2",
-    "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/eslint-config": "^0.4.0",
     "@testing-library/dom": "^10.4.2",

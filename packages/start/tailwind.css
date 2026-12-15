@@ -1,0 +1,6 @@
+/* Imported by an app's stylesheet (`@import "@fransek/start";`). The package's
+   components (the loading spinner, the error card, toasts) are styled with
+   Tailwind utility classes, which Tailwind only generates for files it scans.
+   `@source` resolves against this file, so the path holds wherever the
+   package is installed. */
+@source "./dist";
