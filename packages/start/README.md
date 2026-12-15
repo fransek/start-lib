@@ -69,6 +69,16 @@ types them.
    }
    ```
 
+3. Import the package's stylesheet after Tailwind and `@fransek/ui`, so
+   Tailwind generates the utility classes its components use:
+
+   ```css
+   /* src/styles.css */
+   @import "tailwindcss";
+   @import "@fransek/ui";
+   @import "@fransek/start";
+   ```
+
 ## Swapping components
 
 The few components the package renders itself can be replaced with the
