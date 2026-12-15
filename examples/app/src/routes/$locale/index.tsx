@@ -1,6 +1,6 @@
-import { invokeRPC } from "@fransek/start/api/communication";
+import { resultOf } from "@fransek/start/api/communication";
 import { toLoaderResult, useData } from "@fransek/start/api/loader-data";
-import { client } from "@fransek/start/api/rpc";
+import { api } from "@fransek/start/api/rpc";
 import { seo } from "@fransek/start/seo/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import z from "zod";
@@ -8,9 +8,7 @@ import z from "zod";
 // Outside the route: inferred inline, the loader's type would depend on the
 // route that the component reading it belongs to, and come out `unknown`.
 async function loadGreeting(name: string) {
-  return toLoaderResult(
-    await invokeRPC(client.api.greeting.$get({ query: { name } })),
-  );
+  return toLoaderResult(await resultOf(api.greeting.$get({ query: { name } })));
 }
 
 export const Route = createFileRoute("/$locale/")({

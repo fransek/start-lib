@@ -98,11 +98,11 @@ export type AppType = typeof routes;
 
 Keep the chain in one expression: `AppType` is the type of the chain, and it
 is what `Register.appType` in `start.config.ts` gives the typed RPC client
-(`client` from `@fransek/start/api`). A controller that is not chained onto
+(`api` from `@fransek/start/api`). A controller that is not chained onto
 `routes` is invisible to the client.
 
 Call the API from the browser and from loaders the same way, with
-`invokeRPC(client.api.<path>.$<method>(...))`. During server rendering the
+`resultOf(api.<path>.$<method>(...))`. During server rendering the
 client calls the Hono app in-process, inside the page's own request, so the
 session and locale are the page's.
 

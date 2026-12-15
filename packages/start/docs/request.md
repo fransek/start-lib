@@ -47,7 +47,7 @@ during server rendering; see [API](api.md#in-process-calls).
 | -------------- | -------------------------------------------------------------- | ------------------------------------------- |
 | `requestId`    | A fresh UUID for this request                                  | `getRequestId` ([API](api.md))              |
 | `vercelId`     | Vercel's `x-vercel-id`, which its runtime logs are searched by | the [log](log.md) entries                   |
-| `fetchApi`     | The API in this process                                        | the RPC [`client`](api.md)                  |
+| `fetchApi`     | The API in this process                                        | the RPC [`api`](api.md)                  |
 | `memo`         | Promises shared within this request                            | `memoize` ([Caching](cache.md))             |
 | `nonce`        | This response's CSP nonce                                      | `getNonce` ([Security](security.md))        |
 | `locale()`     | The locale the request asks for                                | `getLocale` ([i18n](i18n.md))               |

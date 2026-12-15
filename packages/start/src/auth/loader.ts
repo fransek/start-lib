@@ -1,5 +1,5 @@
 import { ResultAsync } from "evercatch";
-import { invokeRPC } from "../api/communication";
+import { resultOf } from "../api/communication";
 import { createRpcClient } from "../api/rpc";
 import { cachePromises } from "../cache/cache";
 import type { SessionApp } from "./session-controller";
@@ -17,7 +17,7 @@ const SESSION_MAX_AGE_MS = 60 * 1000;
 // Cleared by `clearPromiseCaches`, which `useReloadSession` calls whenever the
 // session changes, so a cached session never outlives the one this browser had. Failures are
 // not kept: `getSession` would turn them into a cached "signed out".
-const loadSession = cachePromises(() => invokeRPC(client.api.session.$get()), {
+const loadSession = cachePromises(() => resultOf(client.api.session.$get()), {
   maxAge: SESSION_MAX_AGE_MS,
   shouldCache: ([error]) => !error,
 });

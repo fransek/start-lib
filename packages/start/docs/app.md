@@ -112,7 +112,7 @@ declare module "@fransek/start/app/register" {
 | Key        | Types                                          | Until registered     |
 | ---------- | ---------------------------------------------- | -------------------- |
 | `config`   | `Locale`, and everything that reads the config | `Locale` is `string` |
-| `appType`  | The RPC [`client`](api.md#the-rpc-client)      | A bare `Hono`        |
+| `appType`  | The RPC [`api`](api.md#the-rpc-client)      | A bare `Hono`        |
 | `dbSchema` | [`db`](db.md) and its relational queries       | An empty schema      |
 
 `@fransek/start/app/register` also exports the resolved types: `AppType`,

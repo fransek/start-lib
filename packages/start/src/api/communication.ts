@@ -163,11 +163,11 @@ async function processResponse<TRes extends ApiResponse>(
  *
  * @example
  * async function createTodo(title: string) {
- *   const req = client.api.todos.$post({ json: { title } });
- *   return await invokeRPC(req);
+ *   const req = api.todos.$post({ json: { title } });
+ *   return await resultOf(req);
  * }
  */
-export async function invokeRPC<TRes extends ApiResponse>(
+export async function resultOf<TRes extends ApiResponse>(
   req: Promise<TRes>,
   errorOptions: AppErrorOptions = {},
 ) {

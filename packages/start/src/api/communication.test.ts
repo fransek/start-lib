@@ -12,21 +12,21 @@ import type {
 } from "../error/types";
 import { DEFAULT_LOCALE } from "../i18n/config";
 import {
-  invokeRPC,
   mapErrorTypeToStatus,
   mapStatusToErrorType,
+  resultOf,
 } from "./communication";
 import { response } from "./response";
 
 /**
- * Reading a response that has already arrived. `invokeRPC` is the only way in:
+ * Reading a response that has already arrived. `resultOf` is the only way in:
  * the steps it is made of are private to the module, and awaiting a resolved
  * promise adds nothing to what they do.
  */
 const read = (res: ApiResponse, errorOptions?: AppErrorOptions) =>
-  invokeRPC(Promise.resolve(res), errorOptions);
+  resultOf(Promise.resolve(res), errorOptions);
 
-/** A response shaped like one the RPC client would hand to `invokeRPC`. */
+/** A response shaped like one the RPC client would hand to `resultOf`. */
 const apiResponse = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), {
     status,
@@ -176,7 +176,7 @@ describe("response.text", () => {
       ),
     );
 
-  it("round-trips a success through `invokeRPC`", async () => {
+  it("round-trips a success through `resultOf`", async () => {
     const res = await app.request("/greeting");
 
     const [error, data] = await read(res as unknown as ApiResponse);
@@ -402,9 +402,9 @@ describe("reading a response", () => {
   });
 });
 
-describe("invokeRPC", () => {
+describe("resultOf", () => {
   it("processes the response of a request that completed", async () => {
-    const [error, data] = await invokeRPC(
+    const [error, data] = await resultOf(
       Promise.resolve(apiResponse({ ok: true }, 200)),
     );
 
@@ -413,7 +413,7 @@ describe("invokeRPC", () => {
   });
 
   it("reports a request that never completed as a NETWORK error", async () => {
-    const [error, data] = await invokeRPC(
+    const [error, data] = await resultOf(
       Promise.reject(new Error("Failed to fetch")),
       { context: { route: "/api/todo" } },
     );

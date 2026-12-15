@@ -102,7 +102,7 @@ that shape the architecture:
 
   Calling another module's endpoint counts as importing it, even though ESLint
   cannot see it. The typed RPC client is typed by `AppType`, so a module whose
-  client calls `client.api.<other-module>` stops typechecking when that
+  client calls `api.<other-module>` stops typechecking when that
   module's controller goes: the coupling the rule exists to prevent, routed
   through the client. Where two modules offer the same operation, share the
   query under `src/shared` and let each keep its own endpoint.
