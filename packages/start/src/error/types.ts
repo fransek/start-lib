@@ -61,10 +61,10 @@ export type ErrorResponse<T extends ErrorType = ErrorType> = {
 export type SupportedResponseFormat = "json" | "text" | "body";
 
 /**
- * The shape of every response `invokeRPC` can read: JSON from
+ * The shape of every response `resultOf` can read: JSON from
  * `response.json`, text from `response.text`, a bodyless success from
  * `response.empty`. Deliberately not widened to hono's `ResponseFormat` — that
- * is `string`, which would let an `html` or `redirect` route reach `invokeRPC`
+ * is `string`, which would let an `html` or `redirect` route reach `resultOf`
  * and fail at runtime instead of at compile time.
  */
 export type ApiResponse =

@@ -66,7 +66,7 @@ are Hono's own.
 
 Server-only, from `@fransek/start/api/response`. Every route answers with one
 of these, which is what makes the client's response union, and so
-`invokeRPC`, type-safe:
+`resultOf`, type-safe:
 
 ```ts
 import { validatePayload } from "@fransek/start/api";
@@ -105,21 +105,22 @@ same field-level errors a form renders.
 
 ## The RPC client
 
-`client` is a typed [Hono RPC client](https://hono.dev/docs/guides/rpc) for
-`AppType`. Pair each call with `invokeRPC`:
+`api` is a typed [Hono RPC client](https://hono.dev/docs/guides/rpc) for
+`AppType`, rooted at `/api`, so `api.todos` calls `/api/todos`. Pair each call
+with `resultOf`:
 
 ```ts
-import { client, invokeRPC } from "@fransek/start/api";
+import { api, resultOf } from "@fransek/start/api";
 
 export async function createTodo(title: string) {
-  return await invokeRPC(client.api.todos.$post({ json: { title } }));
+  return await resultOf(api.todos.$post({ json: { title } }));
 }
 
 const [error, todo] = await createTodo("Write docs");
 if (error) return toast.error(error);
 ```
 
-`invokeRPC(request, errorOptions?)` resolves to a `Result`:
+`resultOf(request, errorOptions?)` resolves to a `Result`:
 
 - a connection that never completed is a `NETWORK` error;
 - a failure is the `AppError` the server reported, rebuilt with its id;
@@ -131,8 +132,8 @@ if (error) return toast.error(error);
 Every call sends the page's locale in the `x-locale` header, so a response is
 in the language of the page that made it.
 
-`createRpcClient<T>()` builds another client the same way, for a Hono app
-typed apart from `AppType`.
+`createRpcClient<T>()` builds another client the same way, rooted at `/`, for
+a Hono app typed apart from `AppType`.
 
 ### In-process calls
 
@@ -151,11 +152,11 @@ arrive as a plain `Error`. So a loader returns its `Result` with the error's
 public `response()` instead, and the component rebuilds the `AppError`:
 
 ```tsx
-import { client, invokeRPC, toLoaderResult, useData } from "@fransek/start/api";
+import { api, resultOf, toLoaderResult, useData } from "@fransek/start/api";
 
 // Outside the route, so the loader's type does not depend on the route.
 async function loadTodos() {
-  return toLoaderResult(await invokeRPC(client.api.todos.$get()));
+  return toLoaderResult(await resultOf(api.todos.$get()));
 }
 
 export const Route = createFileRoute("/$locale/")({

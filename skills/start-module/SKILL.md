@@ -55,7 +55,7 @@ second source or a real decision appears, and needing to know who is asking
 is one.
 
 **A module never imports another module**, and never calls another module's
-endpoint through `client.api.<other>`. What two modules share goes in
+endpoint through `api.<other>`. What two modules share goes in
 `src/shared/` (created when a second module first needs it), shared
 presentational components in `src/components/`, and tables in
 `src/db/schema.ts`. Pages and `src/server/app.ts` may import modules.
@@ -211,14 +211,14 @@ Mount it in `src/server/app.ts`, on the same chain as the others:
 client. The loader is the one that fetches initial data, from a `GET` route.
 
 ```ts
-import { client, invokeRPC } from "@fransek/start/api";
+import { api, resultOf } from "@fransek/start/api";
 
 async function getNotes() {
-  return await invokeRPC(client.api.notes.$get());
+  return await resultOf(api.notes.$get());
 }
 
 async function createNote(text: string) {
-  return await invokeRPC(client.api.notes.$post({ json: { text } }));
+  return await resultOf(api.notes.$post({ json: { text } }));
 }
 
 export default { getNotes, createNote };

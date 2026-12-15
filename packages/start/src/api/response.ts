@@ -45,7 +45,7 @@ function errorJson<TResult extends AnyAppResult>(
 
 /**
  * Serializes service `Result`s into responses. Answering every route through
- * one of these is what makes the response union, and so `invokeRPC` on the
+ * one of these is what makes the response union, and so `resultOf` on the
  * client, type-safe. A failure always becomes the error's public `response()`
  * body as JSON under the status its type maps to, whichever helper is used.
  *
@@ -107,7 +107,7 @@ export const response = {
 
   /**
    * For an operation whose success has nothing to report: a success becomes a
-   * bodyless 204, which `invokeRPC` on the client turns into `ok(null)`
+   * bodyless 204, which `resultOf` on the client turns into `ok(null)`
    * without parsing.
    *
    * The success half is constrained to `void | null` on purpose — a service

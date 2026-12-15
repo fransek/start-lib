@@ -12,7 +12,7 @@ result so a page returned to renders without waiting. On the server,
 import { cachePromises, invalidateTags } from "@fransek/start/cache";
 
 export const getProfile = cachePromises(
-  (id: string) => invokeRPC(client.api.profiles[":id"].$get({ param: { id } })),
+  (id: string) => resultOf(api.profiles[":id"].$get({ param: { id } })),
   {
     maxAge: 60_000,
     // A loader reports failure as a value; don't keep one.

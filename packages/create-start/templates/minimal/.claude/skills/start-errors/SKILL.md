@@ -53,7 +53,7 @@ return Result.ok(user.name);
 ## Create the error where the failure originates
 
 The repository creates it for a query (`runQuery` does it for you), the
-gateway for a third-party call, the API client for a request (`invokeRPC`
+gateway for a third-party call, the API client for a request (`resultOf`
 does it). Layers above propagate it unchanged with `Result.err(error)`.
 Don't re-wrap an `AppError` you received; to wrap an unknown value that might
 already be one, use `AppError.fromInternal`, which passes an `AppError`
@@ -98,7 +98,7 @@ severity, and whether it is reported:
 | `UNKNOWN`              | 500    | Nothing better fits                                           |
 | `EXTERNAL`             | 502    | A third-party service failed                                  |
 | `UNAVAILABLE`          | 503    | A dependency that is down or in maintenance                   |
-| `NETWORK`              | 503    | A request that never completed (`invokeRPC` creates these)    |
+| `NETWORK`              | 503    | A request that never completed (`resultOf` creates these)    |
 | `TIMEOUT`              | 504    | Something took too long                                       |
 
 Pass `severity` (`AppError.Severity.INFO` … `CRITICAL`) or `capture` only to
@@ -118,7 +118,7 @@ exists.
    what make the client's types inferable. Input is validated with
    `validatePayload(target, schema)` from `@fransek/start/api`, which answers
    a `VALIDATION` error with one entry per field.
-4. **API client** calls `invokeRPC(client.api...)`, which rebuilds the same
+4. **API client** calls `resultOf(api...)`, which rebuilds the same
    `AppError` (same id, same message) on the other side. It does not log or
    report it again.
 5. **Loader** data must survive the server-to-browser trip, so a module's
