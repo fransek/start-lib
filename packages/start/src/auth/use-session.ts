@@ -6,7 +6,7 @@ const rootRoute = getRouteApi(rootRouteId);
 /**
  * The signed-in user, or `null`.
  *
- * Read from the root route's loader rather than from the browser auth client,
+ * Read from the root route's context rather than from the browser auth client,
  * so the server and the client's first render agree on who is asking — the
  * client's own store is empty until its session request lands, which is a race
  * against hydration. It also means there is no pending state to render around:
@@ -16,5 +16,5 @@ const rootRoute = getRouteApi(rootRouteId);
  * sign-out has to call `useReloadSession` for this to catch up.
  */
 export function useSession(): SessionUser | null {
-  return rootRoute.useLoaderData();
+  return rootRoute.useRouteContext().session;
 }

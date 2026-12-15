@@ -6,7 +6,7 @@ import { mergeProps } from "@fransek/ui/utils";
 import { useAccountTranslations } from "./lib/translations";
 
 export interface AccountProps extends ModuleProps<"div"> {
-  /** The signed-in user, from the page's `requireSession`. */
+  /** The signed-in user, from the page's `requireSignedIn` guard. */
   user: SessionUser;
 }
 

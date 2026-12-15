@@ -134,7 +134,7 @@ export const auth = betterAuth({
     // eviction does not sign everyone out. Costs a write per sign-in and per
     // daily refresh, not per request. Ignored without Redis.
     storeSessionInDatabase: true,
-    // The root route's loader asks for the session on every page load and
+    // The root route asks for the session on every page load and
     // navigation; this answers from a signed cookie instead of the store.
     // The price is revocation lag: a session revoked elsewhere — a password
     // reset, a sign-out on another device — keeps working on a device that

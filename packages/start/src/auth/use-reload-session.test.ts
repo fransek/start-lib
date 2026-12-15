@@ -3,7 +3,6 @@ import { useRouter } from "@tanstack/react-router";
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { clearPromiseCaches } from "../cache/cache";
-import { shouldReloadSession } from "./session-changed";
 import { useReloadSession } from "./use-reload-session";
 
 vi.mock("@tanstack/react-router", () => ({ useRouter: vi.fn() }));
@@ -52,26 +51,13 @@ describe("useReloadSession", () => {
     expect(router.navigate).toHaveBeenCalledWith(location);
   });
 
-  it("has the root reload the session during the navigation only", async () => {
-    const duringNavigation: boolean[] = [];
-    router.navigate.mockImplementationOnce(async () => {
-      duringNavigation.push(shouldReloadSession());
-    });
-    const { result } = renderHook(() => useReloadSession());
-
-    await result.current({ to: "/$locale", params: { locale: "en" } });
-
-    expect(duringNavigation).toEqual([true]);
-    expect(shouldReloadSession()).toBe(false);
-  });
-
-  it("stops asking for the reload when the navigation fails", async () => {
+  it("does not invalidate after navigation fails", async () => {
     router.navigate.mockRejectedValueOnce(new Error("Aborted"));
     const { result } = renderHook(() => useReloadSession());
 
     await expect(
       result.current({ to: "/$locale", params: { locale: "en" } }),
     ).rejects.toThrow("Aborted");
-    expect(shouldReloadSession()).toBe(false);
+    expect(router.invalidate).not.toHaveBeenCalled();
   });
 });

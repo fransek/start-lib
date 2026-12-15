@@ -96,11 +96,10 @@ Better Auth, storing its users in the database above, which it needs first.
      .route("/greeting", greetingController);
    ```
 
-5. Load the session in the root route, so `useSession` works on any page:
-   `loader: { handler: () => getSession(), staleReloadMode: "blocking" }`
-   and `shouldReload: shouldReloadSession` in `src/routes/__root.tsx`, both
-   from `@fransek/start/auth`, so a sign-in or sign-out never renders a page
-   with the old session.
+5. Spread `sessionRoute` from `@fransek/start/auth` into
+   `src/routes/__root.tsx`, so `useSession` and route guards read the same
+   session from router context. If that route has its own `beforeLoad`, merge
+   `await sessionRoute.beforeLoad()` into its result.
 6. Set `BETTER_AUTH_SECRET` (32 characters or more, such as
    `openssl rand -base64 32`) for production; development uses a built-in
    one. `BETTER_AUTH_URL` is optional.
@@ -115,8 +114,8 @@ Then:
   `processAuthRequest(...)` to get a `Result`, then call the function from
   `useReloadSession()` so the router picks up the new session. The full
   template's `src/modules/auth/auth.tsx` is a working example.
-- A page that needs a session redirects in `beforeLoad` when
-  `await getSession()` is `null`.
+- A page that needs a session uses `requireSignedIn`; a signed-out-only page
+  uses `redirectSignedIn`. Both consume `context.session` from the root route.
 
 Auth sends its emails (verification, password reset) through Email below,
 and keeps its rate limits in Redis when that is configured.

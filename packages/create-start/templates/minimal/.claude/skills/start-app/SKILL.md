@@ -61,20 +61,20 @@ path, and only from server code (controllers, services, repositories,
 `src/server/*`). Each barrel's first lines name the files it leaves out. The
 ones an app reaches for most:
 
-| Server-only import                          | For                                             |
-| ------------------------------------------- | ----------------------------------------------- |
-| `@fransek/start/api/response`               | `response` (`.json`, `.text`, `.empty`)         |
-| `@fransek/start/error/handlers`             | `errorHandler`, `notFoundHandler`               |
-| `@fransek/start/auth/session`               | `getUser`, `requireUser`                        |
-| `@fransek/start/auth/auth`                  | Better Auth's `auth` (its `handler`)            |
-| `@fransek/start/email/email`                | `sendEmail`                                     |
-| `@fransek/start/env/server`                 | `serverEnv`                                     |
-| `@fransek/start/analytics/middleware`       | `analyticsMiddleware`                           |
-| `@fransek/start/db`, `@fransek/start/redis` | the whole area is server-only                   |
+| Server-only import                          | For                                     |
+| ------------------------------------------- | --------------------------------------- |
+| `@fransek/start/api/response`               | `response` (`.json`, `.text`, `.empty`) |
+| `@fransek/start/error/handlers`             | `errorHandler`, `notFoundHandler`       |
+| `@fransek/start/auth/session`               | `getUser`, `requireUser`                |
+| `@fransek/start/auth/auth`                  | Better Auth's `auth` (its `handler`)    |
+| `@fransek/start/email/email`                | `sendEmail`                             |
+| `@fransek/start/env/server`                 | `serverEnv`                             |
+| `@fransek/start/analytics/middleware`       | `analyticsMiddleware`                   |
+| `@fransek/start/db`, `@fransek/start/redis` | the whole area is server-only           |
 
 A route file is bundled for the browser too, so it never imports any of
-these. A route that needs the session uses `getSession` from
-`@fransek/start/auth` (the root loader's copy) or calls its module's loader.
+these. A route reads `context.session` from the root route, or uses its
+`requireSignedIn` / `redirectSignedIn` guard from `@fransek/start/auth`.
 
 Inside the app, import with relative paths; the templates declare no alias.
 

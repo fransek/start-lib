@@ -28,9 +28,10 @@ const loadSession = cachePromises(() => invokeRPC(client.api.session.$get()), {
  *
  * The browser auth client cannot answer this during SSR — its store is empty
  * and its fetch is skipped server-side — so anything rendered from it disagreed
- * with the HTML the server sent, and React threw a hydration mismatch. The root
- * route loads this instead, and `useSession` reads it on both sides. During SSR
- * it is a call to the API in this process; see `@fransek/start/api/rpc`.
+ * with the HTML the server sent, and React threw a hydration mismatch.
+ * `sessionRoute` loads this into root router context instead, and both route
+ * guards and `useSession` read it on both sides. During SSR it is a call to the
+ * API in this process; see `@fransek/start/api/rpc`.
  *
  * Any failure, the request's own included, degrades to signed-out, for the
  * reason `sessionController` gives.
