@@ -25,6 +25,10 @@ export interface StartPluginOptions {
    * installed. Default: off, so every request is a signed-out visitor's.
    */
   auth?: boolean;
+  /** Server plugin list. Defaults to src/start.auth.ts when present. */
+  authPlugins?: string;
+  /** Browser plugin list. Defaults to src/start.auth-client.ts when present. */
+  authClientPlugins?: string;
   /**
    * PostHog: `AppError` reports itself, and the API's middleware records each
    * request. Needs `posthog-js`, `posthog-node` and `@posthog/react`
@@ -121,6 +125,14 @@ export function start(
     [virtual("db-schema")]: {
       file: options.dbSchema ?? "src/db/schema.ts",
       fallback: options.dbSchema ? undefined : "export {};",
+    },
+    [virtual("auth-plugins")]: {
+      file: options.authPlugins ?? "src/start.auth.ts",
+      fallback: options.authPlugins ? undefined : "export default [];",
+    },
+    [virtual("auth-client-plugins")]: {
+      file: options.authClientPlugins ?? "src/start.auth-client.ts",
+      fallback: options.authClientPlugins ? undefined : "export default [];",
     },
     [virtual("components")]: {
       file: options.components ?? "src/start.components.tsx",

@@ -33,3 +33,9 @@ export type AppType = Registered<"appType", Hono>;
 
 /** The application's Drizzle schema module, which types `db`. */
 export type DbSchema = Registered<"dbSchema", Record<string, unknown>>;
+
+/** The default export of src/start.auth.ts. */
+export type AuthPlugins = Registered<"authPlugins", []>;
+
+/** The default export of src/start.auth-client.ts. */
+export type AuthClientPlugins = Registered<"authClientPlugins", []>;

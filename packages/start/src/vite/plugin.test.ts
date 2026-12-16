@@ -74,6 +74,25 @@ describe("start", () => {
     );
   });
 
+  it.each([
+    ["auth-plugins", "start.auth.ts", "authPlugins"],
+    ["auth-client-plugins", "start.auth-client.ts", "authClientPlugins"],
+  ] as const)(
+    "resolves %s separately and defaults to no plugins",
+    async (name, file, option) => {
+      const id = "virtual:@fransek/start/" + name;
+      const { load, resolve } = setup();
+      expect(await load(id)).toBe("export default [];");
+      mkdirSync(path.join(root, "src"));
+      const entry = path.join(root, "src", file);
+      writeFileSync(entry, "export default [];");
+      expect(await resolve(id)).toEqual({ id: entry });
+      expect(await setup({ [option]: "custom.ts" }).resolve(id)).toEqual({
+        id: path.join(root, "custom.ts"),
+      });
+    },
+  );
+
   it("serves the real features once turned on", async () => {
     writeFileSync(path.join(root, "schema.ts"), "export {};");
     const { load } = setup({

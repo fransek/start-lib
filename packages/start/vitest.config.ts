@@ -8,6 +8,10 @@ export default defineConfig({
   resolve: {
     // What the Vite plugin resolves to an application's own files.
     alias: {
+      "virtual:@fransek/start/auth-plugins": fixture("start.auth.ts"),
+      "virtual:@fransek/start/auth-client-plugins": fixture(
+        "start.auth-client.ts",
+      ),
       "virtual:@fransek/start/config": fixture("start.config.ts"),
       "virtual:@fransek/start/translations": fixture("start.translations.ts"),
       "virtual:@fransek/start/db-schema": fixture("db-schema.ts"),

@@ -1,13 +1,17 @@
 import { createAuthClient } from "better-auth/react";
 import { Result } from "evercatch";
+import plugins from "virtual:@fransek/start/auth-client-plugins";
 import { resetIdentity } from "../app/features";
+import type { AuthClientPlugins } from "../app/register";
 import { processAuthRequest } from "./request";
 
 /**
  * The Better Auth browser client. It talks to the origin the app is served from,
  * so it needs no base URL.
  */
-export const authClient = createAuthClient();
+export const authClient: ReturnType<
+  typeof createAuthClient<{ plugins: [...AuthClientPlugins] }>
+> = createAuthClient({ plugins: [...(plugins as AuthClientPlugins)] });
 
 /**
  * Signs the user out and drops their analytics identity — only once the request

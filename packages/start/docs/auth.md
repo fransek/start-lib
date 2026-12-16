@@ -65,6 +65,52 @@ answers `null`. To turn it on:
 Auth sends its emails through [email](email.md), and keeps its rate limits and
 verification tokens in [Redis](redis.md) when that is configured.
 
+## Better Auth plugins
+
+With auth enabled, put server plugins and browser plugins in separate files.
+Both files are optional and default to empty lists. The server runs the
+application plugins in order and adds `tanstackStartCookies()` last.
+
+For example, to enable the [Admin plugin](https://better-auth.com/docs/plugins/admin),
+add these files and apply the plugin's schema changes to your Drizzle tables
+and migrations before deploying.
+
+```ts
+// src/start.auth.ts
+import { admin } from "better-auth/plugins";
+
+export default [admin()] as const;
+```
+
+```ts
+// src/start.auth-client.ts
+import { adminClient } from "better-auth/client/plugins";
+
+export default [adminClient()] as const;
+```
+
+Add the two types to your existing `Register` in `start.config.ts` so TypeScript
+knows about methods such as `auth.api.listUsers` and `authClient.admin.listUsers`.
+Keep the server import type-only here so its dependencies stay out of the browser.
+
+```ts
+declare module "@fransek/start/app/register" {
+  interface Register {
+    authPlugins: typeof import("./src/start.auth").default;
+    authClientPlugins: typeof import("./src/start.auth-client").default;
+  }
+}
+```
+
+For other file locations, set `authPlugins` and `authClientPlugins` to paths
+relative to the project root in the Vite `start()` options and update the
+type imports to match. For a server-only plugin, omit the client file and key.
+
+The Admin plugin manages users. You still need to assign the first admin and
+authorize your own routes on the server. Use `auth.api.getSession` for
+plugin-specific fields such as `user.role`. The package's `SessionUser`
+exposes only the common fields.
+
 ## On the server
 
 Server-only, from `@fransek/start/auth/session`:

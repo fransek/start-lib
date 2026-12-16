@@ -1,10 +1,13 @@
 import { waitUntil } from "@vercel/functions";
+import type { Auth, BetterAuthOptions } from "better-auth";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthMiddleware, isAPIError } from "better-auth/api";
 import { deleteSessionCookie } from "better-auth/cookies";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
+import plugins from "virtual:@fransek/start/auth-plugins";
 import { schema } from "../app/db-schema";
+import type { AuthPlugins } from "../app/register";
 import { db } from "../db/db";
 import { canSendEmail, isEmailDelivered, sendEmail } from "../email/email";
 import { serverEnv } from "../env/server";
@@ -36,12 +39,7 @@ export const authFeatures = {
   emailVerification: isEmailDelivered,
 };
 
-/**
- * The Better Auth server instance, behind `/api/auth/*`. The base URL and
- * trusted origins come from the deployment environment, so preview deployments
- * authenticate against themselves rather than production.
- */
-export const auth = betterAuth({
+const options = {
   baseURL: authBaseURL,
   secret: serverEnv.BETTER_AUTH_SECRET,
   trustedOrigins,
@@ -149,5 +147,20 @@ export const auth = betterAuth({
     log: (level, message, ...args: unknown[]) =>
       log[level](message, args.length > 0 ? { args } : {}),
   },
-  plugins: [tanstackStartCookies()],
+} satisfies BetterAuthOptions;
+
+// Keep Register in the emitted declarations so an app's plugins extend auth.api.
+type Options = typeof options & {
+  plugins: [...AuthPlugins, ReturnType<typeof tanstackStartCookies>];
+};
+
+/**
+ * The Better Auth server instance, behind `/api/auth/*`. The base URL and
+ * trusted origins come from the deployment environment, so preview deployments
+ * authenticate against themselves rather than production.
+ */
+export const auth: Auth<Options> = betterAuth<Options>({
+  ...options,
+  // The cookie bridge needs to run after every application plugin.
+  plugins: [...(plugins as AuthPlugins), tanstackStartCookies()],
 });

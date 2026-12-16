@@ -32,3 +32,11 @@ declare module "virtual:@fransek/start/components" {
   const components: unknown;
   export default components;
 }
+declare module "virtual:@fransek/start/auth-plugins" {
+  const plugins: unknown;
+  export default plugins;
+}
+declare module "virtual:@fransek/start/auth-client-plugins" {
+  const plugins: unknown;
+  export default plugins;
+}
