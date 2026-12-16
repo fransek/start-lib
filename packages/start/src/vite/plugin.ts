@@ -25,10 +25,10 @@ export interface StartPluginOptions {
    * installed. Default: off, so every request is a signed-out visitor's.
    */
   auth?: boolean;
-  /** Server plugin list. Defaults to src/start.auth.ts when present. */
-  authPlugins?: string;
-  /** Browser plugin list. Defaults to src/start.auth-client.ts when present. */
-  authClientPlugins?: string;
+  /** Server module exporting auth. Defaults to src/auth/auth.ts. */
+  authServer?: string;
+  /** Browser module exporting authClient. Defaults to src/auth/client.ts. */
+  authClient?: string;
   /**
    * PostHog: `AppError` reports itself, and the API's middleware records each
    * request. Needs `posthog-js`, `posthog-node` and `@posthog/react`
@@ -86,7 +86,6 @@ const clientDependencies = {
     "@fransek/ui/utils",
     "lucide-react",
   ],
-  auth: ["better-auth/react"],
   analytics: ["posthog-js", "@posthog/react"],
 };
 
@@ -122,17 +121,13 @@ export function start(
         ? undefined
         : `export { defaultTranslations as translations } from "${PACKAGE}/app/default-translations";`,
     },
+    [virtual("auth")]: { file: options.authServer ?? "src/auth/auth.ts" },
+    [virtual("auth-client")]: {
+      file: options.authClient ?? "src/auth/client.ts",
+    },
     [virtual("db-schema")]: {
       file: options.dbSchema ?? "src/db/schema.ts",
       fallback: options.dbSchema ? undefined : "export {};",
-    },
-    [virtual("auth-plugins")]: {
-      file: options.authPlugins ?? "src/start.auth.ts",
-      fallback: options.authPlugins ? undefined : "export default [];",
-    },
-    [virtual("auth-client-plugins")]: {
-      file: options.authClientPlugins ?? "src/start.auth-client.ts",
-      fallback: options.authClientPlugins ? undefined : "export default [];",
     },
     [virtual("components")]: {
       file: options.components ?? "src/start.components.tsx",
@@ -141,6 +136,11 @@ export function start(
   };
 
   const generate = (): Record<string, string> => ({
+    // Importing the browser barrel in an auth-free app must not load Better Auth.
+    ...(!auth && {
+      [virtual("auth-client")]: "export const authClient = null;",
+      [virtual("auth")]: "export const auth = null;",
+    }),
     [virtual("features")]: [
       analytics
         ? `export { captureAppError, resetIdentity } from "${PACKAGE}/analytics/utils";`
@@ -187,7 +187,6 @@ export function start(
       }
       const include = [
         ...clientDependencies.core,
-        ...(auth ? clientDependencies.auth : []),
         ...(analytics ? clientDependencies.analytics : []),
       ];
       const resolved = {
@@ -196,7 +195,10 @@ export function start(
         // for Node to load (on the server) would both bypass the plugin.
         optimizeDeps: {
           exclude: [PACKAGE],
-          include: include.map((dependency) => `${PACKAGE} > ${dependency}`),
+          include: [
+            ...include.map((dependency) => `${PACKAGE} > ${dependency}`),
+            ...(auth ? ["better-auth/react"] : []),
+          ],
         },
         ssr: { noExternal: [PACKAGE] },
       };
@@ -231,6 +233,14 @@ export function start(
       const { file, fallback } = files[id];
       const absolute = path.resolve(root, file);
       if (fallback !== undefined && !existsSync(absolute)) return loaded(id);
+      if (
+        (id === virtual("auth") || id === virtual("auth-client")) &&
+        !existsSync(absolute)
+      ) {
+        throw new Error(
+          `${PACKAGE}: missing ${file}. Add the app's Better Auth modules (see the full template's src/auth directory) or turn auth off.`,
+        );
+      }
       return this.resolve(absolute);
     },
     load(id) {

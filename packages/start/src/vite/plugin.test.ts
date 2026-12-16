@@ -75,20 +75,25 @@ describe("start", () => {
   });
 
   it.each([
-    ["auth-plugins", "start.auth.ts", "authPlugins"],
-    ["auth-client-plugins", "start.auth-client.ts", "authClientPlugins"],
+    ["auth", "authServer", "auth.ts"],
+    ["auth-client", "authClient", "client.ts"],
   ] as const)(
-    "resolves %s separately and defaults to no plugins",
-    async (name, file, option) => {
+    "resolves the application's %s only when enabled",
+    async (name, option, file) => {
       const id = "virtual:@fransek/start/" + name;
-      const { load, resolve } = setup();
-      expect(await load(id)).toBe("export default [];");
-      mkdirSync(path.join(root, "src"));
-      const entry = path.join(root, "src", file);
-      writeFileSync(entry, "export default [];");
+      expect(await setup().load(id)).toContain("= null;");
+      writeFileSync(path.join(root, "schema.ts"), "export {};");
+      const options = { auth: true, dbSchema: "schema.ts" };
+      const { resolve } = setup(options);
+      await expect(resolve(id)).rejects.toThrow("missing src/auth/" + file);
+      const dir = path.join(root, "src/auth");
+      mkdirSync(dir, { recursive: true });
+      const entry = path.join(dir, file);
+      writeFileSync(entry, "export {};");
       expect(await resolve(id)).toEqual({ id: entry });
-      expect(await setup({ [option]: "custom.ts" }).resolve(id)).toEqual({
-        id: path.join(root, "custom.ts"),
+      writeFileSync(path.join(root, file), "export {};");
+      expect(await setup({ ...options, [option]: file }).resolve(id)).toEqual({
+        id: path.join(root, file),
       });
     },
   );
@@ -154,9 +159,7 @@ describe("start", () => {
 
   it("pre-bundles what the package's browser code imports", () => {
     expect(setup().prebundled).toContain("@fransek/start > @fransek/ui/button");
-    expect(setup().prebundled).not.toContain(
-      "@fransek/start > better-auth/react",
-    );
+    expect(setup().prebundled).not.toContain("better-auth/react");
     expect(setup().prebundled).not.toContain("@fransek/start > posthog-js");
   });
 
@@ -165,7 +168,7 @@ describe("start", () => {
     writeFileSync(path.join(root, "schema.ts"), "export {};");
     const { prebundled } = setup({ auth: true, dbSchema: "schema.ts" });
 
-    expect(prebundled).toContain("@fransek/start > better-auth/react");
+    expect(prebundled).toContain("better-auth/react");
     expect(prebundled).toContain("@fransek/start > posthog-js");
   });
 

@@ -40,7 +40,6 @@ const SERVER_ONLY = new Set([
   "analytics/cookie.ts",
   "analytics/middleware.ts",
   "api/response.ts",
-  "auth/auth.ts",
   "auth/emails.tsx",
   "auth/session-controller.ts",
   "auth/session.ts",

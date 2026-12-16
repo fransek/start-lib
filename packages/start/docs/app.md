@@ -31,6 +31,8 @@ Add it before `tanstackStart()`. Paths are relative to the Vite root.
 | `dbSchema`          | `src/db/schema.ts`, or empty when it is missing             | The Drizzle schema module that types and binds [`db`](db.md).                                 |
 | `components`        | `src/start.components.tsx`, or none when it is missing      | Replacements for the package's components. See [Swapping components](#swapping-components).   |
 | `auth`              | `false`                                                     | Turns on [auth](auth.md). Needs a schema file with the Better Auth tables.                    |
+| `authServer` | `src/auth/auth.ts` | Server module exporting the application's `auth` instance. |
+| `authClient` | `src/auth/client.ts` | Browser module exporting the application's `authClient`. |
 | `analytics`         | on when `POSTHOG_KEY` or `VITE_POSTHOG_KEY` is set at build | Turns on [analytics](analytics.md).                                                           |
 | `claimableDatabase` | on when auth is on or the schema file exists                | Creates a claimable Neon database in dev when `DATABASE_URL` is unset. See [Database](db.md). |
 

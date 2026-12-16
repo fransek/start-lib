@@ -79,6 +79,8 @@ use the same container, with a database of their own.
 - `src/routes/$locale/` — pages, which start their modules' loaders and lay
   them out. Every page lives under a locale. `account.tsx` shows how a page
   requires a session: a signed-out visitor signs in and comes back to it.
+- `src/auth/auth.ts` and `src/auth/client.ts` — your Better Auth server and
+  browser client. Configure providers, plugins and session policies here.
 - `src/server/app.ts` — the Hono API, served under `/api`, with Better Auth's
   endpoints mounted. Mount a module's controller here so the typed RPC client
   can see it.

@@ -1,7 +1,7 @@
 import { Result, ResultAsync } from "evercatch";
+import { auth } from "virtual:@fransek/start/auth";
 import { AppError } from "../error/error";
 import { getRequestContext } from "../request/context";
-import { auth } from "./auth";
 
 /** The signed-in user, as every server-side caller needs them. */
 export type SessionUser = {
@@ -17,6 +17,7 @@ export type SessionUser = {
  * Derives the request context's `user`; read it through `getUser`.
  */
 export async function userFromRequest(request: Request) {
+  if (!auth) return Result.ok(null);
   const [error, session] = await ResultAsync.from(
     auth.api.getSession({ headers: request.headers }),
     // A lookup that throws is the session store failing, not a caller without

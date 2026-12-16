@@ -1,11 +1,11 @@
 import { Result } from "evercatch";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { auth } from "../../test/auth";
 import { getRequestContext } from "../request/context";
 import { fakeRequestContext } from "../request/testing";
-import { getUser, requireUser } from "./session";
+import { getUser, requireUser, userFromRequest } from "./session";
 
 vi.mock("../request/context", () => ({ getRequestContext: vi.fn() }));
-vi.mock("./auth", () => ({ auth: {} }));
 
 const user = { id: "user-1", name: "Ada", email: "ada@example.com" };
 
@@ -17,6 +17,15 @@ function signedIn(as: typeof user | null) {
 
 beforeEach(() => {
   vi.mocked(getRequestContext).mockReturnValue(undefined);
+});
+
+it("reads the session through the application's server instance", async () => {
+  const request = new Request("https://example.com");
+  auth.api.getSession.mockResolvedValueOnce({ user });
+  expect(await userFromRequest(request)).toEqual([null, user]);
+  expect(auth.api.getSession).toHaveBeenCalledWith({
+    headers: request.headers,
+  });
 });
 
 describe("getUser", () => {

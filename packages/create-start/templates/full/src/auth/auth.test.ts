@@ -20,14 +20,14 @@ async function loadOptions(canSendEmail: boolean) {
     tanstackStartCookies: vi.fn(),
   }));
   vi.doMock("@vercel/functions", () => ({ waitUntil: vi.fn() }));
-  vi.doMock("../db/db", () => ({ db: {} }));
-  vi.doMock("../email/email", () => ({
+  vi.doMock("@fransek/start/db/db", () => ({ db: {} }));
+  vi.doMock("@fransek/start/email/email", () => ({
     sendEmail,
     canSendEmail,
     // Verification needs a real inbox, which the console transport is not.
     isEmailDelivered: canSendEmail,
   }));
-  vi.doMock("./throttle", () => ({ allowOncePer }));
+  vi.doMock("@fransek/start/auth/throttle", () => ({ allowOncePer }));
 
   await import("./auth");
   return betterAuth.mock.calls.at(-1)?.[0] as {

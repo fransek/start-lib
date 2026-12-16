@@ -71,6 +71,9 @@ module's localized strings, which calls nothing.
   caller belongs in that module.
 - **`src/components`**: presentational components used by more than one
   module, also created when first needed.
+- **`src/auth`**: when enabled, the application’s Better Auth instances.
+  Modules use `client.ts` in the browser. Only server code may import
+  `auth.ts`, which binds the database schema.
 - **`src/db`**: the table declaration, `schema.ts`, once the app has a
   database.
 - The files directly in `src` (`server.ts`, `start.ts`, `router.tsx`) are the
@@ -86,7 +89,7 @@ package components the app swaps for its own.
 ## Dependency rules
 
 A layer may depend only on the layers below it in its own module, plus the
-package, `src/shared`, `src/components` and `src/db`. Between elements the
+package, `src/shared`, `src/components`, `src/auth` and `src/db`. Between elements the
 directions are enforced rather than merely documented:
 `eslint-plugin-boundaries` in `eslint.config.js` denies every dependency it
 does not list, so a violation fails `pnpm lint`. That config is the

@@ -66,7 +66,7 @@ ones an app reaches for most:
 | `@fransek/start/api/response`               | `response` (`.json`, `.text`, `.empty`)         |
 | `@fransek/start/error/handlers`             | `errorHandler`, `notFoundHandler`               |
 | `@fransek/start/auth/session`               | `getUser`, `requireUser`                        |
-| `@fransek/start/auth/auth`                  | Better Auth's `auth` (its `handler`)            |
+| `src/auth/auth.ts`                          | Better Auth's `auth` (its `handler`)            |
 | `@fransek/start/email/email`                | `sendEmail`                                     |
 | `@fransek/start/env/server`                 | `serverEnv`                                     |
 | `@fransek/start/analytics/middleware`       | `analyticsMiddleware`                           |

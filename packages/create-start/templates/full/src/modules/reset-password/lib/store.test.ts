@@ -1,13 +1,16 @@
 import { createFieldState } from "@fransek/form";
-import { authClient, processAuthRequest } from "@fransek/start/auth";
+import { processAuthRequest } from "@fransek/start/auth";
 import { AppError } from "@fransek/start/error";
 import { toast } from "@fransek/start/toast";
 import { Result } from "evercatch";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { authClient } from "../../../auth/client";
 import { resetPasswordStore, setPassword, submit } from "./store";
 
-vi.mock("@fransek/start/auth", () => ({
+vi.mock("../../../auth/client", () => ({
   authClient: { resetPassword: vi.fn() },
+}));
+vi.mock("@fransek/start/auth", () => ({
   processAuthRequest: vi.fn(),
 }));
 vi.mock("@fransek/start/toast", () => ({

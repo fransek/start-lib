@@ -115,11 +115,12 @@ Better Auth, which stores its users in the database above.
 
 1. Install `better-auth`, and add its tables to the schema (`npx auth
 generate`).
-2. Turn it on: `start({ auth: true })` in `vite.config.ts`. `getUser` and
+2. Copy the full template’s `src/auth/` directory and install `@vercel/functions`.
+   Enable `start({ auth: true })` in `vite.config.ts`. `getUser` and
    `requireUser` from `@fransek/start/auth/session` then see who is signed in.
 3. Mount Better Auth in `src/server/app.ts`:
    `.on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))`, with
-   `auth` from `@fransek/start/auth/auth`.
+   `auth` from `../auth/auth`.
 4. Set `BETTER_AUTH_SECRET` (32 characters or more) for production. Email
    (Resend) and Redis (Upstash) are optional; see `@fransek/start`'s README.
 

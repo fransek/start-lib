@@ -1,19 +1,22 @@
 import { createFieldState } from "@fransek/form";
-import { authClient, processAuthRequest } from "@fransek/start/auth";
+import { processAuthRequest } from "@fransek/start/auth";
 import { AppError } from "@fransek/start/error";
 import { toast } from "@fransek/start/toast";
 import { Result } from "evercatch";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { authClient } from "../../../auth/client";
 import { authStore, setEmail, setName, setPassword, submit } from "./store";
 
 // The layer below the store: Better Auth's client, through the package's
 // error handling.
-vi.mock("@fransek/start/auth", () => ({
+vi.mock("../../../auth/client", () => ({
   authClient: {
     signIn: { email: vi.fn() },
     signUp: { email: vi.fn() },
     requestPasswordReset: vi.fn(),
   },
+}));
+vi.mock("@fransek/start/auth", () => ({
   processAuthRequest: vi.fn(),
 }));
 vi.mock("@fransek/start/toast", () => ({ toast: { error: vi.fn() } }));

@@ -12,7 +12,8 @@ Auth is off by default, and every request is a signed-out visitor's: `getUser`
 answers `null`. To turn it on:
 
 1. Install `better-auth`, `drizzle-orm`, `pg` and `@vercel/functions`.
-2. Pass `auth: true` to the plugin: `start({ auth: true })`.
+2. Copy the [full template's auth directory](../../create-start/templates/full/src/auth)
+   and enable `start({ auth: true })` in your Vite and Vitest configs.
 3. Add the Better Auth tables (`user`, `session`, `account`, `verification`)
    to `src/db/schema.ts`; see
    [`examples/app/src/db/schema.ts`](../../../examples/app/src/db/schema.ts).
@@ -21,7 +22,7 @@ answers `null`. To turn it on:
 
    ```ts
    // src/server/app.ts
-   import { auth } from "@fransek/start/auth/auth";
+   import { auth } from "../auth/auth";
    import { sessionController } from "@fransek/start/auth/session-controller";
 
    const routes = app
@@ -65,51 +66,31 @@ answers `null`. To turn it on:
 Auth sends its emails through [email](email.md), and keeps its rate limits and
 verification tokens in [Redis](redis.md) when that is configured.
 
-## Better Auth plugins
+## Application-owned instances
 
-With auth enabled, put server plugins and browser plugins in separate files.
-Both files are optional and default to empty lists. The server runs the
-application plugins in order and adds `tanstackStartCookies()` last.
+The server exports `auth = betterAuth(...)` from `src/auth/auth.ts`. The
+browser exports `authClient = createAuthClient(...)` from `src/auth/client.ts`.
+Keep these files separate. The Vite plugin resolves them for session lookups,
+analytics and sign-out. Set `authServer` and `authClient` to project-relative
+paths in the plugin options to move them.
 
-For example, to enable the [Admin plugin](https://better-auth.com/docs/plugins/admin),
-add these files and apply the plugin's schema changes to your Drizzle tables
-and migrations before deploying.
+Configure providers and plugins in the app. For example, add `admin()` from
+`better-auth/plugins` before `tanstackStartCookies()` in the server plugin
+array and pass `{ plugins: [adminClient()] }` to `createAuthClient` using
+`adminClient` from `better-auth/client/plugins`. Apply the plugin's schema
+changes before deploying. Import the local instances for plugin-specific
+methods and types. The package's session helpers expose the common fields.
 
-```ts
-// src/start.auth.ts
-import { admin } from "better-auth/plugins";
+### Migrating from 0.4
 
-export default [admin()] as const;
-```
-
-```ts
-// src/start.auth-client.ts
-import { adminClient } from "better-auth/client/plugins";
-
-export default [adminClient()] as const;
-```
-
-Add the two types to your existing `Register` in `start.config.ts` so TypeScript
-knows about methods such as `auth.api.listUsers` and `authClient.admin.listUsers`.
-Keep the server import type-only here so its dependencies stay out of the browser.
-
-```ts
-declare module "@fransek/start/app/register" {
-  interface Register {
-    authPlugins: typeof import("./src/start.auth").default;
-    authClientPlugins: typeof import("./src/start.auth-client").default;
-  }
-}
-```
-
-For other file locations, set `authPlugins` and `authClientPlugins` to paths
-relative to the project root in the Vite `start()` options and update the
-type imports to match. For a server-only plugin, omit the client file and key.
-
-The Admin plugin manages users. You still need to assign the first admin and
-authorize your own routes on the server. Use `auth.api.getSession` for
-plugin-specific fields such as `user.role`. The package's `SessionUser`
-exposes only the common fields.
+Apps without auth need no changes. For an existing auth app, copy the files
+in step 2. Replace imports of `auth` and `authFeatures` from the package's
+`auth/auth` entry with imports from your server module. Import `authClient`
+from your local client module. Update corresponding mocks. If you use the
+template's import boundaries, include the new `auth` element and policies
+from the [full ESLint config](../../create-start/templates/full/eslint.config.js).
+The default schema is unchanged. Review future template updates for changes
+to the auth defaults, since package upgrades no longer replace them.
 
 ## On the server
 
@@ -131,7 +112,7 @@ export async function getTodos() {
 - `requireUser()`: the same, but no session is an `AUTH` failure, a 401 once
   serialized.
 
-`auth` (from `@fransek/start/auth/auth`) is the Better Auth instance itself, for
+`auth` (from `src/auth/auth.ts`) is the Better Auth instance itself, for
 `auth.handler` and `auth.api`. `authFeatures` says what the sign-in page may
 offer: `passwordReset` (off in production without email) and
 `emailVerification` (on only where email reaches a real inbox).
@@ -167,7 +148,7 @@ function Account() {
   reloads the routes. Changing the cookie alone tells the router nothing.
 - `signOut()`: signs out and, once that succeeded, drops the analytics
   identity.
-- `authClient`: Better Auth's browser client, for sign-in, sign-up and the
+- `authClient` (from `src/auth/client.ts`): Better Auth's browser client, for sign-in, sign-up and the
   rest of its API.
 - `processAuthRequest(request, options?)`: turns an `authClient` call into a
   `Result`. A rejection is a `NETWORK` error, an error answer `AUTH` (or

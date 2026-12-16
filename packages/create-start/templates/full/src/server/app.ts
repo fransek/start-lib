@@ -1,5 +1,4 @@
 import { analyticsMiddleware } from "@fransek/start/analytics/middleware";
-import { auth } from "@fransek/start/auth/auth";
 import { sessionController } from "@fransek/start/auth/session-controller";
 import { healthController } from "@fransek/start/db";
 import { errorHandler, notFoundHandler } from "@fransek/start/error/handlers";
@@ -8,6 +7,7 @@ import { trustedOrigins } from "@fransek/start/security/origins";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { csrf } from "hono/csrf";
+import { auth } from "../auth/auth";
 import { authController } from "../modules/auth/server/controller";
 import { todosController } from "../modules/todos/server/controller";
 

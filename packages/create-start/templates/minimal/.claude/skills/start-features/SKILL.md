@@ -75,7 +75,8 @@ migration under `drizzle/`.
 
 Better Auth, storing its users in the database above, which it needs first.
 
-1. Install `better-auth`.
+1. Install `better-auth` and `@vercel/functions`. Copy the full template’s
+   `src/auth/auth.ts` (server) and `src/auth/client.ts` (browser) into the app.
 2. Add Better Auth's tables (`user`, `session`, `account`, `verification`)
    to `src/db/schema.ts`; `npx auth generate` writes them. Then
    `db:generate` and `db:migrate`.
@@ -84,7 +85,7 @@ Better Auth, storing its users in the database above, which it needs first.
    route, before the app's own controllers:
 
    ```ts
-   import { auth } from "@fransek/start/auth/auth";
+   import { auth } from "../auth/auth";
    import { sessionController } from "@fransek/start/auth/session-controller";
 
    const routes = app
@@ -110,7 +111,7 @@ Then:
   (signed-out is an `AUTH` error) from `@fransek/start/auth/session`. A
   service resolves the actor this way, never from the payload.
 - In a component, `useSession()` from `@fransek/start/auth`.
-- Sign in and out with `authClient` from `@fransek/start/auth`, wrapped in
+- Sign in and out with `authClient` from `src/auth/client.ts`, wrapped in
   `processAuthRequest(...)` to get a `Result`, then call the function from
   `useReloadSession()` so the router picks up the new session. The full
   template's `src/modules/auth/auth.tsx` is a working example.

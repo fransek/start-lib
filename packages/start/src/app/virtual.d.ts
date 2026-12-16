@@ -13,6 +13,19 @@ declare module "virtual:@fransek/start/db-schema" {
   export = schema;
 }
 
+// App-owned instances. The package only consumes the standard session and
+// sign-out methods. Plugin-specific types stay with the application.
+declare module "virtual:@fransek/start/auth" {
+  import type { Auth } from "better-auth";
+
+  export const auth: Auth | null;
+}
+declare module "virtual:@fransek/start/auth-client" {
+  import type { createAuthClient } from "better-auth/react";
+
+  export const authClient: ReturnType<typeof createAuthClient> | null;
+}
+
 // The optional features, typed by their wrappers: `app/features.ts`,
 // `app/server-features.ts` and `app/enabled-features.ts`.
 declare module "virtual:@fransek/start/features" {
@@ -31,12 +44,4 @@ declare module "virtual:@fransek/start/enabled-features" {
 declare module "virtual:@fransek/start/components" {
   const components: unknown;
   export default components;
-}
-declare module "virtual:@fransek/start/auth-plugins" {
-  const plugins: unknown;
-  export default plugins;
-}
-declare module "virtual:@fransek/start/auth-client-plugins" {
-  const plugins: unknown;
-  export default plugins;
 }

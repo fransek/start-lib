@@ -32,6 +32,7 @@ export default [
         typescript: { project: "./tsconfig.json" },
       },
       "boundaries/elements": [
+        { type: "auth", pattern: "src/auth", partialMatch: false },
         { type: "shared", pattern: "src/shared/*", partialMatch: false },
         {
           type: "components",
@@ -57,6 +58,10 @@ export default [
           // sits at the bottom, and everything above is typed against it.
           policies: [
             {
+              from: { element: { type: "auth" } },
+              allow: { to: { element: { type: "db" } } },
+            },
+            {
               from: { element: { type: "shared" } },
               allow: {
                 to: { element: { types: { anyOf: ["shared", "db"] } } },
@@ -77,7 +82,7 @@ export default [
               allow: {
                 to: {
                   element: {
-                    types: { anyOf: ["shared", "components", "db"] },
+                    types: { anyOf: ["shared", "components", "db", "auth"] },
                   },
                 },
               },
@@ -89,7 +94,9 @@ export default [
               // skips the repository that owns it.
               from: { element: { type: "server" } },
               allow: {
-                to: { element: { types: { anyOf: ["shared", "module"] } } },
+                to: {
+                  element: { types: { anyOf: ["shared", "module", "auth"] } },
+                },
               },
             },
             {

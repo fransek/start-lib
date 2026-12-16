@@ -1,8 +1,8 @@
 import { response } from "@fransek/start/api/response";
-import { authFeatures } from "@fransek/start/auth/auth";
 import type { AppError } from "@fransek/start/error";
 import type { Result } from "evercatch";
 import { Hono } from "hono";
+import { authFeatures } from "../../../auth/auth";
 
 // Typed rather than built with `Result.ok`, whose error half is `never`, which
 // `response.json` cannot serialize a type for.

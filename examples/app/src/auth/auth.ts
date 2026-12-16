@@ -1,31 +1,36 @@
+import {
+  RESET_TOKEN_TTL_SECONDS,
+  SESSION_COOKIE_CACHE_SECONDS,
+  VERIFICATION_EMAIL_INTERVAL_SECONDS,
+} from "@fransek/start/auth/constants";
+import {
+  existingAccountEmail,
+  resetPasswordEmail,
+  verificationEmail,
+} from "@fransek/start/auth/emails";
+import { redisSecondaryStorage } from "@fransek/start/auth/secondary-storage";
+import { allowOncePer } from "@fransek/start/auth/throttle";
+import { db } from "@fransek/start/db/db";
+import {
+  canSendEmail,
+  isEmailDelivered,
+  sendEmail,
+} from "@fransek/start/email/email";
+import { serverEnv } from "@fransek/start/env/server";
+import { log } from "@fransek/start/log/log";
+import { redis } from "@fransek/start/redis/redis";
+import {
+  authBaseURL,
+  baseURL,
+  trustedOrigins,
+} from "@fransek/start/security/origins";
 import { waitUntil } from "@vercel/functions";
-import type { Auth, BetterAuthOptions } from "better-auth";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthMiddleware, isAPIError } from "better-auth/api";
 import { deleteSessionCookie } from "better-auth/cookies";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
-import plugins from "virtual:@fransek/start/auth-plugins";
-import { schema } from "../app/db-schema";
-import type { AuthPlugins } from "../app/register";
-import { db } from "../db/db";
-import { canSendEmail, isEmailDelivered, sendEmail } from "../email/email";
-import { serverEnv } from "../env/server";
-import { log } from "../log/log";
-import { redis } from "../redis/redis";
-import { authBaseURL, baseURL, trustedOrigins } from "../security/origins";
-import {
-  RESET_TOKEN_TTL_SECONDS,
-  SESSION_COOKIE_CACHE_SECONDS,
-  VERIFICATION_EMAIL_INTERVAL_SECONDS,
-} from "./constants";
-import {
-  existingAccountEmail,
-  resetPasswordEmail,
-  verificationEmail,
-} from "./emails";
-import { redisSecondaryStorage } from "./secondary-storage";
-import { allowOncePer } from "./throttle";
+import * as schema from "../db/schema";
 
 /**
  * What the sign-in page may offer, worked out from the environment so a fork
@@ -39,7 +44,12 @@ export const authFeatures = {
   emailVerification: isEmailDelivered,
 };
 
-const options = {
+/**
+ * The Better Auth server instance, behind `/api/auth/*`. The base URL and
+ * trusted origins come from the deployment environment, so preview deployments
+ * authenticate against themselves rather than production.
+ */
+export const auth = betterAuth({
   baseURL: authBaseURL,
   secret: serverEnv.BETTER_AUTH_SECRET,
   trustedOrigins,
@@ -147,20 +157,5 @@ const options = {
     log: (level, message, ...args: unknown[]) =>
       log[level](message, args.length > 0 ? { args } : {}),
   },
-} satisfies BetterAuthOptions;
-
-// Keep Register in the emitted declarations so an app's plugins extend auth.api.
-type Options = typeof options & {
-  plugins: [...AuthPlugins, ReturnType<typeof tanstackStartCookies>];
-};
-
-/**
- * The Better Auth server instance, behind `/api/auth/*`. The base URL and
- * trusted origins come from the deployment environment, so preview deployments
- * authenticate against themselves rather than production.
- */
-export const auth: Auth<Options> = betterAuth<Options>({
-  ...options,
-  // The cookie bridge needs to run after every application plugin.
-  plugins: [...(plugins as AuthPlugins), tanstackStartCookies()],
+  plugins: [tanstackStartCookies()],
 });
