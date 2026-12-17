@@ -216,6 +216,31 @@ describe("start", () => {
     });
   });
 
+  it("builds the package's own auth without src/start.auth.ts", async () => {
+    const { load } = setup();
+
+    expect(await load("virtual:@fransek/start/auth")).toContain(
+      "export const auth = createAuth();",
+    );
+    expect(await load("virtual:@fransek/start/auth-client")).toContain(
+      "export const authClient = createAuthClient();",
+    );
+  });
+
+  it("resolves the application's auth files where they exist", async () => {
+    mkdirSync(path.join(root, "src"));
+    writeFileSync(path.join(root, "src/start.auth.ts"), "");
+    writeFileSync(path.join(root, "src/start.auth-client.ts"), "");
+    const { resolve } = setup();
+
+    expect(await resolve("virtual:@fransek/start/auth")).toEqual({
+      id: path.join(root, "src/start.auth.ts"),
+    });
+    expect(await resolve("virtual:@fransek/start/auth-client")).toEqual({
+      id: path.join(root, "src/start.auth-client.ts"),
+    });
+  });
+
   it("ignores every other module", async () => {
     const { resolve } = setup();
 

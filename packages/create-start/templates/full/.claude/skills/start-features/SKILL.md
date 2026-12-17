@@ -108,11 +108,18 @@ Then:
 - On the server, `getUser` (signed-out is `null`) and `requireUser`
   (signed-out is an `AUTH` error) from `@fransek/start/auth/server`. A
   service resolves the actor this way, never from the payload.
+  `getAuthSession` there adds the Better Auth session itself.
 - In a component, `useSession()` from `@fransek/start/auth`.
 - Sign in and out with `authClient` from `@fransek/start/auth`, wrapped in
   `processAuthRequest(...)` to get a `Result`, then call the function from
   `useReloadSession()` so the router picks up the new session. The full
   template's `src/modules/auth/auth.tsx` is a working example.
+- To add a Better Auth plugin (admin, organization, …), export
+  `auth = createAuth({ plugins })` (`@fransek/start/auth/auth`) from
+  `src/start.auth.ts` and `authClient = createAuthClient({ plugins })`
+  (`@fransek/start/auth/create-client`) from `src/start.auth-client.ts`,
+  register both as `auth` and `authClient` in `Register`, and add the
+  plugin's tables and fields to `src/db/schema.ts`.
 - A page that needs a session redirects in `beforeLoad` when
   `await getSession()` is `null`.
 

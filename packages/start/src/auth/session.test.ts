@@ -5,13 +5,19 @@ import { fakeRequestContext } from "../request/testing";
 import { getUser, requireUser } from "./session";
 
 vi.mock("../request/context", () => ({ getRequestContext: vi.fn() }));
-vi.mock("./auth", () => ({ auth: {} }));
 
 const user = { id: "user-1", name: "Ada", email: "ada@example.com" };
 
 function signedIn(as: typeof user | null) {
   vi.mocked(getRequestContext).mockReturnValue(
-    fakeRequestContext({ user: () => Promise.resolve(Result.ok(as)) }),
+    fakeRequestContext({
+      session: () =>
+        Promise.resolve(
+          Result.ok(
+            as && ({ user: as, session: { id: "session-1" } } as never),
+          ),
+        ),
+    }),
   );
 }
 

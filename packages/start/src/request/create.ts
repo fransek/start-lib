@@ -1,5 +1,8 @@
 import type { ApiFetch } from "../api/in-process";
-import { distinctIdFromRequest, userFromRequest } from "../app/server-features";
+import {
+  distinctIdFromRequest,
+  sessionFromRequest,
+} from "../app/server-features";
 import { localeFromRequest } from "../i18n/resolve";
 import { createNonce } from "../security/nonce";
 import { originFromRequest } from "../seo/origin";
@@ -36,6 +39,6 @@ export function createRequestContext(
     origin: once(() => originFromRequest(request)),
     // An unreadable cookie is reported once, not on every capture that asks.
     distinctId: once(() => distinctIdFromRequest(request)),
-    user: once(() => userFromRequest(request)),
+    session: once(() => sessionFromRequest(request)),
   };
 }

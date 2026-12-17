@@ -18,5 +18,7 @@ declare module "@fransek/start/app/register" {
     config: typeof config;
     appType: import("./src/server/app").AppType;
     dbSchema: typeof import("./src/db/schema");
+    auth: typeof import("./src/start.auth").auth;
+    authClient: typeof import("./src/start.auth-client").authClient;
   }
 }

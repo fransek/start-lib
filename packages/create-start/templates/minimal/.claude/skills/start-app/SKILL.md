@@ -62,16 +62,16 @@ API from `@fransek/start/<area>/server`, and only from server code
 (controllers, services, repositories, `src/server/*`). The ones an app reaches
 for most:
 
-| Server-only import                | For                                     |
-| --------------------------------- | --------------------------------------- |
-| `@fransek/start/api/server`       | `response` (`.json`, `.text`, `.empty`) |
-| `@fransek/start/error/server`     | `errorHandler`, `notFoundHandler`       |
-| `@fransek/start/auth/server`      | session and Better Auth APIs            |
-| `@fransek/start/email/server`     | `sendEmail`                             |
-| `@fransek/start/env/server`       | `serverEnv`                             |
-| `@fransek/start/analytics/server` | `analyticsMiddleware`                   |
-| `@fransek/start/db/server`        | database APIs                           |
-| `@fransek/start/redis/server`     | Redis APIs                              |
+| Server-only import                | For                                                        |
+| --------------------------------- | ---------------------------------------------------------- |
+| `@fransek/start/api/server`       | `response` (`.json`, `.text`, `.empty`)                    |
+| `@fransek/start/error/server`     | `errorHandler`, `notFoundHandler`                          |
+| `@fransek/start/auth/server`      | `getUser`, `requireUser`, Better Auth's `auth` (`handler`) |
+| `@fransek/start/email/server`     | `sendEmail`                                                |
+| `@fransek/start/env/server`       | `serverEnv`                                                |
+| `@fransek/start/analytics/server` | `analyticsMiddleware`                                      |
+| `@fransek/start/db/server`        | database APIs                                              |
+| `@fransek/start/redis/server`     | Redis APIs                                                 |
 
 A route file is bundled for the browser too, so it never imports any of
 these. A route that needs the session reads `context.session`, which
