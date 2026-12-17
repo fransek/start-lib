@@ -7,7 +7,7 @@ import { deleteSessionCookie } from "better-auth/cookies";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { schema } from "../app/db-schema";
 import { db } from "../db/db";
-import { canSendEmail, isEmailDelivered, sendEmail } from "../email/email";
+import { canSendEmail, isEmailDelivered, sendEmail } from "../email/send";
 import { serverEnv } from "../env/server";
 import { log } from "../log/log";
 import { redis } from "../redis/redis";
@@ -214,10 +214,10 @@ const MERGED_SECTIONS = [
  * package's. A plugin that adds fields or tables needs them in the
  * application's Drizzle schema too.
  *
- * Server-only, so import it by path: `@fransek/start/auth/auth`.
+ * Server-only, so import it by path: `@fransek/start/auth/create`.
  *
  * @example
- * import { createAuth } from "@fransek/start/auth/auth";
+ * import { createAuth } from "@fransek/start/auth/create";
  * import { admin } from "better-auth/plugins";
  *
  * export const auth = createAuth({ plugins: [admin()] });

@@ -30,7 +30,7 @@ async function load(next: Partial<ServerEnv>) {
   for (const key of Object.keys(env)) delete env[key as keyof ServerEnv];
   Object.assign(env, next);
   vi.resetModules();
-  return import("./email");
+  return import("./send");
 }
 
 beforeEach(() => {

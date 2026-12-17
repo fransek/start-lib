@@ -115,7 +115,7 @@ Then:
   `useReloadSession()` so the router picks up the new session. The full
   template's `src/modules/auth/auth.tsx` is a working example.
 - To add a Better Auth plugin (admin, organization, …), export
-  `auth = createAuth({ plugins })` (`@fransek/start/auth/auth`) from
+  `auth = createAuth({ plugins })` (`@fransek/start/auth/create`) from
   `src/start.auth.ts` and `authClient = createAuthClient({ plugins })`
   (`@fransek/start/auth/create-client`) from `src/start.auth-client.ts`,
   register both as `auth` and `authClient` in `Register`, and add the

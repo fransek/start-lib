@@ -73,7 +73,7 @@ options. The admin plugin, say:
 
 ```ts
 // src/start.auth.ts
-import { createAuth } from "@fransek/start/auth/auth";
+import { createAuth } from "@fransek/start/auth/create";
 import { admin } from "better-auth/plugins";
 
 export const auth = createAuth({ plugins: [admin()] });
@@ -116,7 +116,8 @@ declare module "@fransek/start/app/register" {
   `src/start.*` files, such as the API server or a module, takes them from
   the package: `auth` from `@fransek/start/auth/server` and
   `authClient` from `@fransek/start/auth`.
-- Import `createAuthClient` and `createAuth` by path, never from the
+- Import `createAuth` from `@fransek/start/auth/create` and `createAuthClient`
+  from `@fransek/start/auth/create-client`, never from the
   `@fransek/start/auth` barrel or `@fransek/start/auth/server`: those import
   the application's instances, so the instance would be read before it
   exists.
@@ -148,8 +149,10 @@ export async function getTodos() {
   session's own fields: when it expires, or the admin plugin's
   `impersonatedBy`. Same lookup as `getUser`.
 
-`auth` (from `@fransek/start/auth/server`) is the Better Auth instance itself, for
-`auth.handler` and `auth.api`. `authFeatures` says what the sign-in page may
+`auth` (from `@fransek/start/auth/server`) is the application's Better Auth
+instance itself, for `auth.handler` and `auth.api`; see
+[Plugins and options](#plugins-and-options). `authFeatures` (from the
+same entry point) says what the sign-in page may
 offer: `passwordReset` (off in production without email) and
 `emailVerification` (on only where email reaches a real inbox).
 
