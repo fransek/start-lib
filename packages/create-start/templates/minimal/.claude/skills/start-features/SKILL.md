@@ -20,7 +20,7 @@ stand-in that imports nothing, so it never reaches a bundle.
 | Database  | importing `@fransek/start/db`          | `drizzle-orm`, `pg`, `@vercel/functions`       | `DATABASE_URL`                        |
 | Auth      | `start({ auth: true })`                | the database's, and `better-auth`              | `BETTER_AUTH_SECRET` in production    |
 | Analytics | a PostHog key set at build             | `posthog-js`, `posthog-node`, `@posthog/react` | `POSTHOG_KEY`, `VITE_POSTHOG_KEY`     |
-| Email     | importing `@fransek/start/email/email` | `resend`, `react-email`, `@react-email/render` | `RESEND_API_KEY`, `EMAIL_FROM`        |
+| Email     | importing `@fransek/start/email/send` | `resend`, `react-email`, `@react-email/render` | `RESEND_API_KEY`, `EMAIL_FROM`        |
 | Redis     | importing `@fransek/start/redis`       | `@upstash/redis`                               | `UPSTASH_REDIS_REST_URL` and `_TOKEN` |
 | i18n      | more than one locale in the config     |                                                |                                       |
 
@@ -116,7 +116,7 @@ Then:
   `useReloadSession()` so the router picks up the new session. The full
   template's `src/modules/auth/auth.tsx` is a working example.
 - To add a Better Auth plugin (admin, organization, …), export
-  `auth = createAuth({ plugins })` (`@fransek/start/auth/auth`) from
+  `auth = createAuth({ plugins })` (`@fransek/start/auth/create`) from
   `src/start.auth.ts` and `authClient = createAuthClient({ plugins })`
   (`@fransek/start/auth/create-client`) from `src/start.auth-client.ts`,
   register both as `auth` and `authClient` in `Register`, and add the
@@ -150,7 +150,7 @@ overrides that either way.
 
 1. Install `resend`, `react-email` and `@react-email/render`.
 2. Send from server code with `sendEmail({ to, subject, react })` from
-   `@fransek/start/email/email`; it returns a `Result`. The body is a React
+   `@fransek/start/email/send`; it returns a `Result`. The body is a React
    Email element; `LinkEmail` from `@fransek/start/email` is the layout the
    auth emails use.
 3. Set `RESEND_API_KEY` and `EMAIL_FROM` (a sender on a domain verified with

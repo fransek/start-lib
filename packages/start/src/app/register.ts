@@ -1,5 +1,5 @@
 import type { Hono } from "hono";
-import type { StartAuth } from "../auth/auth";
+import type { StartAuth } from "../auth/create";
 import type { StartAuthClient } from "../auth/create-client";
 import type { AppConfig } from "../config/config";
 

@@ -1,4 +1,4 @@
-import { createAuth } from "@fransek/start/auth/auth";
+import { createAuth } from "@fransek/start/auth/create";
 import { admin } from "better-auth/plugins";
 
 // The admin plugin's columns (`user.role`, `session.impersonatedBy`, …) are in

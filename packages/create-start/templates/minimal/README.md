@@ -119,7 +119,7 @@ generate`).
    `requireUser` from `@fransek/start/auth/session` then see who is signed in.
 3. Mount Better Auth in `src/server/app.ts`:
    `.on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))`, with
-   `auth` from `@fransek/start/auth/auth`.
+   `auth` from `@fransek/start/auth/instance`.
 4. Set `BETTER_AUTH_SECRET` (32 characters or more) for production. Email
    (Resend) and Redis (Upstash) are optional; see `@fransek/start`'s README.
 
