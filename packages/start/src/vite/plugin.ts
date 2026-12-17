@@ -48,6 +48,20 @@ export interface StartPluginOptions {
    * exists. Never in a build, a test run or CI.
    */
   claimableDatabase?: boolean;
+  /**
+   * The application's Better Auth server instance: a module exporting `auth`,
+   * built with `createAuth` from `@fransek/start/auth/auth`. Default:
+   * `src/start.auth.ts`, or `createAuth()` when that file does not exist.
+   * Only read with `auth` on.
+   */
+  authServer?: string;
+  /**
+   * The application's Better Auth browser client: a module exporting
+   * `authClient`, built with `createAuthClient` from
+   * `@fransek/start/auth/create-client`. Default: `src/start.auth-client.ts`,
+   * or `createAuthClient()` when that file does not exist.
+   */
+  authClient?: string;
 }
 
 /** What the plugin tells other tools, through its `api`. */
@@ -121,6 +135,18 @@ export function start(
     [virtual("db-schema")]: {
       file: options.dbSchema ?? "src/db/schema.ts",
       fallback: options.dbSchema ? undefined : "export {};",
+    },
+    [virtual("auth")]: {
+      file: options.authServer ?? "src/start.auth.ts",
+      fallback: options.authServer
+        ? undefined
+        : `import { createAuth } from "${PACKAGE}/auth/auth";\nexport const auth = createAuth();`,
+    },
+    [virtual("auth-client")]: {
+      file: options.authClient ?? "src/start.auth-client.ts",
+      fallback: options.authClient
+        ? undefined
+        : `import { createAuthClient } from "${PACKAGE}/auth/create-client";\nexport const authClient = createAuthClient();`,
     },
     [virtual("components")]: {
       file: options.components ?? "src/start.components.tsx",

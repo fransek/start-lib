@@ -84,7 +84,7 @@ Better Auth, storing its users in the database above, which it needs first.
    route, before the app's own controllers:
 
    ```ts
-   import { auth } from "@fransek/start/auth/auth";
+   import { auth } from "@fransek/start/auth/instance";
    import { sessionController } from "@fransek/start/auth/session-controller";
 
    const routes = app
@@ -114,6 +114,12 @@ Then:
   `processAuthRequest(...)` to get a `Result`, then call the function from
   `useReloadSession()` so the router picks up the new session. The full
   template's `src/modules/auth/auth.tsx` is a working example.
+- To add a Better Auth plugin (admin, organization, …), export
+  `auth = createAuth({ plugins })` (`@fransek/start/auth/auth`) from
+  `src/start.auth.ts` and `authClient = createAuthClient({ plugins })`
+  (`@fransek/start/auth/create-client`) from `src/start.auth-client.ts`,
+  register both as `auth` and `authClient` in `Register`, and add the
+  plugin's tables and fields to `src/db/schema.ts`.
 - A page that needs a session redirects in `beforeLoad` when
   `await getSession()` is `null`.
 

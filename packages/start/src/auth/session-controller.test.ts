@@ -7,7 +7,6 @@ import { getUser } from "./session";
 import { sessionController } from "./session-controller";
 
 vi.mock("./session", () => ({ getUser: vi.fn() }));
-vi.mock("./auth", () => ({ auth: {} }));
 
 const app = new Hono()
   .route("/session", sessionController)

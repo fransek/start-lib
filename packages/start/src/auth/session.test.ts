@@ -5,7 +5,6 @@ import { fakeRequestContext } from "../request/testing";
 import { getUser, requireUser } from "./session";
 
 vi.mock("../request/context", () => ({ getRequestContext: vi.fn() }));
-vi.mock("./auth", () => ({ auth: {} }));
 
 const user = { id: "user-1", name: "Ada", email: "ada@example.com" };
 

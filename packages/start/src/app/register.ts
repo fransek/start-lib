@@ -1,4 +1,6 @@
 import type { Hono } from "hono";
+import type { StartAuth } from "../auth/auth";
+import type { StartAuthClient } from "../auth/create-client";
 import type { AppConfig } from "../config/config";
 
 /**
@@ -11,6 +13,8 @@ import type { AppConfig } from "../config/config";
  *     config: typeof config;
  *     appType: import("./src/server/app").AppType;
  *     dbSchema: typeof import("./src/db/schema");
+ *     auth: typeof import("./src/start.auth").auth;
+ *     authClient: typeof import("./src/start.auth-client").authClient;
  *   }
  * }
  *
@@ -33,3 +37,12 @@ export type AppType = Registered<"appType", Hono>;
 
 /** The application's Drizzle schema module, which types `db`. */
 export type DbSchema = Registered<"dbSchema", Record<string, unknown>>;
+
+/**
+ * The application's Better Auth instance, from `src/start.auth.ts`, which
+ * types the session's user with the fields its plugins add.
+ */
+export type RegisteredAuth = Registered<"auth", StartAuth>;
+
+/** The application's Better Auth browser client, from `src/start.auth-client.ts`. */
+export type RegisteredAuthClient = Registered<"authClient", StartAuthClient>;

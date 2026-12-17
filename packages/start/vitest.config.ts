@@ -15,6 +15,8 @@ export default defineConfig({
       "virtual:@fransek/start/server-features": fixture("server-features.ts"),
       "virtual:@fransek/start/enabled-features": fixture("enabled-features.ts"),
       "virtual:@fransek/start/components": fixture("start.components.ts"),
+      "virtual:@fransek/start/auth": fixture("start.auth.ts"),
+      "virtual:@fransek/start/auth-client": fixture("start.auth-client.ts"),
     },
   },
   test: {

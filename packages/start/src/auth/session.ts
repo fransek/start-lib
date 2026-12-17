@@ -1,15 +1,29 @@
 import { Result, ResultAsync } from "evercatch";
+import { auth } from "../app/auth";
+import type { RegisteredAuth } from "../app/register";
 import { AppError } from "../error/error";
 import { getRequestContext } from "../request/context";
-import { auth } from "./auth";
 
-/** The signed-in user, as every server-side caller needs them. */
-export type SessionUser = {
+type InferredUser = RegisteredAuth["$Infer"]["Session"]["user"];
+
+// The fields Better Auth itself gives every user, which `SessionUser` narrows
+// to the few callers use. Its timestamps would arrive in the browser as
+// strings, since the session crosses `/api/session` as JSON.
+type CoreUserField =
+  keyof StartAuthUser | "emailVerified" | "createdAt" | "updatedAt";
+type StartAuthUser = {
   id: string;
   name: string;
   email: string;
   image?: string | null;
 };
+
+/**
+ * The signed-in user, as every server-side caller needs them, with the fields
+ * the application's auth plugins add (the admin plugin's `role`, say) once
+ * its instance is registered as `auth`.
+ */
+export type SessionUser = StartAuthUser & Omit<InferredUser, CoreUserField>;
 
 /**
  * The session behind a request's cookies, or `null` for a signed-out visitor.
