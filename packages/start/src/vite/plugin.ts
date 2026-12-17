@@ -50,7 +50,7 @@ export interface StartPluginOptions {
   claimableDatabase?: boolean;
   /**
    * The application's Better Auth server instance: a module exporting `auth`,
-   * built with `createAuth` from `@fransek/start/auth/auth`. Default:
+   * built with `createAuth` from `@fransek/start/auth/create`. Default:
    * `src/start.auth.ts`, or `createAuth()` when that file does not exist.
    * Only read with `auth` on.
    */
@@ -140,7 +140,7 @@ export function start(
       file: options.authServer ?? "src/start.auth.ts",
       fallback: options.authServer
         ? undefined
-        : `import { createAuth } from "${PACKAGE}/auth/auth";\nexport const auth = createAuth();`,
+        : `import { createAuth } from "${PACKAGE}/auth/create";\nexport const auth = createAuth();`,
     },
     [virtual("auth-client")]: {
       file: options.authClient ?? "src/start.auth-client.ts",

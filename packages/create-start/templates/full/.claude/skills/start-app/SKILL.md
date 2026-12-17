@@ -67,7 +67,7 @@ ones an app reaches for most:
 | `@fransek/start/error/handlers`             | `errorHandler`, `notFoundHandler`               |
 | `@fransek/start/auth/session`               | `getUser`, `requireUser`                        |
 | `@fransek/start/auth/instance`              | Better Auth's `auth` (its `handler`)            |
-| `@fransek/start/email/email`                | `sendEmail`                                     |
+| `@fransek/start/email/send`                | `sendEmail`                                     |
 | `@fransek/start/env/server`                 | `serverEnv`                                     |
 | `@fransek/start/analytics/middleware`       | `analyticsMiddleware`                           |
 | `@fransek/start/db`, `@fransek/start/redis` | the whole area is server-only                   |

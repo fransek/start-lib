@@ -74,7 +74,7 @@ options. The admin plugin, say:
 
 ```ts
 // src/start.auth.ts
-import { createAuth } from "@fransek/start/auth/auth";
+import { createAuth } from "@fransek/start/auth/create";
 import { admin } from "better-auth/plugins";
 
 export const auth = createAuth({ plugins: [admin()] });
@@ -151,7 +151,7 @@ export async function getTodos() {
 `auth` (from `@fransek/start/auth/instance`) is the application's Better Auth
 instance itself, for `auth.handler` and `auth.api`; see
 [Plugins and options](#plugins-and-options). `authFeatures` (from
-`@fransek/start/auth/auth`) says what the sign-in page may
+`@fransek/start/auth/create`) says what the sign-in page may
 offer: `passwordReset` (off in production without email) and
 `emailVerification` (on only where email reaches a real inbox).
 

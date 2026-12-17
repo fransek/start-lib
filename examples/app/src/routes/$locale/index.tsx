@@ -1,7 +1,7 @@
 import { resultOf } from "@fransek/start/api/communication";
 import { toLoaderResult, useData } from "@fransek/start/api/loader-data";
 import { api } from "@fransek/start/api/rpc";
-import { seo } from "@fransek/start/seo/seo";
+import { seo } from "@fransek/start/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import z from "zod";
 

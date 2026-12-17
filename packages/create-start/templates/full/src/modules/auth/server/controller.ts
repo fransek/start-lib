@@ -1,5 +1,5 @@
 import { response } from "@fransek/start/api/response";
-import { authFeatures } from "@fransek/start/auth/auth";
+import { authFeatures } from "@fransek/start/auth/create";
 import type { AppError } from "@fransek/start/error";
 import type { Result } from "evercatch";
 import { Hono } from "hono";

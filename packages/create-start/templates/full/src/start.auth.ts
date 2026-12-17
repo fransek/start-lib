@@ -1,4 +1,4 @@
-import { createAuth } from "@fransek/start/auth/auth";
+import { createAuth } from "@fransek/start/auth/create";
 
 // Better Auth with the package's defaults. Add a plugin here, its client half
 // in `src/start.auth-client.ts`, and any tables or fields it needs in

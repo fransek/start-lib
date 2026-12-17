@@ -51,7 +51,7 @@ types them.
 
    ```ts
    // start.config.ts
-   import { defineConfig } from "@fransek/start/config/config";
+   import { defineConfig } from "@fransek/start/config";
 
    const config = defineConfig({
      name: "My app",

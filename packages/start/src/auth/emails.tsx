@@ -1,6 +1,6 @@
 import { translations } from "../app/translations";
-import type { EmailMessage } from "../email/email";
 import { LinkEmail } from "../email/link-email";
+import type { EmailMessage } from "../email/send";
 import { getFormatters } from "../i18n/format";
 import { getLocale, getTranslation } from "../i18n/translation";
 import { RESET_TOKEN_TTL_SECONDS } from "./constants";
