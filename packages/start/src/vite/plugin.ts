@@ -168,8 +168,8 @@ export function start(
         ? `export { distinctIdFromRequest } from "${PACKAGE}/analytics/cookie";`
         : "export function distinctIdFromRequest() { return undefined; }",
       auth
-        ? `export { userFromRequest } from "${PACKAGE}/auth/session";`
-        : `import { Result } from "evercatch";\nexport async function userFromRequest() { return Result.ok(null); }`,
+        ? `export { sessionFromRequest } from "${PACKAGE}/auth/session";`
+        : `import { Result } from "evercatch";\nexport async function sessionFromRequest() { return Result.ok(null); }`,
     ].join("\n"),
     [virtual("enabled-features")]:
       `export const auth = ${auth};\nexport const analytics = ${analytics};`,

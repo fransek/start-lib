@@ -121,9 +121,8 @@ declare module "@fransek/start/app/register" {
   barrel, which imports the application's client and so would be read
   before it exists.
 - `start({ authServer, authClient })` points at other files.
-- A plugin field that is a `Date` on the server (`banExpires`) reaches the
-  browser's `useSession` as a string, since the session crosses
-  `/api/session` as JSON.
+- A plugin's `Date` fields (`banExpires`) stay `Date`s in the browser:
+  `/api/session` names the user's date fields and `getSession` revives them.
 
 ## On the server
 
@@ -145,6 +144,9 @@ export async function getTodos() {
   the request context's, so it runs once however many services ask.
 - `requireUser()`: the same, but no session is an `AUTH` failure, a 401 once
   serialized.
+- `getAuthSession()`: `{ user, session }`, or `null`, as a `Result`, for the
+  session's own fields: when it expires, or the admin plugin's
+  `impersonatedBy`. Same lookup as `getUser`.
 
 `auth` (from `@fransek/start/auth/instance`) is the application's Better Auth
 instance itself, for `auth.handler` and `auth.api`; see

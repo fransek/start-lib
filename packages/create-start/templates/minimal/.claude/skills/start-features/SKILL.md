@@ -109,6 +109,7 @@ Then:
 - On the server, `getUser` (signed-out is `null`) and `requireUser`
   (signed-out is an `AUTH` error) from `@fransek/start/auth/session`. A
   service resolves the actor this way, never from the payload.
+  `getAuthSession` there adds the Better Auth session itself.
 - In a component, `useSession()` from `@fransek/start/auth`.
 - Sign in and out with `authClient` from `@fransek/start/auth`, wrapped in
   `processAuthRequest(...)` to get a `Result`, then call the function from

@@ -2,7 +2,7 @@ import { getGlobalStartContext } from "@tanstack/react-start";
 import type { ResultAsync } from "evercatch";
 import { Result } from "evercatch";
 import type { ApiFetch } from "../api/in-process";
-import type { SessionUser } from "../auth/session";
+import type { AuthSession } from "../auth/session";
 import type { AppError } from "../error/error";
 import type { Locale } from "../i18n/config";
 
@@ -31,8 +31,8 @@ export type RequestContext = {
   origin: () => string;
   /** Read through `getDistinctId`; see `distinctIdFromRequest`. */
   distinctId: () => string | undefined;
-  /** Read through `getUser` or `requireUser`; see `userFromRequest`. */
-  user: () => ResultAsync<SessionUser | null, AppError>;
+  /** Read through `getAuthSession`, `getUser` or `requireUser`; see `sessionFromRequest`. */
+  session: () => ResultAsync<AuthSession | null, AppError>;
 };
 
 declare module "@tanstack/react-router" {

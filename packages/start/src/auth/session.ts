@@ -4,11 +4,12 @@ import type { RegisteredAuth } from "../app/register";
 import { AppError } from "../error/error";
 import { getRequestContext } from "../request/context";
 
-type InferredUser = RegisteredAuth["$Infer"]["Session"]["user"];
+type InferredSession = RegisteredAuth["$Infer"]["Session"];
+type InferredUser = InferredSession["user"];
 
 // The fields Better Auth itself gives every user, which `SessionUser` narrows
-// to the few callers use. Its timestamps would arrive in the browser as
-// strings, since the session crosses `/api/session` as JSON.
+// to the few callers use, so a test or a fake session need not spell out
+// timestamps nothing reads.
 type CoreUserField =
   keyof StartAuthUser | "emailVerified" | "createdAt" | "updatedAt";
 type StartAuthUser = {
@@ -26,11 +27,22 @@ type StartAuthUser = {
 export type SessionUser = StartAuthUser & Omit<InferredUser, CoreUserField>;
 
 /**
+ * The signed-in user and their Better Auth session, with the fields the
+ * application's plugins add to both (the admin plugin's
+ * `session.impersonatedBy`, say).
+ */
+export type AuthSession = {
+  user: SessionUser;
+  session: InferredSession["session"];
+};
+
+/**
  * The session behind a request's cookies, or `null` for a signed-out visitor.
  *
- * Derives the request context's `user`; read it through `getUser`.
+ * Derives the request context's `session`; read it through `getAuthSession`
+ * or `getUser`.
  */
-export async function userFromRequest(request: Request) {
+export async function sessionFromRequest(request: Request) {
   const [error, session] = await ResultAsync.from(
     auth.api.getSession({ headers: request.headers }),
     // A lookup that throws is the session store failing, not a caller without
@@ -41,7 +53,29 @@ export async function userFromRequest(request: Request) {
       }),
   );
   if (error) return Result.err(error);
-  return Result.ok((session?.user as SessionUser | undefined) ?? null);
+  return Result.ok((session as AuthSession | null | undefined) ?? null);
+}
+
+/**
+ * The current request's user and Better Auth session, or `null`, for what
+ * `getUser` leaves out: the session's own fields, such as when it expires or
+ * whom an admin is impersonating. Server-only; the lookup is the one
+ * `getUser` shares.
+ */
+export async function getAuthSession() {
+  const context = getRequestContext();
+  if (!context) {
+    return Result.err(
+      new AppError(
+        "No request to read a session from",
+        AppError.Type.TECHNICAL,
+        {
+          description: "Reading session",
+        },
+      ),
+    );
+  }
+  return await context.session();
 }
 
 /**
@@ -57,19 +91,9 @@ export async function userFromRequest(request: Request) {
  * and services ask during one request.
  */
 export async function getUser() {
-  const context = getRequestContext();
-  if (!context) {
-    return Result.err(
-      new AppError(
-        "No request to read a session from",
-        AppError.Type.TECHNICAL,
-        {
-          description: "Reading session",
-        },
-      ),
-    );
-  }
-  return await context.user();
+  const [error, session] = await getAuthSession();
+  if (error) return Result.err(error);
+  return Result.ok(session?.user ?? null);
 }
 
 /**

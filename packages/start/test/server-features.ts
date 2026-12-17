@@ -1,2 +1,2 @@
 export { distinctIdFromRequest } from "../src/analytics/cookie";
-export { userFromRequest } from "../src/auth/session";
+export { sessionFromRequest } from "../src/auth/session";

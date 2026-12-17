@@ -22,7 +22,7 @@ declare module "virtual:@fransek/start/features" {
 }
 declare module "virtual:@fransek/start/server-features" {
   export const distinctIdFromRequest: (...args: never[]) => unknown;
-  export const userFromRequest: (...args: never[]) => unknown;
+  export const sessionFromRequest: (...args: never[]) => unknown;
 }
 declare module "virtual:@fransek/start/enabled-features" {
   export const auth: boolean;

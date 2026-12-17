@@ -1,9 +1,9 @@
 import { Result } from "evercatch";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { userFromRequest } from "../auth/session";
+import { sessionFromRequest } from "../auth/session";
 import { createRequestContext } from "./create";
 
-vi.mock("../auth/session", () => ({ userFromRequest: vi.fn() }));
+vi.mock("../auth/session", () => ({ sessionFromRequest: vi.fn() }));
 
 const fetchApi = vi.fn();
 
@@ -15,7 +15,7 @@ function context(headers: Record<string, string> = {}) {
 }
 
 beforeEach(() => {
-  vi.mocked(userFromRequest).mockResolvedValue(Result.ok(null));
+  vi.mocked(sessionFromRequest).mockResolvedValue(Result.ok(null));
 });
 
 describe("createRequestContext", () => {
@@ -35,17 +35,17 @@ describe("createRequestContext", () => {
   it("does not look the session up until it is asked for", () => {
     context();
 
-    expect(userFromRequest).not.toHaveBeenCalled();
+    expect(sessionFromRequest).not.toHaveBeenCalled();
   });
 
   it("looks the session up once however often it is asked for", async () => {
     const ctx = context();
 
-    const first = ctx.user();
-    expect(ctx.user()).toBe(first);
+    const first = ctx.session();
+    expect(ctx.session()).toBe(first);
     await first;
 
-    expect(userFromRequest).toHaveBeenCalledTimes(1);
+    expect(sessionFromRequest).toHaveBeenCalledTimes(1);
   });
 
   it("derives the origin from the forwarded host and proto", () => {
@@ -64,7 +64,7 @@ describe("createRequestContext", () => {
 
     const copy = { ...ctx };
 
-    expect(userFromRequest).not.toHaveBeenCalled();
-    expect(copy.user).toBe(ctx.user);
+    expect(sessionFromRequest).not.toHaveBeenCalled();
+    expect(copy.session).toBe(ctx.session);
   });
 });

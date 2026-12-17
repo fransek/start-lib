@@ -10,7 +10,14 @@ const user = { id: "user-1", name: "Ada", email: "ada@example.com" };
 
 function signedIn(as: typeof user | null) {
   vi.mocked(getRequestContext).mockReturnValue(
-    fakeRequestContext({ user: () => Promise.resolve(Result.ok(as)) }),
+    fakeRequestContext({
+      session: () =>
+        Promise.resolve(
+          Result.ok(
+            as && ({ user: as, session: { id: "session-1" } } as never),
+          ),
+        ),
+    }),
   );
 }
 
