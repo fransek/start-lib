@@ -21,7 +21,7 @@ answers `null`. To turn it on:
 
    ```ts
    // src/server/app.ts
-   import { auth } from "@fransek/start/auth/auth";
+   import { auth } from "@fransek/start/auth/instance";
    import { sessionController } from "@fransek/start/auth/session-controller";
 
    const routes = app
@@ -65,6 +65,65 @@ answers `null`. To turn it on:
 Auth sends its emails through [email](email.md), and keeps its rate limits and
 verification tokens in [Redis](redis.md) when that is configured.
 
+## Plugins and options
+
+The application owns its Better Auth instances. Without the two files below
+the package builds both with its defaults; with them, the application adds
+[plugins](https://www.better-auth.com/docs/concepts/plugins) and changes
+options. The admin plugin, say:
+
+```ts
+// src/start.auth.ts
+import { createAuth } from "@fransek/start/auth/auth";
+import { admin } from "better-auth/plugins";
+
+export const auth = createAuth({ plugins: [admin()] });
+```
+
+```ts
+// src/start.auth-client.ts
+import { createAuthClient } from "@fransek/start/auth/create-client";
+import { adminClient } from "better-auth/client/plugins";
+
+export const authClient = createAuthClient({ plugins: [adminClient()] });
+```
+
+Register both, beside the rest of `Register`, so the types follow the
+plugins: `auth.api.banUser`, `authClient.admin.listUsers`, and `role` on
+`SessionUser` from `getUser`, `useSession` and the guards.
+
+```ts
+declare module "@fransek/start/app/register" {
+  interface Register {
+    auth: typeof import("./src/start.auth").auth;
+    authClient: typeof import("./src/start.auth-client").authClient;
+  }
+}
+```
+
+- `createAuth(options)` takes Better Auth's own options. Its plugins run
+  before the package's `tanstackStartCookies`, which Better Auth needs last.
+  A section the package sets (`emailAndPassword`, `emailVerification`,
+  `session`, `advanced`, `rateLimit`) is merged one level deep, so
+  `session: { expiresIn }` keeps the cookie cache; `hooks.after` runs after
+  the package's own; any other option replaces the package's.
+- A plugin's tables and fields (the admin plugin's `user.role`, `banned`,
+  `banReason`, `banExpires` and `session.impersonatedBy`) go in the
+  application's `src/db/schema.ts`, then `db:generate` and `db:migrate`, as
+  for any table. See
+  [`examples/app/src/db/schema.ts`](../../../examples/app/src/db/schema.ts).
+- The package reads the instances through the Vite plugin, so its own calls
+  (`getUser`, `signOut`) use the application's. Code that may not import
+  `src/start.*` files, such as the API server or a module, takes them from
+  the package: `auth` from `@fransek/start/auth/instance` (server-only) and
+  `authClient` from `@fransek/start/auth`.
+- Import `createAuthClient` by path, never from the `@fransek/start/auth`
+  barrel, which imports the application's client and so would be read
+  before it exists.
+- `start({ authServer, authClient })` points at other files.
+- A plugin's `Date` fields (`banExpires`) stay `Date`s in the browser:
+  `/api/session` names the user's date fields and `getSession` revives them.
+
 ## On the server
 
 Server-only, from `@fransek/start/auth/session`:
@@ -79,14 +138,20 @@ export async function getTodos() {
 }
 ```
 
-- `getUser()`: the signed-in `SessionUser` (`{ id, name, email, image? }`), or
-  `null`, as a `Result`. A signed-out visitor is not a failure. The lookup is
+- `getUser()`: the signed-in `SessionUser` (`{ id, name, email, image? }`,
+  plus the fields the registered `auth`'s plugins add), or `null`, as a
+  `Result`. A signed-out visitor is not a failure. The lookup is
   the request context's, so it runs once however many services ask.
 - `requireUser()`: the same, but no session is an `AUTH` failure, a 401 once
   serialized.
+- `getAuthSession()`: `{ user, session }`, or `null`, as a `Result`, for the
+  session's own fields: when it expires, or the admin plugin's
+  `impersonatedBy`. Same lookup as `getUser`.
 
-`auth` (from `@fransek/start/auth/auth`) is the Better Auth instance itself, for
-`auth.handler` and `auth.api`. `authFeatures` says what the sign-in page may
+`auth` (from `@fransek/start/auth/instance`) is the application's Better Auth
+instance itself, for `auth.handler` and `auth.api`; see
+[Plugins and options](#plugins-and-options). `authFeatures` (from
+`@fransek/start/auth/auth`) says what the sign-in page may
 offer: `passwordReset` (off in production without email) and
 `emailVerification` (on only where email reaches a real inbox).
 
@@ -121,8 +186,8 @@ function Account() {
   reloads the routes. Changing the cookie alone tells the router nothing.
 - `signOut()`: signs out and, once that succeeded, drops the analytics
   identity.
-- `authClient`: Better Auth's browser client, for sign-in, sign-up and the
-  rest of its API.
+- `authClient`: the application's Better Auth browser client, for sign-in,
+  sign-up and the rest of its API, its plugins' included.
 - `processAuthRequest(request, options?)`: turns an `authClient` call into a
   `Result`. A rejection is a `NETWORK` error, an error answer `AUTH` (or
   `RATE_LIMITED` for a 429). Pass `messagesByCode` to localize the Better Auth

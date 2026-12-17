@@ -48,6 +48,20 @@ export interface StartPluginOptions {
    * exists. Never in a build, a test run or CI.
    */
   claimableDatabase?: boolean;
+  /**
+   * The application's Better Auth server instance: a module exporting `auth`,
+   * built with `createAuth` from `@fransek/start/auth/auth`. Default:
+   * `src/start.auth.ts`, or `createAuth()` when that file does not exist.
+   * Only read with `auth` on.
+   */
+  authServer?: string;
+  /**
+   * The application's Better Auth browser client: a module exporting
+   * `authClient`, built with `createAuthClient` from
+   * `@fransek/start/auth/create-client`. Default: `src/start.auth-client.ts`,
+   * or `createAuthClient()` when that file does not exist.
+   */
+  authClient?: string;
 }
 
 /** What the plugin tells other tools, through its `api`. */
@@ -122,6 +136,18 @@ export function start(
       file: options.dbSchema ?? "src/db/schema.ts",
       fallback: options.dbSchema ? undefined : "export {};",
     },
+    [virtual("auth")]: {
+      file: options.authServer ?? "src/start.auth.ts",
+      fallback: options.authServer
+        ? undefined
+        : `import { createAuth } from "${PACKAGE}/auth/auth";\nexport const auth = createAuth();`,
+    },
+    [virtual("auth-client")]: {
+      file: options.authClient ?? "src/start.auth-client.ts",
+      fallback: options.authClient
+        ? undefined
+        : `import { createAuthClient } from "${PACKAGE}/auth/create-client";\nexport const authClient = createAuthClient();`,
+    },
     [virtual("components")]: {
       file: options.components ?? "src/start.components.tsx",
       fallback: options.components ? undefined : "export default {};",
@@ -142,8 +168,8 @@ export function start(
         ? `export { distinctIdFromRequest } from "${PACKAGE}/analytics/cookie";`
         : "export function distinctIdFromRequest() { return undefined; }",
       auth
-        ? `export { userFromRequest } from "${PACKAGE}/auth/session";`
-        : `import { Result } from "evercatch";\nexport async function userFromRequest() { return Result.ok(null); }`,
+        ? `export { sessionFromRequest } from "${PACKAGE}/auth/session";`
+        : `import { Result } from "evercatch";\nexport async function sessionFromRequest() { return Result.ok(null); }`,
     ].join("\n"),
     [virtual("enabled-features")]:
       `export const auth = ${auth};\nexport const analytics = ${analytics};`,

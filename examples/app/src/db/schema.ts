@@ -10,6 +10,11 @@ export const user = pgTable("user", {
   image: text(),
   createdAt: timestamp("created_at").notNull(),
   updatedAt: timestamp("updated_at").notNull(),
+  // The admin plugin's, from `src/start.auth.ts`.
+  role: text(),
+  banned: boolean().default(false),
+  banReason: text("ban_reason"),
+  banExpires: timestamp("ban_expires"),
 });
 
 export const session = pgTable(
@@ -22,6 +27,8 @@ export const session = pgTable(
     updatedAt: timestamp("updated_at").notNull(),
     ipAddress: text("ip_address"),
     userAgent: text("user_agent"),
+    // The admin plugin's, from `src/start.auth.ts`.
+    impersonatedBy: text("impersonated_by"),
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),

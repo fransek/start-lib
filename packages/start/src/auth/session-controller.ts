@@ -2,6 +2,8 @@ import type { Result } from "evercatch";
 import { Hono } from "hono";
 import { response } from "../api/response";
 import type { AppError } from "../error/error";
+import type { SerializedSession } from "./dates";
+import { serializeSession } from "./dates";
 import type { SessionUser } from "./session";
 import { getUser } from "./session";
 
@@ -16,9 +18,9 @@ import { getUser } from "./session";
  */
 export const sessionController = new Hono().get("/", async (c) => {
   const [error, user] = await getUser();
-  const session: Result<SessionUser | null, AppError> = [
+  const session: Result<SerializedSession<SessionUser> | null, AppError> = [
     null,
-    error ? null : user,
+    error || !user ? null : serializeSession(user),
   ];
   return response.json(c, session);
 });

@@ -1,5 +1,5 @@
 import { analyticsMiddleware } from "@fransek/start/analytics/middleware";
-import { auth } from "@fransek/start/auth/auth";
+import { auth } from "@fransek/start/auth/instance";
 import { sessionController } from "@fransek/start/auth/session-controller";
 import { healthController } from "@fransek/start/db";
 import { errorHandler, notFoundHandler } from "@fransek/start/error/handlers";

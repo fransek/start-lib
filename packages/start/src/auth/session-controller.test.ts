@@ -7,7 +7,6 @@ import { getUser } from "./session";
 import { sessionController } from "./session-controller";
 
 vi.mock("./session", () => ({ getUser: vi.fn() }));
-vi.mock("./auth", () => ({ auth: {} }));
 
 const app = new Hono()
   .route("/session", sessionController)
@@ -26,7 +25,19 @@ describe("GET /session", () => {
     const res = await app.request("/session");
 
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual(user);
+    expect(await res.json()).toEqual({ user, dates: [] });
+  });
+
+  it("names the user's date fields, for the browser to revive", async () => {
+    const banExpires = new Date("2027-01-01T00:00:00.000Z");
+    vi.mocked(getUser).mockResolvedValue(Result.ok({ ...user, banExpires }));
+
+    const res = await app.request("/session");
+
+    expect(await res.json()).toEqual({
+      user: { ...user, banExpires: banExpires.toISOString() },
+      dates: ["banExpires"],
+    });
   });
 
   it("answers a signed-out visitor with null", async () => {

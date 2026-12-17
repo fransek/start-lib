@@ -20,6 +20,8 @@ const check = process.argv.includes("--check");
 // Not part of the public surface: the virtual-module wrappers are read by the
 // package itself, and test helpers are imported by path.
 const SKIP = new Set([
+  "app/auth-client.ts",
+  "app/auth.ts",
   "app/config.ts",
   "app/db-schema.ts",
   "app/features.ts",
@@ -42,6 +44,7 @@ const SERVER_ONLY = new Set([
   "api/response.ts",
   "auth/auth.ts",
   "auth/emails.tsx",
+  "auth/instance.ts",
   "auth/session-controller.ts",
   "auth/session.ts",
   "auth/throttle.ts",

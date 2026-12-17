@@ -144,8 +144,10 @@ installed until then.
 - **Auth.** With it off, every request is a signed-out visitor's: `getUser`
   answers `null`. With it on, the schema must hold the Better Auth tables
   (see [`examples/app/src/db/schema.ts`](../../examples/app/src/db/schema.ts)),
-  and the application mounts `auth.handler` from `@fransek/start/auth/auth`
-  under `/api/auth/*`. Auth sends email through `email`, and keeps its
+  and the application mounts `auth.handler` from
+  `@fransek/start/auth/instance` under `/api/auth/*`. Its own
+  `src/start.auth.ts` and `src/start.auth-client.ts` add Better Auth plugins;
+  see [Auth](docs/auth.md#plugins-and-options). Auth sends email through `email`, and keeps its
   rate limits in Redis when it is configured.
 - **Analytics.** On when `POSTHOG_KEY` or `VITE_POSTHOG_KEY` is set where the
   app is built (the shell or a `.env` file), since leaving PostHog out of the

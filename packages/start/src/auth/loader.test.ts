@@ -15,6 +15,9 @@ const user = { id: "user-1", name: "Ada", email: "ada@example.com" };
 
 const other = { id: "user-2", name: "Grace", email: "grace@example.com" };
 
+/** A user as `/api/session` sends them. */
+const sent = (as: typeof user) => ({ user: as, dates: [] });
+
 function hydrate(context: object | undefined) {
   (globalThis as { __TSR_ROUTER__?: unknown }).__TSR_ROUTER__ = context && {
     state: { matches: [{ context }] },
@@ -30,8 +33,22 @@ beforeEach(() => {
 });
 
 describe("getSession", () => {
+  it("answers with the user's dates as dates", async () => {
+    vi.mocked(resultOf).mockResolvedValue(
+      Result.ok({
+        user: { ...user, banExpires: "2027-01-01T00:00:00.000Z" },
+        dates: ["banExpires"],
+      }),
+    );
+
+    expect(await getSession()).toEqual({
+      ...user,
+      banExpires: new Date("2027-01-01T00:00:00.000Z"),
+    });
+  });
+
   it("asks the server once for calls close together", async () => {
-    vi.mocked(resultOf).mockResolvedValue(Result.ok(user));
+    vi.mocked(resultOf).mockResolvedValue(Result.ok(sent(user)));
 
     expect(await getSession()).toEqual(user);
     expect(await getSession()).toEqual(user);
@@ -39,7 +56,7 @@ describe("getSession", () => {
   });
 
   it("asks again once the session has changed", async () => {
-    vi.mocked(resultOf).mockResolvedValueOnce(Result.ok(user));
+    vi.mocked(resultOf).mockResolvedValueOnce(Result.ok(sent(user)));
     await getSession();
 
     clearPromiseCaches();
@@ -55,7 +72,7 @@ describe("getSession", () => {
     );
     expect(await getSession()).toBeNull();
 
-    vi.mocked(resultOf).mockResolvedValueOnce(Result.ok(user));
+    vi.mocked(resultOf).mockResolvedValueOnce(Result.ok(sent(user)));
     expect(await getSession()).toEqual(user);
   });
 });
@@ -74,7 +91,7 @@ describe("navigationSession", () => {
 
   it("answers with the last session it asked for, asking again once stale", async () => {
     vi.useFakeTimers();
-    vi.mocked(resultOf).mockResolvedValueOnce(Result.ok(user));
+    vi.mocked(resultOf).mockResolvedValueOnce(Result.ok(sent(user)));
     expect(await navigationSession()).toEqual(user);
 
     vi.advanceTimersByTime(61 * 1000);
@@ -86,7 +103,7 @@ describe("navigationSession", () => {
     expect(navigationSession()).toEqual(user);
     expect(resultOf).toHaveBeenCalledTimes(2);
 
-    answer(Result.ok(other));
+    answer(Result.ok(sent(other)));
     await vi.runAllTimersAsync();
     expect(navigationSession()).toEqual(other);
   });
@@ -108,7 +125,7 @@ describe("navigationSession", () => {
     );
     const before = getSession();
     forgetSession();
-    answer(Result.ok(user));
+    answer(Result.ok(sent(user)));
     await before;
 
     vi.mocked(resultOf).mockResolvedValueOnce(Result.ok(null));

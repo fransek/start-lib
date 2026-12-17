@@ -9,7 +9,7 @@ const betterAuth = vi.fn((options: unknown) => ({ options }));
  * deployment would have it. Imported per test, since the options are decided
  * once, when the module is first loaded.
  */
-async function loadOptions(canSendEmail: boolean) {
+async function loadOptions(canSendEmail: boolean, own?: object) {
   vi.resetModules();
 
   vi.doMock("better-auth", () => ({ betterAuth }));
@@ -17,7 +17,7 @@ async function loadOptions(canSendEmail: boolean) {
     drizzleAdapter: vi.fn(),
   }));
   vi.doMock("better-auth/tanstack-start", () => ({
-    tanstackStartCookies: vi.fn(),
+    tanstackStartCookies: () => "tanstackStartCookies",
   }));
   vi.doMock("@vercel/functions", () => ({ waitUntil: vi.fn() }));
   vi.doMock("../db/db", () => ({ db: {} }));
@@ -29,8 +29,12 @@ async function loadOptions(canSendEmail: boolean) {
   }));
   vi.doMock("./throttle", () => ({ allowOncePer }));
 
-  await import("./auth");
+  const { createAuth } = await import("./auth");
+  createAuth(own);
   return betterAuth.mock.calls.at(-1)?.[0] as {
+    plugins: unknown[];
+    session: Record<string, unknown>;
+    hooks: { after: unknown };
     emailAndPassword: { sendResetPassword?: unknown };
     emailVerification: {
       sendVerificationEmail: (args: {
@@ -84,5 +88,33 @@ describe("auth", () => {
     allowOncePer.mockResolvedValue(false);
     await send({ user, url: "https://app.example.com/verify?token=b" });
     expect(sendEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it("runs the application's plugins before tanstackStartCookies", async () => {
+    const options = await loadOptions(true, { plugins: ["admin"] });
+
+    // Better Auth's TanStack Start integration sets the cookies other
+    // plugins' responses carry, so it has to come last.
+    expect(options.plugins).toEqual(["admin", "tanstackStartCookies"]);
+  });
+
+  it("merges a section the package sets rather than replacing it", async () => {
+    const options = await loadOptions(true, {
+      session: { expiresIn: 60 },
+    });
+
+    expect(options.session).toMatchObject({
+      expiresIn: 60,
+      storeSessionInDatabase: true,
+      cookieCache: { enabled: true },
+    });
+  });
+
+  it("keeps the package's after hook alongside the application's", async () => {
+    const after = vi.fn();
+    const options = await loadOptions(true, { hooks: { after } });
+
+    expect(options.hooks.after).toBeTypeOf("function");
+    expect(options.hooks.after).not.toBe(after);
   });
 });

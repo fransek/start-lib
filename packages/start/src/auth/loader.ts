@@ -2,6 +2,7 @@ import type { AnyRouter } from "@tanstack/react-router";
 import { resultOf } from "../api/communication";
 import { createRpcClient } from "../api/rpc";
 import { cachePromises } from "../cache/cache";
+import { reviveSession } from "./dates";
 import type { SessionUser } from "./session";
 import type { SessionApp } from "./session-controller";
 
@@ -51,8 +52,9 @@ const isBrowser = () => typeof window !== "undefined";
  */
 export async function getSession() {
   const asked = generation;
-  const [error, user] = await loadSession();
+  const [error, serialized] = await loadSession();
   if (error) return null;
+  const user = serialized && reviveSession(serialized);
   if (isBrowser() && asked === generation) latest = { user, at: Date.now() };
   return user;
 }
