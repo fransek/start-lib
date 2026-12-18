@@ -1,5 +1,11 @@
 # @fransek/start
 
+## 0.6.0
+
+### Minor Changes
+
+- [#69](https://github.com/fransek/start-lib/pull/69) [`a86f3bb`](https://github.com/fransek/start-lib/commit/a86f3bb7b572b92661c0b3141a5752ccbc5b8773) Thanks [@fransek](https://github.com/fransek)! - Add `analytics.requireConsent` to the config and `setAnalyticsConsent` to `@fransek/start/analytics`, so an application with a cookie banner can hold PostHog in the browser until the visitor answers, and keep it cookieless after a refusal.
+
 ## 0.5.0
 
 ### Minor Changes
