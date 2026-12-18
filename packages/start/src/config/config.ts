@@ -56,6 +56,19 @@ export interface AppConfigInput<TLocale extends string> {
    * matches `/api`, `/apidocs` does not.
    */
   nonLocalizedPrefixes?: readonly `/${string}`[];
+  /** How the browser SDK behaves when analytics is on. */
+  analytics?: {
+    /**
+     * Hold browser analytics until the visitor answers a consent prompt the
+     * application shows. Until then PostHog captures nothing and stores
+     * nothing; after `setAnalyticsConsent(true)` it works as usual, and after
+     * `setAnalyticsConsent(false)` it captures without cookies or storage
+     * (PostHog's `cookieless_mode: "on_reject"`, which has to be enabled in
+     * the PostHog project's settings too). Default: `false`, capture from the
+     * first page view.
+     */
+    requireConsent?: boolean;
+  };
 }
 
 /** The application's config with every default filled in, as the package reads it. */

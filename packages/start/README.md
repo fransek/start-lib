@@ -154,7 +154,9 @@ installed until then.
   bundle can only happen then; `start({ analytics })` overrides it either way.
   With it off, `AppError` is logged but not reported, and the content security
   policy leaves PostHog out. With it on, add `analyticsMiddleware` to the API
-  and `PostHogProvider` around the document.
+  and `PostHogProvider` around the document. Set `analytics.requireConsent` in
+  `start.config.ts` to hold browser analytics until the application's consent
+  prompt calls `setAnalyticsConsent`.
 - **i18n.** Without `locales` the application has one locale, `en`, and needs
   no `start.translations.ts`: the package's own strings default to English
   (`englishTranslations` in `@fransek/start/app`). To serve more than one,
