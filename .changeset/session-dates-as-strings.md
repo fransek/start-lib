@@ -7,5 +7,22 @@
 
 ### Migrating
 
-1. Where a component or route took the user from `useSession` or a guard as `SessionUser`, type it `SerializedSessionUser` instead.
-2. Parse a plugin's date field where it is used, for example `new Date(user.banExpires)`.
+1. Where a component or route takes the user from `useSession` or a guard, type it as `SerializedSessionUser`:
+
+   ```diff
+   -import type { SessionUser } from "@fransek/start/auth/session";
+   +import type { SerializedSessionUser } from "@fransek/start/auth/session";
+
+    export interface AccountProps extends ModuleProps<"div"> {
+   -  user: SessionUser;
+   +  user: SerializedSessionUser;
+    }
+   ```
+
+2. Parse a plugin's date field where it is used:
+
+   ```diff
+    const user = useSession();
+   -const bannedUntil = user?.banExpires;
+   +const bannedUntil = user?.banExpires && new Date(user.banExpires);
+   ```
