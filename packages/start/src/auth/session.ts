@@ -1,4 +1,5 @@
 import { Result, ResultAsync } from "evercatch";
+import type { JSONParsed } from "hono/utils/types";
 import { auth } from "../app/auth";
 import type { RegisteredAuth } from "../app/register";
 import { AppError } from "../error/error";
@@ -25,6 +26,16 @@ type StartAuthUser = {
  * its instance is registered as `auth`.
  */
 export type SessionUser = StartAuthUser & Omit<InferredUser, CoreUserField>;
+
+/**
+ * `SessionUser` as `/api/session` sends it, and so as `getSession`,
+ * `useSession`, the root route's context and the guards hold it, on the server
+ * render as well as in the browser: JSON, so a plugin's `Date` fields (the
+ * admin plugin's `banExpires`, say) are ISO strings. Only the server knows
+ * which strings were `Date`s, and a user-typed field such as `name` can hold
+ * one, so nothing guesses: parse the field where it is used.
+ */
+export type SerializedSessionUser = JSONParsed<SessionUser>;
 
 /**
  * The signed-in user and their Better Auth session, with the fields the

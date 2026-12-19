@@ -7,12 +7,12 @@ import type {
 } from "@tanstack/react-router";
 import { createRootRoute as createRouterRootRoute } from "@tanstack/react-router";
 import { navigationSession } from "./loader";
-import type { SessionUser } from "./session";
+import type { SerializedSessionUser } from "./session";
 
 /** What the root route adds to the context of every route. */
 export interface SessionContext {
   /** The signed-in user, or `null`. */
-  session: SessionUser | null;
+  session: SerializedSessionUser | null;
 }
 
 // The session is resolved in `beforeLoad`, but typed as if the root's route
@@ -183,7 +183,9 @@ export function createRootRouteWithContext<TRouterContext extends {}>() {
  * did not come from this file's `createRootRoute` — instead of reading every
  * visitor as signed out.
  */
-export function sessionFromContext(context: unknown): SessionUser | null {
+export function sessionFromContext(
+  context: unknown,
+): SerializedSessionUser | null {
   if (
     typeof context !== "object" ||
     context === null ||
@@ -193,5 +195,5 @@ export function sessionFromContext(context: unknown): SessionUser | null {
       "No session in router context: create the root route with `createRootRoute` from `@fransek/start/auth` instead of `@tanstack/react-router`.",
     );
   }
-  return context.session as SessionUser | null;
+  return context.session as SerializedSessionUser | null;
 }

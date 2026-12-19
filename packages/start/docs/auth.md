@@ -90,7 +90,7 @@ export const authClient = createAuthClient({ plugins: [adminClient()] });
 
 Register both, beside the rest of `Register`, so the types follow the
 plugins: `auth.api.banUser`, `authClient.admin.listUsers`, and `role` on
-`SessionUser` from `getUser`, `useSession` and the guards.
+the user from `getUser`, `useSession` and the guards.
 
 ```ts
 declare module "@fransek/start/app/register" {
@@ -121,8 +121,11 @@ declare module "@fransek/start/app/register" {
   barrel, which imports the application's client and so would be read
   before it exists.
 - `start({ authServer, authClient })` points at other files.
-- A plugin's `Date` fields (`banExpires`) stay `Date`s in the browser:
-  `/api/session` names the user's date fields and `getSession` revives them.
+- Outside `getUser`, the user is `SerializedSessionUser`: `SessionUser` as
+  `/api/session` sends it, JSON, so a plugin's `Date` fields (`banExpires`)
+  are ISO strings. That is what `getSession`, `useSession`, the root route's
+  context and the guards hold, on the server render too. Parse one where it
+  is used: `new Date(user.banExpires)`.
 
 ## On the server
 
