@@ -72,6 +72,16 @@ describe("defineConfig", () => {
     expect(config.nonLocalizedPrefixes).toEqual(["/api", "/webhooks"]);
   });
 
+  it("keeps the analytics options", () => {
+    const config = defineConfig({
+      ...base,
+      name: "App",
+      analytics: { requireConsent: true },
+    });
+
+    expect(config.analytics).toEqual({ requireConsent: true });
+  });
+
   it("requires a name for every locale when given one per locale", () => {
     defineConfig({
       ...base,

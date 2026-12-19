@@ -74,3 +74,22 @@ export const resetIdentity = createIsomorphicFn()
     withPostHog((posthog) => posthog.reset());
   })
   .server(() => {});
+
+/**
+ * Records the visitor's answer to the application's consent prompt, for an
+ * application whose config sets `analytics.requireConsent`. `true` lets
+ * PostHog use cookies and storage; `false` keeps it cookieless. PostHog
+ * remembers the answer itself, so calling it again on a later visit with the
+ * same answer changes nothing. A no-op on the server and without PostHog.
+ */
+export const setAnalyticsConsent = createIsomorphicFn()
+  .client((granted: boolean) => {
+    withPostHog((posthog) => {
+      if (granted) {
+        posthog.opt_in_capturing();
+      } else {
+        posthog.opt_out_capturing();
+      }
+    });
+  })
+  .server(() => {});

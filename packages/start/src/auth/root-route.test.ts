@@ -6,7 +6,7 @@ import {
   createRootRouteWithContext,
   sessionFromContext,
 } from "./root-route";
-import type { SessionUser } from "./session";
+import type { SerializedSessionUser } from "./session";
 
 vi.mock("./loader", () => ({ navigationSession: vi.fn() }));
 
@@ -88,7 +88,9 @@ describe("createRootRoute types", () => {
   it("gives the root's beforeLoad and every child the session", () => {
     const root = createRootRoute({
       beforeLoad: ({ context }) => {
-        expectTypeOf(context.session).toEqualTypeOf<SessionUser | null>();
+        expectTypeOf(
+          context.session,
+        ).toEqualTypeOf<SerializedSessionUser | null>();
         return { origin: "https://example.com" };
       },
       context: ({ context }) => {
@@ -101,7 +103,9 @@ describe("createRootRoute types", () => {
       getParentRoute: () => root,
       path: "/",
       beforeLoad: ({ context }) => {
-        expectTypeOf(context.session).toEqualTypeOf<SessionUser | null>();
+        expectTypeOf(
+          context.session,
+        ).toEqualTypeOf<SerializedSessionUser | null>();
         expectTypeOf(context.origin).toEqualTypeOf<string>();
       },
     });
@@ -114,7 +118,9 @@ describe("createRootRoute types", () => {
     const root = createRootRouteWithContext<{ queryClient: number }>()({
       beforeLoad: ({ context }) => {
         expectTypeOf(context.queryClient).toEqualTypeOf<number>();
-        expectTypeOf(context.session).toEqualTypeOf<SessionUser | null>();
+        expectTypeOf(
+          context.session,
+        ).toEqualTypeOf<SerializedSessionUser | null>();
       },
     });
 

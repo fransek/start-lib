@@ -1,6 +1,6 @@
 import { getRouteApi, rootRouteId } from "@tanstack/react-router";
 import { sessionFromContext } from "./root-route";
-import type { SessionUser } from "./session";
+import type { SerializedSessionUser } from "./session";
 
 const rootRoute = getRouteApi(rootRouteId);
 
@@ -16,6 +16,6 @@ const rootRoute = getRouteApi(rootRouteId);
  * The session the server resolved is what the router holds, so a sign-in or
  * sign-out has to call `useReloadSession` for this to catch up.
  */
-export function useSession(): SessionUser | null {
+export function useSession(): SerializedSessionUser | null {
   return rootRoute.useRouteContext({ select: sessionFromContext });
 }

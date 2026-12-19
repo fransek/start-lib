@@ -1,4 +1,4 @@
-import type { SessionUser } from "@fransek/start/auth/server";
+import type { SerializedSessionUser } from "@fransek/start/auth/server";
 import type { ModuleProps } from "@fransek/start/module";
 import { createModule } from "@fransek/start/module";
 import { Card } from "@fransek/ui/card";
@@ -7,7 +7,7 @@ import { useAccountTranslations } from "./lib/translations";
 
 export interface AccountProps extends ModuleProps<"div"> {
   /** The signed-in user, from the page's `requireSignedIn`. */
-  user: SessionUser;
+  user: SerializedSessionUser;
 }
 
 /**

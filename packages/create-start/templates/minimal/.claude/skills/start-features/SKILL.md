@@ -145,6 +145,14 @@ Setting a key at build is what turns it on: a build without one leaves
 PostHog out of the bundle entirely. `start({ analytics: true | false })`
 overrides that either way.
 
+To hold browser analytics until a visitor consents (a cookie banner), set
+`analytics: { requireConsent: true }` in `start.config.ts`, show the app's own
+prompt, and pass the answer to `setAnalyticsConsent(granted)` from
+`@fransek/start/analytics`. Until then PostHog captures and stores nothing; a
+refusal keeps it cookieless, which needs cookieless mode turned on in the
+PostHog project's settings. Server-side `api_request` and error events carry
+no cookie for such a visitor and are recorded anonymously.
+
 ## Email
 
 1. Install `resend`, `react-email` and `@react-email/render`.
