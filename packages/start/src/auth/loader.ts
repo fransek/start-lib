@@ -2,8 +2,7 @@ import type { AnyRouter } from "@tanstack/react-router";
 import { resultOf } from "../api/communication";
 import { createRpcClient } from "../api/rpc";
 import { cachePromises } from "../cache/cache";
-import { reviveSession } from "./dates";
-import type { SessionUser } from "./session";
+import type { SerializedSessionUser } from "./session";
 import type { SessionApp } from "./session-controller";
 
 const client = createRpcClient<SessionApp>();
@@ -27,7 +26,7 @@ const loadSession = cachePromises(() => resultOf(client.api.session.$get()), {
 
 // Browser only, where there is one visitor: on the server these would be shared
 // by every request. `at` is when the server answered.
-let latest: { user: SessionUser | null; at: number } | undefined;
+let latest: { user: SerializedSessionUser | null; at: number } | undefined;
 // Bumped by `forgetSession`, so an answer to a request sent before the change
 // does not become `latest` after it.
 let generation = 0;
@@ -50,11 +49,10 @@ const isBrowser = () => typeof window !== "undefined";
  * Any failure, the request's own included, degrades to signed-out, for the
  * reason `sessionController` gives.
  */
-export async function getSession() {
+export async function getSession(): Promise<SerializedSessionUser | null> {
   const asked = generation;
-  const [error, serialized] = await loadSession();
+  const [error, user] = await loadSession();
   if (error) return null;
-  const user = serialized && reviveSession(serialized);
   if (isBrowser() && asked === generation) latest = { user, at: Date.now() };
   return user;
 }
@@ -71,7 +69,7 @@ export async function getSession() {
  * `forgetSession` is there nothing to answer with, and then it waits.
  */
 export function navigationSession():
-  SessionUser | null | Promise<SessionUser | null> {
+  SerializedSessionUser | null | Promise<SerializedSessionUser | null> {
   if (!isBrowser()) return getSession();
   if (!latest && renderedIsCurrent) {
     const rendered = renderedSession();
@@ -99,10 +97,10 @@ export function forgetSession() {
 // The router's copy of the session, hydrated from the server's render. Read from
 // the router rather than kept here because hydration does not run `beforeLoad`
 // in the browser, so nothing in this package sees the value arrive.
-function renderedSession(): SessionUser | null | undefined {
+function renderedSession(): SerializedSessionUser | null | undefined {
   const router = (globalThis as { __TSR_ROUTER__?: AnyRouter }).__TSR_ROUTER__;
   const context: unknown = router?.state.matches[0]?.context;
   if (typeof context !== "object" || context === null) return undefined;
   if (!("session" in context)) return undefined;
-  return context.session as SessionUser | null;
+  return context.session as SerializedSessionUser | null;
 }

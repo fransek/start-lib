@@ -16,7 +16,7 @@ const user = { id: "user-1", name: "Ada", email: "ada@example.com" };
 const other = { id: "user-2", name: "Grace", email: "grace@example.com" };
 
 /** A user as `/api/session` sends them. */
-const sent = (as: typeof user) => ({ user: as, dates: [] });
+const sent = (as: typeof user) => as;
 
 function hydrate(context: object | undefined) {
   (globalThis as { __TSR_ROUTER__?: unknown }).__TSR_ROUTER__ = context && {
@@ -33,18 +33,12 @@ beforeEach(() => {
 });
 
 describe("getSession", () => {
-  it("answers with the user's dates as dates", async () => {
-    vi.mocked(resultOf).mockResolvedValue(
-      Result.ok({
-        user: { ...user, banExpires: "2027-01-01T00:00:00.000Z" },
-        dates: ["banExpires"],
-      }),
-    );
+  // A user-typed field can hold an ISO string too, so none is revived.
+  it("answers with the user's dates as the strings they arrived as", async () => {
+    const sentUser = { ...user, banExpires: "2027-01-01T00:00:00.000Z" };
+    vi.mocked(resultOf).mockResolvedValue(Result.ok(sentUser));
 
-    expect(await getSession()).toEqual({
-      ...user,
-      banExpires: new Date("2027-01-01T00:00:00.000Z"),
-    });
+    expect(await getSession()).toEqual(sentUser);
   });
 
   it("asks the server once for calls close together", async () => {

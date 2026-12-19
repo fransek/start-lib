@@ -1,6 +1,6 @@
 import type { ParsedLocation } from "@tanstack/react-router";
 import { sessionFromContext } from "./root-route";
-import type { SessionUser } from "./session";
+import type { SerializedSessionUser } from "./session";
 
 /** What a guard needs from a route's `beforeLoad` options. */
 export interface GuardOptions {
@@ -33,7 +33,7 @@ export interface GuardOptions {
 export function requireSignedIn(
   options: GuardOptions,
   { signIn }: { signIn: (returnTo: string) => unknown },
-): { session: SessionUser } {
+): { session: SerializedSessionUser } {
   const session = sessionFromContext(options.context);
   if (!session) throw signIn(options.location.href);
   return { session };
@@ -52,7 +52,7 @@ export function requireSignedIn(
  */
 export function redirectSignedIn(
   options: Pick<GuardOptions, "context">,
-  { home }: { home: (session: SessionUser) => unknown },
+  { home }: { home: (session: SerializedSessionUser) => unknown },
 ): void {
   const session = sessionFromContext(options.context);
   if (session) throw home(session);
