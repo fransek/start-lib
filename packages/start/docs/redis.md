@@ -1,6 +1,6 @@
 # Redis
 
-`@fransek/start/redis`
+`@fransek/start/redis/server`
 
 An optional [Upstash Redis](https://upstash.com) client. Server-only.
 
@@ -18,7 +18,7 @@ instance.
 ## Usage
 
 ```ts
-import { redis } from "@fransek/start/redis";
+import { redis } from "@fransek/start/redis/server";
 
 if (redis) {
   await redis.set("greeting", "hello", { ex: 60 });

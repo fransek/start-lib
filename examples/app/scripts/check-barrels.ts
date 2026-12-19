@@ -3,7 +3,7 @@
 // a server-only file in a barrel runs in the browser as soon as anything
 // imports that barrel, and crashes the page. `SERVER_ONLY` in the package's
 // scripts/barrels.mjs is the list that keeps them out.
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -16,14 +16,11 @@ const packageSrc = fileURLToPath(
 const areas = readdirSync(packageSrc, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
-  // The Vite plugin is for `vite.config.ts`, and a server-only area (`db`) is
-  // marked as such by its barrel; neither is meant for the browser.
+  // The Vite plugin is tooling for `vite.config.ts`, not browser code, and an
+  // area with no barrel (`db`, `redis`) has no browser code.
   .filter(
     (area) =>
-      area !== "vite" &&
-      !readFileSync(path.join(packageSrc, area, "index.ts"), "utf8").includes(
-        "// Server-only area:",
-      ),
+      area !== "vite" && existsSync(path.join(packageSrc, area, "index.ts")),
   );
 
 process.env.DATABASE_URL ??=

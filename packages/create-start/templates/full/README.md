@@ -195,9 +195,9 @@ closes with Neon's
 
 ## The features
 
-- **Database.** Query through `db` and `runQuery` from `@fransek/start/db`.
+- **Database.** Query through `db` and `runQuery` from `@fransek/start/db/server`.
   After changing `src/db/schema.ts`, run `db:generate` and `db:migrate`.
-- **Auth.** `getUser` and `requireUser` from `@fransek/start/auth/session`
+- **Auth.** `getUser` and `requireUser` from `@fransek/start/auth/server`
   tell the server who is signed in, and `useSession` from
   `@fransek/start/auth` tells a component. Set `BETTER_AUTH_SECRET` for
   production.
@@ -207,7 +207,7 @@ closes with Neon's
 - **Email.** Auth's emails go through Resend once `RESEND_API_KEY` and
   `EMAIL_FROM` are set. Send your own with `@fransek/start/email`.
 - **Redis.** Once Upstash is set up, auth keeps its rate limits there. Use it
-  yourself through `@fransek/start/redis`.
+  yourself through `@fransek/start/redis/server`.
 - **More languages.** Add a locale to `locales` in `start.config.ts` and its
   strings to `start.translations.ts`, starting from a copy of
   `englishTranslations`. Pages are already served under a prefix per locale.

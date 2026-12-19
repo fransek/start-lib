@@ -1,4 +1,4 @@
-import { localeMiddleware } from "@fransek/start/i18n/middleware";
+import { localeMiddleware } from "@fransek/start/i18n";
 import { createStart } from "@tanstack/react-start";
 
 export const startInstance = createStart(() => ({

@@ -107,7 +107,7 @@ Each feature's dependencies are only needed once it is added.
    points at it, and register its type in `start.config.ts`:
    `dbSchema: typeof import("./src/db/schema");`.
 3. Set `DATABASE_URL` in `.env.local`, and query through `db` and `runQuery`
-   from `@fransek/start/db`.
+   from `@fransek/start/db/server`.
 
 ### Auth
 
@@ -116,10 +116,10 @@ Better Auth, which stores its users in the database above.
 1. Install `better-auth`, and add its tables to the schema (`npx auth
 generate`).
 2. Turn it on: `start({ auth: true })` in `vite.config.ts`. `getUser` and
-   `requireUser` from `@fransek/start/auth/session` then see who is signed in.
+   `requireUser` from `@fransek/start/auth/server` then see who is signed in.
 3. Mount Better Auth in `src/server/app.ts`:
    `.on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))`, with
-   `auth` from `@fransek/start/auth/instance`.
+   `auth` from `@fransek/start/auth/server`.
 4. Set `BETTER_AUTH_SECRET` (32 characters or more) for production. Email
    (Resend) and Redis (Upstash) are optional; see `@fransek/start`'s README.
 
@@ -129,7 +129,7 @@ PostHog: every unexpected `AppError` reports itself, and each API request is
 recorded.
 
 1. Install `posthog-js`, `posthog-node` and `@posthog/react`.
-2. Add `analyticsMiddleware` from `@fransek/start/analytics/middleware` to
+2. Add `analyticsMiddleware` from `@fransek/start/analytics/server` to
    `src/server/app.ts`, and wrap the root document in `PostHogProvider` from
    `@fransek/start/analytics`.
 3. Set `POSTHOG_KEY` and `VITE_POSTHOG_KEY` where the app is built and runs.

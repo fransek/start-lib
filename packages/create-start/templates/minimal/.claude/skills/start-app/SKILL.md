@@ -47,30 +47,31 @@ Related skills:
 
 ## Importing from the package
 
-Import from an area's barrel, or from the file that declares the thing:
+Import browser-safe APIs from an area's barrel and server-only APIs from its
+`server` entry point:
 
 ```ts
 import { AppError } from "@fransek/start/error";
 import { createModule } from "@fransek/start/module";
-import { response } from "@fransek/start/api/response";
+import { response } from "@fransek/start/api/server";
 ```
 
-A barrel leaves out its area's **server-only** files, because the dev server
-does not tree-shake and a browser loading one fails on import. Import those by
-path, and only from server code (controllers, services, repositories,
-`src/server/*`). Each barrel's first lines name the files it leaves out. The
-ones an app reaches for most:
+A server entry point is kept separate because the dev server does not
+tree-shake and a browser loading one fails on import. Import every server-only
+API from `@fransek/start/<area>/server`, and only from server code
+(controllers, services, repositories, `src/server/*`). The ones an app reaches
+for most:
 
-| Server-only import                          | For                                             |
-| ------------------------------------------- | ----------------------------------------------- |
-| `@fransek/start/api/response`               | `response` (`.json`, `.text`, `.empty`)         |
-| `@fransek/start/error/handlers`             | `errorHandler`, `notFoundHandler`               |
-| `@fransek/start/auth/session`               | `getUser`, `requireUser`                        |
-| `@fransek/start/auth/instance`              | Better Auth's `auth` (its `handler`)            |
-| `@fransek/start/email/send`                | `sendEmail`                                     |
-| `@fransek/start/env/server`                 | `serverEnv`                                     |
-| `@fransek/start/analytics/middleware`       | `analyticsMiddleware`                           |
-| `@fransek/start/db`, `@fransek/start/redis` | the whole area is server-only                   |
+| Server-only import                | For                                                        |
+| --------------------------------- | ---------------------------------------------------------- |
+| `@fransek/start/api/server`       | `response` (`.json`, `.text`, `.empty`)                    |
+| `@fransek/start/error/server`     | `errorHandler`, `notFoundHandler`                          |
+| `@fransek/start/auth/server`      | `getUser`, `requireUser`, Better Auth's `auth` (`handler`) |
+| `@fransek/start/email/server`     | `sendEmail`                                                |
+| `@fransek/start/env/server`       | `serverEnv`                                                |
+| `@fransek/start/analytics/server` | `analyticsMiddleware`                                      |
+| `@fransek/start/db/server`        | database APIs                                              |
+| `@fransek/start/redis/server`     | Redis APIs                                                 |
 
 A route file is bundled for the browser too, so it never imports any of
 these. A route that needs the session reads `context.session`, which
@@ -112,13 +113,13 @@ session and locale are the page's.
 Read what the server knows about the request through its accessors, never
 from a header or cookie directly, controllers included:
 
-| Accessor                 | Import                                 |
-| ------------------------ | -------------------------------------- |
-| `getUser`, `requireUser` | `@fransek/start/auth/session` (server) |
-| `getLocale`              | `@fransek/start/i18n`                  |
-| `getOrigin`              | `@fransek/start/seo`                   |
-| `getRequestId`           | `@fransek/start/api`                   |
-| `getDistinctId`          | `@fransek/start/analytics`             |
+| Accessor                 | Import                       |
+| ------------------------ | ---------------------------- |
+| `getUser`, `requireUser` | `@fransek/start/auth/server` |
+| `getLocale`              | `@fransek/start/i18n`        |
+| `getOrigin`              | `@fransek/start/seo`         |
+| `getRequestId`           | `@fransek/start/api`         |
+| `getDistinctId`          | `@fransek/start/analytics`   |
 
 Each is computed once per request and shared by every loader and service that
 asks. `c.req` in a controller is only for what Hono validated: the body,

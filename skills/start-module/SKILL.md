@@ -89,7 +89,7 @@ columns the view renders. No decisions: an empty result is a fact, not yet a
 not-found.
 
 ```ts
-import { db, runQuery } from "@fransek/start/db";
+import { db, runQuery } from "@fransek/start/db/server";
 import { desc, eq } from "drizzle-orm";
 import { notes } from "../../../db/schema";
 
@@ -130,7 +130,7 @@ itself, with `requireUser` (signed-out is a 401) or `getUser` (signed-out is
 controller.
 
 ```ts
-import { requireUser } from "@fransek/start/auth/session";
+import { requireUser } from "@fransek/start/auth/server";
 import { AppError } from "@fransek/start/error";
 import { Result } from "evercatch";
 import repository from "./repository";
@@ -191,7 +191,7 @@ so its type reaches `AppType`.
 
 ```ts
 import { validatePayload } from "@fransek/start/api";
-import { response } from "@fransek/start/api/response";
+import { response } from "@fransek/start/api/server";
 import { Hono } from "hono";
 import { createNoteSchema } from "./schemas";
 import service from "./service";
@@ -515,7 +515,7 @@ Then run the `typecheck` and `build` scripts; the build regenerates
 The templates run Vitest. Colocate
 tests as `<file>.test.ts`, each targeting one layer with the layer
 below it mocked: a service test mocks the repository and
-`@fransek/start/auth/session`, a controller test mocks the service. Assert the
+`@fransek/start/auth/server`, a controller test mocks the service. Assert the
 contract callers depend on: that the repository selects only rendered
 columns, that the service reports a missing row as `NOT_FOUND`.
 

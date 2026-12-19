@@ -5,10 +5,10 @@ it on, and what it exports, with examples. The [package README](../README.md)
 covers installing the package and the setup every application needs; start
 there.
 
-Every area has a barrel (`@fransek/start/<area>`), and every file is also an
-entry of its own (`@fransek/start/<area>/<file>`). A barrel leaves out the
-area's server-only files, so the pages below import those by path. Both forms
-tree-shake the same in a production build.
+An area's browser-safe exports come from its barrel (`@fransek/start/<area>`)
+and its server-only exports from its server entry point
+(`@fransek/start/<area>/server`). `db` and `redis` have only the server entry
+point. The pages below use that entry point from server code.
 
 ## Wiring
 
@@ -62,5 +62,5 @@ tree-shake the same in a production build.
 - **Request data comes from the request context.** The locale, the user, the
   origin and the request id are read through `getLocale`, `getUser`,
   `getOrigin` and `getRequestId`, never from a header or cookie directly.
-- **Server-only means server-only.** A file marked server-only reads
-  `process.env` or a Node SDK, and fails if a browser imports it.
+- **Server-only means server-only.** A server entry point reads `process.env`
+  or a Node SDK, and fails if a browser imports it.

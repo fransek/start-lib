@@ -1,4 +1,4 @@
-import { errorHandler, notFoundHandler } from "@fransek/start/error/handlers";
+import { errorHandler, notFoundHandler } from "@fransek/start/error/server";
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { greetingController } from "../modules/greeting/server/controller";

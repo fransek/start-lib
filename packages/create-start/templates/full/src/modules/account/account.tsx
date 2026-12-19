@@ -1,4 +1,4 @@
-import type { SerializedSessionUser } from "@fransek/start/auth/session";
+import type { SerializedSessionUser } from "@fransek/start/auth/server";
 import type { ModuleProps } from "@fransek/start/module";
 import { createModule } from "@fransek/start/module";
 import { Card } from "@fransek/ui/card";

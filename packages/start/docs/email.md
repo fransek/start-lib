@@ -19,10 +19,10 @@ who reads them.
 
 ## Sending
 
-Server-only, from `@fransek/start/email/send`:
+Server-only, from `@fransek/start/email/server`:
 
 ```tsx
-import { sendEmail } from "@fransek/start/email/send";
+import { sendEmail } from "@fransek/start/email/server";
 import { WelcomeEmail } from "./emails/welcome";
 
 const [error] = await sendEmail({

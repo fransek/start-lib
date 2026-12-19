@@ -1,5 +1,5 @@
 import { AppError } from "@fransek/start/error";
-import { errorHandler } from "@fransek/start/error/handlers";
+import { errorHandler } from "@fransek/start/error/server";
 import { Result } from "evercatch";
 import { Hono } from "hono";
 import { beforeEach, describe, expect, it, vi } from "vitest";
