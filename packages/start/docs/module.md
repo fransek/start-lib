@@ -67,6 +67,72 @@ clears a caught error by itself.
 `useModuleContext()` returns `{ reloadModule }`, for a view inside the module
 that offers a retry of its own. Outside a module it is a no-op.
 
+### Rendering a module inside another
+
+Modules do not import each other, so the page, which may import both, passes
+the inner one in. The outer module takes a `ReactNode` prop, or `children`,
+and decides only where it goes:
+
+```tsx
+// src/modules/todos/todos.tsx
+type TodosProps = ModuleProps<"section", typeof getTodos> & {
+  sidebar?: ReactNode;
+};
+
+// `sidebar` is taken out of `props`, which are spread onto the element.
+function Todos({ data, sidebar, ...props }: TodosProps) {
+  const todos = useDataOrThrow(data);
+  return (
+    <section {...props}>
+      {/* … */}
+      {sidebar}
+    </section>
+  );
+}
+```
+
+```tsx
+// src/routes/$locale/index.tsx
+export const Route = createFileRoute("/$locale/")({
+  loader: () => ({ todos: Todos.loader(), notes: Notes.loader() }),
+  component: Home,
+});
+
+function Home() {
+  const { todos, notes } = Route.useLoaderData();
+  return <Todos data={todos} sidebar={<Notes data={notes} />} />;
+}
+```
+
+The page starts both loaders, so they run in parallel. The inner module keeps
+its own pending and error state: when it fails, the outer one stays. The
+reverse does not hold. While the outer module is suspended or showing its
+error, nothing inside it renders, so render the two side by side if the inner
+one has to survive that.
+
+When the outer module has to supply a value, such as the id of the row being
+rendered, take a function instead:
+
+```tsx
+// In the outer module, with `renderNotes?: (todoId: number) => ReactNode`
+<li key={todo.id}>
+  {todo.title}
+  {renderNotes?.(todo.id)}
+</li>
+```
+
+```tsx
+// In the page
+<Todos
+  data={todos}
+  renderNotes={(todoId) => <Notes data={notes} todoId={todoId} />}
+/>
+```
+
+Start the inner module's loader in the route here too, once for all the rows,
+and let each instance pick out its own. A `Notes.loader(todoId)` call inside
+the function would start a request on every render.
+
 ## Error boundaries
 
 `ErrorBoundary` catches render errors below it and shows a fallback instead of

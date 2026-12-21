@@ -165,6 +165,37 @@ module. The exception is the page's own `seo` title and description, which
 describe the page rather than the feature on it, and so are written at the
 call site in every locale.
 
+#### A module inside another
+
+A module that shows another module inside its own layout does not import it.
+The page passes it in, as a `ReactNode` prop or `children`, and starts the
+loaders of both:
+
+```tsx
+<Todos data={todos} sidebar={<Notes data={notes} />} />
+```
+
+The outer module decides where the slot goes and knows nothing about what
+fills it. It takes the prop out before spreading the rest onto its element.
+Where it has to supply a value, such as the id of the row being rendered, the
+prop is a function:
+
+```tsx
+<Todos
+  data={todos}
+  renderNotes={(todoId) => <Notes data={notes} todoId={todoId} />}
+/>
+```
+
+The loader still runs in the route, once for all the rows, and never inside
+that function, which would start a request on every render.
+
+A failure in the inner module leaves the outer one standing, but not the
+reverse: while the outer module is suspended or failed, nothing inside it
+renders. Modules that must not depend on each other that way go side by side
+on the page. If the inner piece is only presentation, with no data or state of
+its own, it is a component in `src/components`, which modules import directly.
+
 ### API server
 
 `src/server/app.ts`. A Hono app under `/api` that mounts each module's

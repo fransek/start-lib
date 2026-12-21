@@ -59,6 +59,8 @@ endpoint through `api.<other>`. What two modules share goes in
 `src/shared/` (created when a second module first needs it), shared
 presentational components in `src/components/`, and tables in
 `src/db/schema.ts`. Pages and `src/server/app.ts` may import modules.
+To render a module inside another, the page passes it in as a prop
+(`start-architecture`, "A module inside another").
 
 ## Example: a notes module
 
