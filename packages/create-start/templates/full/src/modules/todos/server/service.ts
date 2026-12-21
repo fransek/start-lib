@@ -1,4 +1,4 @@
-import { getUser, requireUser } from "@fransek/start/auth/session";
+import { getUser, requireUser } from "@fransek/start/auth/server";
 import { AppError } from "@fransek/start/error";
 import type { InferOk } from "evercatch";
 import { Result } from "evercatch";

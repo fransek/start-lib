@@ -21,8 +21,7 @@ answers `null`. To turn it on:
 
    ```ts
    // src/server/app.ts
-   import { auth } from "@fransek/start/auth/instance";
-   import { sessionController } from "@fransek/start/auth/session-controller";
+   import { auth, sessionController } from "@fransek/start/auth/server";
 
    const routes = app
      .onError(errorHandler)
@@ -115,11 +114,13 @@ declare module "@fransek/start/app/register" {
 - The package reads the instances through the Vite plugin, so its own calls
   (`getUser`, `signOut`) use the application's. Code that may not import
   `src/start.*` files, such as the API server or a module, takes them from
-  the package: `auth` from `@fransek/start/auth/instance` (server-only) and
+  the package: `auth` from `@fransek/start/auth/server` and
   `authClient` from `@fransek/start/auth`.
-- Import `createAuthClient` by path, never from the `@fransek/start/auth`
-  barrel, which imports the application's client and so would be read
-  before it exists.
+- Import `createAuth` from `@fransek/start/auth/create` and `createAuthClient`
+  from `@fransek/start/auth/create-client`, never from the
+  `@fransek/start/auth` barrel or `@fransek/start/auth/server`: those import
+  the application's instances, so the instance would be read before it
+  exists.
 - `start({ authServer, authClient })` points at other files.
 - Outside `getUser`, the user is `SerializedSessionUser`: `SessionUser` as
   `/api/session` sends it, JSON, so a plugin's `Date` fields (`banExpires`)
@@ -129,10 +130,10 @@ declare module "@fransek/start/app/register" {
 
 ## On the server
 
-Server-only, from `@fransek/start/auth/session`:
+Server-only, from `@fransek/start/auth/server`:
 
 ```ts
-import { requireUser } from "@fransek/start/auth/session";
+import { requireUser } from "@fransek/start/auth/server";
 
 export async function getTodos() {
   const [error, user] = await requireUser();
@@ -151,10 +152,10 @@ export async function getTodos() {
   session's own fields: when it expires, or the admin plugin's
   `impersonatedBy`. Same lookup as `getUser`.
 
-`auth` (from `@fransek/start/auth/instance`) is the application's Better Auth
+`auth` (from `@fransek/start/auth/server`) is the application's Better Auth
 instance itself, for `auth.handler` and `auth.api`; see
-[Plugins and options](#plugins-and-options). `authFeatures` (from
-`@fransek/start/auth/create`) says what the sign-in page may
+[Plugins and options](#plugins-and-options). `authFeatures` (from the
+same entry point) says what the sign-in page may
 offer: `passwordReset` (off in production without email) and
 `emailVerification` (on only where email reaches a real inbox).
 
@@ -293,7 +294,7 @@ The full `create-start` template does all of this for its account page.
   cache.
 - Better Auth logs through the package's [log](log.md).
 
-`allowOncePer(key, seconds)` (from `@fransek/start/auth/throttle`) is the
+`allowOncePer(key, seconds)` (from `@fransek/start/auth/server`) is the
 throttle behind the verification email limit, for other places that need one:
 true for the first caller in each window. A Redis failure allows the call.
 
@@ -303,7 +304,7 @@ that auth uses, with its keys under `better-auth:`.
 ## The emails
 
 `verificationEmail`, `resetPasswordEmail` and `existingAccountEmail` (from
-`@fransek/start/auth/emails`) build the three messages, in the locale of the
+`@fransek/start/auth/server`) build the three messages, in the locale of the
 request that triggered them. Their strings are the `emails`
 [translations](app.md#translations), and their layout is `LinkEmail`, which an
 application can [replace](app.md#swapping-components).

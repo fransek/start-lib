@@ -163,6 +163,9 @@ export function start(
         ? `export { getClientUser } from "${PACKAGE}/auth/client";`
         : "export async function getClientUser() { return null; }",
     ].join("\n"),
+    // Single files rather than the `/server` entry points: the dev server
+    // evaluates everything an entry point re-exports, and this runs on every
+    // request.
     [virtual("server-features")]: [
       analytics
         ? `export { distinctIdFromRequest } from "${PACKAGE}/analytics/cookie";`

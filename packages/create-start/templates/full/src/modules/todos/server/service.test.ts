@@ -1,4 +1,4 @@
-import { getUser, requireUser } from "@fransek/start/auth/session";
+import { getUser, requireUser } from "@fransek/start/auth/server";
 import { AppError } from "@fransek/start/error";
 import { Result } from "evercatch";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,7 +17,7 @@ vi.mock("./repository", () => ({
   },
 }));
 
-vi.mock("@fransek/start/auth/session", () => ({
+vi.mock("@fransek/start/auth/server", () => ({
   getUser: vi.fn(),
   requireUser: vi.fn(),
 }));

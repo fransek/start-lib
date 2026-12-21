@@ -17,8 +17,8 @@ the security headers are added:
 ```ts
 // src/server.ts
 import { createInProcessFetch } from "@fransek/start/api/in-process";
-import { createRequestContext } from "@fransek/start/request/create";
-import { withSecurityHeaders } from "@fransek/start/security/headers";
+import { createRequestContext } from "@fransek/start/request/server";
+import { withSecurityHeaders } from "@fransek/start/security/server";
 import { getRequest } from "@tanstack/react-start/server";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 import { app } from "./server/app";
@@ -41,13 +41,13 @@ during server rendering; see [API](api.md#in-process-calls).
 ## The context
 
 `createRequestContext(request, { fetchApi })` (server-only, from
-`@fransek/start/request/create`) returns a `RequestContext`:
+`@fransek/start/request/server`) returns a `RequestContext`:
 
 | Field          | What it is                                                     | Read it through                             |
 | -------------- | -------------------------------------------------------------- | ------------------------------------------- |
 | `requestId`    | A fresh UUID for this request                                  | `getRequestId` ([API](api.md))              |
 | `vercelId`     | Vercel's `x-vercel-id`, which its runtime logs are searched by | the [log](log.md) entries                   |
-| `fetchApi`     | The API in this process                                        | the RPC [`api`](api.md)                  |
+| `fetchApi`     | The API in this process                                        | the RPC [`api`](api.md)                     |
 | `memo`         | Promises shared within this request                            | `memoize` ([Caching](cache.md))             |
 | `nonce`        | This response's CSP nonce                                      | `getNonce` ([Security](security.md))        |
 | `locale()`     | The locale the request asks for                                | `getLocale` ([i18n](i18n.md))               |

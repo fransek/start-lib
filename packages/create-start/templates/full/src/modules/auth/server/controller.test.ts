@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { authController } from "./controller";
 
-vi.mock("@fransek/start/auth/create", () => ({
+vi.mock("@fransek/start/auth/server", () => ({
   authFeatures: { passwordReset: true, emailVerification: false },
 }));
 

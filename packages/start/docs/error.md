@@ -123,11 +123,11 @@ such as 405 or 410, becomes `UNKNOWN`.
 
 ## Hono handlers
 
-Server-only, from `@fransek/start/error/handlers`. Register them on the API:
+Server-only, from `@fransek/start/error/server`. Register them on the API:
 
 ```ts
 // src/server/app.ts
-import { errorHandler, notFoundHandler } from "@fransek/start/error/handlers";
+import { errorHandler, notFoundHandler } from "@fransek/start/error/server";
 import { Hono } from "hono";
 
 export const app = new Hono().basePath("/api");

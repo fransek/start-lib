@@ -1,4 +1,4 @@
-import { db, runQuery } from "@fransek/start/db";
+import { db, runQuery } from "@fransek/start/db/server";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { todos } from "../../../db/schema";
 

@@ -211,7 +211,7 @@ site.
 server through it, so the protection is applied here once.
 
 With auth on, **the actor comes from the session.** Every write, and every read of private
-data, resolves its user there, through `@fransek/start/auth/session`: a route
+data, resolves its user there, through `@fransek/start/auth/server`: a route
 that took an owner from the payload or the path would let anyone act as
 anyone.
 
@@ -348,7 +348,7 @@ a definite one (an empty row set into a not-found, say). It composes `Result`
 values and returns one; it never touches a database driver or an HTTP client.
 
 Who is asking is one of those decisions, so the service resolves the actor
-itself, with `getUser` or `requireUser` from `@fransek/start/auth/session`,
+itself, with `getUser` or `requireUser` from `@fransek/start/auth/server`,
 rather than taking a user id from the controller.
 
 It is the one layer that may be **omitted and bypassed** while the layers
@@ -361,7 +361,7 @@ decision appears; needing to know who is asking is one.
 `server/repository.ts`. The module's database queries, including the column
 projection: it selects only what is rendered, so a result never carries
 fields the client had no business receiving. Every query goes through
-`runQuery` from `@fransek/start/db`, which turns a driver failure into an
+`runQuery` from `@fransek/start/db/server`, which turns a driver failure into an
 `AppError`. It holds no business rules: returning nothing is a fact, not yet a
 not-found. The tables come from `src/db/schema.ts`.
 
