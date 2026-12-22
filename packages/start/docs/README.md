@@ -46,6 +46,7 @@ tree-shake the same in a production build.
 | [SEO](seo.md)           | `seo`      | Head tags, canonical and `hreflang` links, sitemap, robots.txt, manifest |
 | [Security](security.md) | `security` | Security headers, the content security policy and its nonce, origins     |
 | [Theme](theme.md)       | `theme`    | Light, dark and system modes without a flash on load                     |
+| [Forms](form.md)        | `form`     | `@fransek/ui` controls bound to `@fransek/form` fields                   |
 | [Toasts](toast.md)      | `toast`    | Non-blocking notices, including `AppError`s                              |
 | [Logging](log.md)       | `log`      | Structured console logging tied to the request                           |
 | [Utilities](utils.md)   | `utils`    | Promises React can read without suspending                               |

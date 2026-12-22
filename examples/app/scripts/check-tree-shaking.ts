@@ -106,6 +106,18 @@ const cases: Case[] = [
     import: `import { seo } from "@fransek/start/seo/seo"; console.log(seo);`,
     forbidden: [...SERVER_ONLY, "posthog-js", "zod", "start/dist/error/"],
   },
+  // One form component, not every control in the barrel.
+  {
+    import: `import { FormInput } from "@fransek/start/form"; console.log(FormInput);`,
+    forbidden: [
+      ...SERVER_ONLY,
+      "posthog-js",
+      "zod",
+      "start/dist/form/form-select",
+      "@fransek/ui/dist/esm/components/select/",
+      "@fransek/ui/dist/esm/components/combobox/",
+    ],
+  },
 ];
 
 // Inside the app, so the entries resolve the package as its own code does.

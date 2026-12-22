@@ -1,11 +1,11 @@
-import { createFieldState, Field, Form } from "@fransek/form";
+import { createFieldState, Form } from "@fransek/form";
 import { zodValidator } from "@fransek/form/zod";
 import { useData } from "@fransek/start/api";
+import { FormInput } from "@fransek/start/form";
 import type { ModuleProps } from "@fransek/start/module";
 import { createModule } from "@fransek/start/module";
 import { Alert } from "@fransek/ui/alert";
 import { Button } from "@fransek/ui/button";
-import { Input } from "@fransek/ui/input";
 import { mergeProps } from "@fransek/ui/utils";
 import { useState } from "react";
 import client from "./lib/client";
@@ -50,33 +50,22 @@ function Greeting({ data, onGreet, ...props }: GreetingProps) {
         onSubmit={() => onGreet(name.value.trim())}
         className="flex w-full max-w-md flex-col items-center gap-3"
       >
-        <Field
+        <FormInput
           state={name}
           onChange={setName}
           validation={{
             onSubmit: zodValidator(greetingQuerySchema.shape.name),
           }}
-        >
-          {(field) => (
-            <Input
-              aria-label={t.nameLabel}
-              placeholder={t.namePlaceholder}
-              value={field.value}
-              onValueChange={field.handleChange}
-              onBlur={field.handleBlur}
-              ref={field.focusRef}
-              maxLength={MAX_NAME_LENGTH}
-              errorMessage={field.errorMessage}
-              invalid={!!field.errorMessage}
-              fieldProps={{ className: "w-full text-left" }}
-              rightSlot={
-                <Button type="submit" className="whitespace-nowrap">
-                  {t.greet}
-                </Button>
-              }
-            />
-          )}
-        </Field>
+          aria-label={t.nameLabel}
+          placeholder={t.namePlaceholder}
+          maxLength={MAX_NAME_LENGTH}
+          fieldProps={{ className: "w-full text-left" }}
+          rightSlot={
+            <Button type="submit" className="whitespace-nowrap">
+              {t.greet}
+            </Button>
+          }
+        />
         <Button variant="link" size="sm" onClick={() => onGreet("error")}>
           {t.tryError}
         </Button>

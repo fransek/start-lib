@@ -1,12 +1,12 @@
-import { Field, Form, FormState } from "@fransek/form";
+import { Form, FormState } from "@fransek/form";
 import { zodValidator } from "@fransek/form/zod";
 import { useReloadSession } from "@fransek/start/auth";
+import { FormInput } from "@fransek/start/form";
 import { useLocale } from "@fransek/start/i18n";
 import type { ModuleProps } from "@fransek/start/module";
 import { createModule } from "@fransek/start/module";
 import { Button, buttonStyles } from "@fransek/ui/button";
 import { Card } from "@fransek/ui/card";
-import { Input } from "@fransek/ui/input";
 import { cn, mergeProps } from "@fransek/ui/utils";
 import { Link } from "@tanstack/react-router";
 import { useStore } from "dharma-react/useStore";
@@ -57,26 +57,15 @@ function ResetPassword({ token, ...props }: ResetPasswordProps) {
             className="flex flex-col gap-4"
             onSubmit={handleSubmit}
           >
-            <Field
+            <FormInput
               state={password}
               onChange={setPassword}
               validation={{ onChange: zodValidator(newPasswordSchema) }}
-            >
-              {(field) => (
-                <Input
-                  label={t.password}
-                  type="password"
-                  autoComplete="new-password"
-                  description={t.passwordHint}
-                  value={field.value}
-                  onValueChange={field.handleChange}
-                  onBlur={field.handleBlur}
-                  ref={field.focusRef}
-                  errorMessage={field.errorMessage}
-                  invalid={!!field.errorMessage}
-                />
-              )}
-            </Field>
+              label={t.password}
+              type="password"
+              autoComplete="new-password"
+              description={t.passwordHint}
+            />
             <FormState>
               {({ isSubmitting }) => (
                 <Button

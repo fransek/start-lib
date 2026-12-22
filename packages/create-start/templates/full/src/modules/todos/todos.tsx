@@ -1,7 +1,8 @@
-import { Field, Form, FormState } from "@fransek/form";
+import { Form, FormState } from "@fransek/form";
 import { zodValidator } from "@fransek/form/zod";
 import { useDataOrThrow } from "@fransek/start/api";
 import { useSession } from "@fransek/start/auth";
+import { FormInput } from "@fransek/start/form";
 import { useLocale } from "@fransek/start/i18n";
 import type { ModuleProps } from "@fransek/start/module";
 import { createModule } from "@fransek/start/module";
@@ -9,7 +10,6 @@ import { Button, buttonStyles } from "@fransek/ui/button";
 import { Card } from "@fransek/ui/card";
 import { Checkbox } from "@fransek/ui/checkbox";
 import { EmptyState } from "@fransek/ui/empty-state";
-import { Input } from "@fransek/ui/input";
 import { cn, mergeProps } from "@fransek/ui/utils";
 import { Link } from "@tanstack/react-router";
 import { useStore } from "dharma-react/useStore";
@@ -77,7 +77,7 @@ function TodoList({ data, ...props }: TodosProps) {
           <Card.Description>{t.description}</Card.Description>
         </Card.Header>
         <Form noValidate onSubmit={store.actions.createTodo}>
-          <Field
+          <FormInput
             state={input}
             onChange={store.actions.setInput}
             // On submit only: an empty field is where everyone starts, and
@@ -85,31 +85,20 @@ function TodoList({ data, ...props }: TodosProps) {
             validation={{
               onSubmit: zodValidator(createTodoSchema.shape.title),
             }}
-          >
-            {(field) => (
-              <Input
-                aria-label={t.inputLabel}
-                placeholder={t.inputPlaceholder}
-                value={field.value}
-                onValueChange={field.handleChange}
-                onBlur={field.handleBlur}
-                ref={field.focusRef}
-                maxLength={MAX_TODO_LENGTH}
-                errorMessage={field.errorMessage}
-                invalid={!!field.errorMessage}
-                fieldProps={{ className: "w-full" }}
-                rightSlot={
-                  <FormState>
-                    {({ isSubmitting }) => (
-                      <Button type="submit" disabled={isSubmitting}>
-                        {t.addButton}
-                      </Button>
-                    )}
-                  </FormState>
-                }
-              />
-            )}
-          </Field>
+            aria-label={t.inputLabel}
+            placeholder={t.inputPlaceholder}
+            maxLength={MAX_TODO_LENGTH}
+            fieldProps={{ className: "w-full" }}
+            rightSlot={
+              <FormState>
+                {({ isSubmitting }) => (
+                  <Button type="submit" disabled={isSubmitting}>
+                    {t.addButton}
+                  </Button>
+                )}
+              </FormState>
+            }
+          />
         </Form>
         {todos.length > 0 ? (
           <div className="flex flex-col gap-3">

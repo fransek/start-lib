@@ -77,6 +77,10 @@
       "types": "./dist/event/index.d.ts",
       "default": "./dist/event/index.js"
     },
+    "./form": {
+      "types": "./dist/form/index.d.ts",
+      "default": "./dist/form/index.js"
+    },
     "./i18n": {
       "types": "./dist/i18n/index.d.ts",
       "default": "./dist/i18n/index.js"
@@ -143,6 +147,7 @@
   },
   "peerDependencies": {
     "@base-ui/react": "^1.9.0",
+    "@fransek/form": "^0.13.0",
     "@fransek/ui": "^0.24.0",
     "@hono/zod-validator": "^0.9.1",
     "@posthog/react": "^1.11.3",
@@ -167,6 +172,9 @@
     "zod": "^4.6.7"
   },
   "peerDependenciesMeta": {
+    "@fransek/form": {
+      "optional": true
+    },
     "@posthog/react": {
       "optional": true
     },
@@ -206,6 +214,7 @@
   },
   "devDependencies": {
     "@base-ui/react": "^1.9.0",
+    "@fransek/form": "^0.13.0",
     "@fransek/ui": "^0.24.0",
     "@hono/zod-validator": "^0.9.1",
     "@posthog/react": "^1.11.3",

@@ -126,6 +126,7 @@ installed until then.
 | Analytics | a PostHog key set at build       | `posthog-js`, `posthog-node`, `@posthog/react`, `@vercel/functions` | `POSTHOG_KEY`, `VITE_POSTHOG_KEY`     |
 | Email     | importing `@fransek/start/email` | `resend`, `react-email`, `@react-email/render`                      | `RESEND_API_KEY`, `EMAIL_FROM`        |
 | Redis     | importing `@fransek/start/redis` | `@upstash/redis`                                                    | `UPSTASH_REDIS_REST_URL` and `_TOKEN` |
+| Forms     | importing `@fransek/start/form`  | `@fransek/form`                                                     |                                       |
 | i18n      | more than one locale             |                                                                     |                                       |
 
 - **Database.** Write the schema in `src/db/schema.ts` and register it as
