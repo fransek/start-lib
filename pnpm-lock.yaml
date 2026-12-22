@@ -68,6 +68,9 @@ importers:
       '@base-ui/react':
         specifier: ^1.9.0
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@fransek/form':
+        specifier: ^0.13.0
+        version: 0.13.0(react@19.3.1)(zod@4.6.7)
       '@fransek/start':
         specifier: workspace:*
         version: link:../../packages/start
@@ -479,6 +482,9 @@ importers:
       '@base-ui/react':
         specifier: ^1.9.0
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@fransek/form':
+        specifier: ^0.13.0
+        version: 0.13.0(react@19.3.1)(zod@4.6.7)
       '@fransek/ui':
         specifier: ^0.24.0
         version: 0.24.0(@base-ui/react@1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(clsx@2.1.1)(lucide-react@1.89.0(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwind-merge@3.7.3)(tailwindcss@4.3.5)

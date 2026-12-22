@@ -98,7 +98,37 @@ const clientDependencies = {
   ],
   auth: ["better-auth/react"],
   analytics: ["posthog-js", "@posthog/react"],
+  form: [
+    "@fransek/form",
+    "@fransek/ui/autocomplete",
+    "@fransek/ui/checkbox",
+    "@fransek/ui/checkbox-group",
+    "@fransek/ui/combobox",
+    "@fransek/ui/input",
+    "@fransek/ui/number-field",
+    "@fransek/ui/otp-field",
+    "@fransek/ui/radio-group",
+    "@fransek/ui/select",
+    "@fransek/ui/slider",
+    "@fransek/ui/switch",
+    "@fransek/ui/textarea",
+  ],
 };
+
+/** Whether the application has `dependency` installed. */
+function isInstalled(dependency: string, appRoot: string) {
+  // By hand rather than with `require.resolve`, which also searches
+  // `NODE_PATH`: pnpm points that at every package in the workspace.
+  let directory = appRoot;
+  for (;;) {
+    if (existsSync(path.join(directory, "node_modules", dependency))) {
+      return true;
+    }
+    const parent = path.dirname(directory);
+    if (parent === directory) return false;
+    directory = parent;
+  }
+}
 
 /**
  * Connects the package to the application: its config, translations,
@@ -203,6 +233,12 @@ export function start(
         ...clientDependencies.core,
         ...(auth ? clientDependencies.auth : []),
         ...(analytics ? clientDependencies.analytics : []),
+        // No option turns the form components on, so having their optional
+        // peer installed stands in for one; Vite warns about a dependency
+        // listed here that it cannot find.
+        ...(isInstalled("@fransek/form", appRoot)
+          ? clientDependencies.form
+          : []),
       ];
       const resolved = {
         // The package imports the virtual modules above, which only this

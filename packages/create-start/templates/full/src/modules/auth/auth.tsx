@@ -1,14 +1,14 @@
-import { Field, Form, FormState } from "@fransek/form";
+import { Form, FormState } from "@fransek/form";
 import { zodValidator } from "@fransek/form/zod";
 import { useDataOrThrow } from "@fransek/start/api";
 import { useReloadSession } from "@fransek/start/auth";
+import { FormInput } from "@fransek/start/form";
 import { useLocale } from "@fransek/start/i18n";
 import type { ModuleProps } from "@fransek/start/module";
 import { createModule } from "@fransek/start/module";
 import { Alert } from "@fransek/ui/alert";
 import { Button, buttonStyles } from "@fransek/ui/button";
 import { Card } from "@fransek/ui/card";
-import { Input } from "@fransek/ui/input";
 import { cn, mergeProps } from "@fransek/ui/utils";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useStore } from "dharma-react/useStore";
@@ -111,46 +111,24 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
           onSubmit={handleSubmit}
         >
           {signingUp && (
-            <Field
+            <FormInput
               state={name}
               onChange={setName}
               validation={{ onChange: zodValidator(authSchema.name) }}
-            >
-              {(field) => (
-                <Input
-                  label={t.name}
-                  autoComplete="name"
-                  value={field.value}
-                  onValueChange={field.handleChange}
-                  onBlur={field.handleBlur}
-                  ref={field.focusRef}
-                  errorMessage={field.errorMessage}
-                  invalid={!!field.errorMessage}
-                />
-              )}
-            </Field>
+              label={t.name}
+              autoComplete="name"
+            />
           )}
-          <Field
+          <FormInput
             state={email}
             onChange={setEmail}
             validation={{ onChange: zodValidator(authSchema.email) }}
-          >
-            {(field) => (
-              <Input
-                label={t.email}
-                type="email"
-                autoComplete="email"
-                value={field.value}
-                onValueChange={field.handleChange}
-                onBlur={field.handleBlur}
-                ref={field.focusRef}
-                errorMessage={field.errorMessage}
-                invalid={!!field.errorMessage}
-              />
-            )}
-          </Field>
+            label={t.email}
+            type="email"
+            autoComplete="email"
+          />
           {!forgotPassword && (
-            <Field
+            <FormInput
               state={password}
               onChange={setPassword}
               validation={{
@@ -158,22 +136,11 @@ function Auth({ data, mode: requestedMode, returnTo, ...props }: AuthProps) {
                   signingUp ? authSchema.newPassword : authSchema.password,
                 ),
               }}
-            >
-              {(field) => (
-                <Input
-                  label={t.password}
-                  type="password"
-                  autoComplete={signingUp ? "new-password" : "current-password"}
-                  description={signingUp ? t.passwordHint : undefined}
-                  value={field.value}
-                  onValueChange={field.handleChange}
-                  onBlur={field.handleBlur}
-                  ref={field.focusRef}
-                  errorMessage={field.errorMessage}
-                  invalid={!!field.errorMessage}
-                />
-              )}
-            </Field>
+              label={t.password}
+              type="password"
+              autoComplete={signingUp ? "new-password" : "current-password"}
+              description={signingUp ? t.passwordHint : undefined}
+            />
           )}
           <FormState>
             {({ isSubmitting }) => (

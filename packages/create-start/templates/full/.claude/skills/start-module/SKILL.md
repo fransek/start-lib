@@ -431,16 +431,21 @@ are really two modules.
 
 Forms with fields to validate use `@fransek/form`: `<Form>` runs every
 field's validators on submit and calls `onSubmit` only when all pass, and
-`<Field>` hands its input the value, handlers, error and a `focusRef` for the
-first invalid field. Validate with the same zod schema the endpoint uses,
+the form components in `@fransek/start/form` (`FormInput`, `FormSelect`,
+`FormCheckbox` and so on) bind a field to its `@fransek/ui` control: pass the
+field's `state`, `onChange` and `validation`, and any other prop goes to the
+control. They set the value, handlers, error and focus themselves, and are
+read-only while the form submits. A control without one takes
+`useFormControl`, or `<Field>` and its render prop. Validate with the same zod schema the endpoint uses,
 through `zodValidator` from `@fransek/form/zod`. Each field's `FieldState`
 lives where the rest of the form's state does: in the store when there is
 one, otherwise `useState(createFieldState(""))`. A field the server rejects
 goes back into its state with `setErrorMessage(state, message)`.
 
 ```tsx
-import { Field, Form, FormState } from "@fransek/form";
+import { Form, FormState } from "@fransek/form";
 import { zodValidator } from "@fransek/form/zod";
+import { FormInput } from "@fransek/start/form";
 import { createNoteSchema } from "../server/schemas";
 import { notesStore, save, setDraft } from "./lib/store";
 
@@ -448,23 +453,12 @@ import { notesStore, save, setDraft } from "./lib/store";
 const draft = useStore(notesStore, (s) => s.draft);
 
 <Form noValidate onSubmit={save}>
-  <Field
+  <FormInput
+    label={t.inputLabel}
     state={draft}
     onChange={setDraft}
     validation={{ onSubmit: zodValidator(createNoteSchema.shape.text) }}
-  >
-    {(field) => (
-      <Input
-        label={t.inputLabel}
-        value={field.value}
-        onValueChange={field.handleChange}
-        onBlur={field.handleBlur}
-        ref={field.focusRef}
-        errorMessage={field.errorMessage}
-        invalid={!!field.errorMessage}
-      />
-    )}
-  </Field>
+  />
   <FormState>
     {({ isSubmitting }) => (
       <Button type="submit" disabled={isSubmitting}>

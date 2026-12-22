@@ -150,6 +150,18 @@ describe("start", () => {
     expect(prebundled).toContain("@fransek/start > posthog-js");
   });
 
+  it("pre-bundles the form components' dependencies once `@fransek/form` is installed", () => {
+    expect(setup().prebundled).not.toContain("@fransek/start > @fransek/form");
+
+    mkdirSync(path.join(root, "node_modules/@fransek/form"), {
+      recursive: true,
+    });
+
+    const { prebundled } = setup();
+    expect(prebundled).toContain("@fransek/start > @fransek/form");
+    expect(prebundled).toContain("@fransek/start > @fransek/ui/input");
+  });
+
   it("refuses auth without a schema", () => {
     expect(() => setup({ auth: true })).toThrow(
       /no schema at src\/db\/schema\.ts/,
